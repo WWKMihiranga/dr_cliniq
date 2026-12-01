@@ -1,0 +1,109 @@
+'use client';
+import Link from 'next/link';
+import { useActionState } from 'react';
+import { Field, FormMessage, Submit } from '@/components/ui/form';
+import type { ActionState } from '@/lib/action-state';
+
+type Action = (prev: ActionState, form: FormData) => Promise<ActionState>;
+
+export function SignInForm({ action }: { action: Action }) {
+  const [state, run] = useActionState(action, {});
+  return (
+    <form action={run} className="grid gap-5" noValidate>
+      <Field name="email" label="Email" type="email" autoComplete="username" inputMode="email" state={state} />
+      <Field name="password" label="Password" type="password" autoComplete="current-password" state={state} />
+      <FormMessage state={state} />
+      <Submit pending="Signing in">Sign in</Submit>
+    </form>
+  );
+}
+
+export function CodeForm({ action }: { action: Action }) {
+  const [state, run] = useActionState(action, {});
+  return (
+    <form action={run} className="grid gap-5" noValidate>
+      <Field
+        name="code"
+        label="Code"
+        autoComplete="one-time-code"
+        autoFocus
+        hint="6 digits from your authenticator app, or one of your recovery codes."
+        state={state}
+      />
+      <FormMessage state={state} />
+      <Submit pending="Checking">Continue</Submit>
+    </form>
+  );
+}
+
+export function EnrolForm({ action, qr, secret, next }: { action: Action; qr: string; secret: string; next: string }) {
+  const [state, run] = useActionState(action, {});
+  if (state.codes) {
+    return (
+      <div className="grid gap-5">
+        <h2>Save your recovery codes</h2>
+        <p className="text-mute">If you lose your phone, each code lets you in once. Write them down now. They are not shown again.</p>
+        <ul className="num panel grid grid-cols-1 gap-2 p-4 font-mono text-sm sm:grid-cols-2">
+          {state.codes.map((c) => (
+            <li key={c}>{c}</li>
+          ))}
+        </ul>
+        {/* Full navigation, so the new session is used everywhere. */}
+        <a href={next} className="btn btn-primary w-full">
+          I have saved them
+        </a>
+      </div>
+    );
+  }
+  return (
+    <form action={run} className="grid gap-5" noValidate>
+      <ol className="grid list-decimal gap-2 ps-5">
+        <li>Open an authenticator app, such as Google Authenticator.</li>
+        <li>Scan this picture with the app.</li>
+        <li>Type the 6 digits the app shows.</li>
+      </ol>
+      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: SVG is generated on our server from our own secret */}
+      <div role="img" aria-label="Setup picture to scan" className="w-44 rounded-lg bg-white p-3" dangerouslySetInnerHTML={{ __html: qr }} />
+      <details className="text-sm">
+        <summary className="cursor-pointer font-semibold">Cannot scan it?</summary>
+        <p className="mt-2 text-mute">Type this key into the app instead:</p>
+        <code data-testid="totp-secret" className="mt-1 block break-all">
+          {secret}
+        </code>
+      </details>
+      <Field name="code" label="6-digit code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} state={state} />
+      <FormMessage state={state} />
+      <Submit pending="Checking">Turn on</Submit>
+    </form>
+  );
+}
+
+export function JoinForm({ action, token, email }: { action: Action; token: string; email: string }) {
+  const [state, run] = useActionState(action, {});
+  return (
+    <form action={run} className="grid gap-5" noValidate>
+      <input type="hidden" name="token" value={token} />
+      <div>
+        <p className="font-semibold">Email</p>
+        <p className="break-all">{email}</p>
+      </div>
+      <Field name="name" label="Your full name" autoComplete="name" state={state} />
+      <Field
+        name="password"
+        label="Choose a password"
+        type="password"
+        autoComplete="new-password"
+        hint="At least 10 characters, with a capital letter, a small letter, a number and a symbol."
+        state={state}
+      />
+      <FormMessage state={state} />
+      <Submit pending="Creating">Create my account</Submit>
+      <p className="text-sm text-mute">
+        Already joined?{' '}
+        <Link href="/sign-in" className="textlink">
+          Sign in
+        </Link>
+      </p>
+    </form>
+  );
+}

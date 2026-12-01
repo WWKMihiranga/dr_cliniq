@@ -1,0 +1,157 @@
+'use server';
+import { redirect } from 'next/navigation';
+import { type ActionState, typed } from '@/lib/action-state';
+import { acceptInvite, fieldErrors, registration, signIn } from '@/lib/validation';
+import { audit } from '@/server/audit';
+import { confirmEnrolment, mfaEnabled, verifyMfa } from '@/server/auth/mfa';
+import { hashPassword, verifyPassword } from '@/server/auth/password';
+import { allow, clearLimit, clientIp } from '@/server/auth/rate-limit';
+import { type Context, endSession, pendingAdmin, pendingClinicUser, startSession } from '@/server/auth/session';
+import { db } from '@/server/db';
+import { UserError } from '@/server/platform/clinics';
+import { accept } from '@/server/platform/staff';
+
+const WRONG = 'The email or password is not right. Please try again.';
+const BUSY = 'Too many tries. Please wait 15 minutes and try again.';
+
+async function checkPassword(form: FormData): Promise<{ state: ActionState } | { user: { id: string; email: string } }> {
+  const parsed = signIn.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { state: { errors: fieldErrors(parsed.error), values: typed(form) } };
+  const { email, password } = parsed.data;
+  const ip = await clientIp();
+  const perPerson = await allow('login', email, 10, 900);
+  const perAddress = ip === 'direct' || (await allow('login-ip', ip, 60, 900));
+  if (!perPerson || !perAddress) return { state: { message: BUSY, values: typed(form) } };
+  const user = await db().selectFrom('users').select(['id', 'email', 'password_hash']).where('email', '=', email).where('active', '=', true).executeTakeFirst();
+  if (!(await verifyPassword(user?.password_hash, password)) || !user) return { state: { message: WRONG, values: typed(form) } };
+  await clearLimit('login', email);
+  return { user };
+}
+
+export async function clinicSignIn(_: ActionState, form: FormData): Promise<ActionState> {
+  const result = await checkPassword(form);
+  if ('state' in result) return result.state;
+  const m = await db()
+    .selectFrom('memberships as m')
+    .innerJoin('tenants as t', 't.id', 'm.tenant_id')
+    .select(['m.tenant_id', 't.status'])
+    .where('m.user_id', '=', result.user.id)
+    .where('m.active', '=', true)
+    .executeTakeFirst();
+  if (!m) return { message: WRONG, values: typed(form) };
+  if (m.status !== 'ACTIVE') return { message: 'This clinic is not active at the moment. Please contact support.', values: typed(form) };
+  const needsCode = await mfaEnabled(result.user.id);
+  await startSession({ userId: result.user.id, context: 'clinic', tenantId: m.tenant_id, mfaState: needsCode ? 'VERIFY' : 'DONE' });
+  if (!needsCode) await audit({ actorId: result.user.id, tenantId: m.tenant_id, action: 'clinic.sign_in' });
+  redirect(needsCode ? '/verify' : '/clinic');
+}
+
+export async function adminSignIn(_: ActionState, form: FormData): Promise<ActionState> {
+  const result = await checkPassword(form);
+  if ('state' in result) return result.state;
+  const admin = await db().selectFrom('admins').select('user_id').where('user_id', '=', result.user.id).where('active', '=', true).executeTakeFirst();
+  if (!admin) return { message: WRONG, values: typed(form) };
+  await startSession({ userId: result.user.id, context: 'admin', mfaState: (await mfaEnabled(result.user.id)) ? 'VERIFY' : 'ENROLL' });
+  redirect('/admin/verify');
+}
+
+async function pending(context: Context) {
+  if (context === 'admin') {
+    const admin = await pendingAdmin();
+    if (!admin) redirect('/admin/sign-in');
+    return { ...admin, tenantId: undefined };
+  }
+  const user = await pendingClinicUser();
+  if (!user) redirect('/sign-in');
+  return user;
+}
+
+/** A fresh session token is issued once the second step passes. */
+async function finish(context: Context, who: { userId: string; tenantId?: string }) {
+  await endSession(context);
+  await startSession({ userId: who.userId, context, tenantId: who.tenantId, mfaState: 'DONE' });
+  await audit({ actorId: who.userId, tenantId: who.tenantId, action: `${context}.sign_in`, metadata: { twoStep: true } });
+}
+
+async function verify(context: Context, form: FormData): Promise<ActionState> {
+  const who = await pending(context);
+  if (who.mfaState === 'DONE') return { message: 'Please sign in again.' };
+  if (!(await allow('mfa', who.userId, 8, 900))) return { message: BUSY };
+  if (!(await verifyMfa(who.userId, String(form.get('code') ?? '')))) return { message: 'That code is not right. Check the newest code in your app.' };
+  await clearLimit('mfa', who.userId);
+  await finish(context, who);
+  redirect(context === 'admin' ? '/admin/clinics' : '/clinic');
+}
+
+export async function verifyAdmin(_: ActionState, form: FormData) {
+  return verify('admin', form);
+}
+export async function verifyClinic(_: ActionState, form: FormData) {
+  return verify('clinic', form);
+}
+
+/** First-time setup for admins, or a clinic user turning two-step sign-in on. Codes are shown once. */
+async function enrol(context: Context, form: FormData): Promise<ActionState> {
+  const who = await pending(context);
+  if (who.mfaState === 'VERIFY') return { message: 'Please sign in again.' };
+  if (!(await allow('mfa', who.userId, 8, 900))) return { message: BUSY };
+  const codes = await confirmEnrolment(who.userId, String(form.get('code') ?? '').trim());
+  if (!codes) return { message: 'That code is not right. Check the newest code in your app.' };
+  await db()
+    .updateTable('sessions')
+    .set({ revoked_at: new Date() })
+    .where('user_id', '=', who.userId)
+    .where('id', '<>', who.sessionId)
+    .where('revoked_at', 'is', null)
+    .execute();
+  // Updated in place: changing the cookie here would refresh the page and hide the codes.
+  await db().updateTable('sessions').set({ mfa_state: 'DONE' }).where('id', '=', who.sessionId).execute();
+  await audit({ actorId: who.userId, tenantId: who.tenantId, action: 'two_step.enabled' });
+  return { ok: true, codes };
+}
+
+export async function enrolAdmin(_: ActionState, form: FormData) {
+  return enrol('admin', form);
+}
+export async function enrolClinic(_: ActionState, form: FormData) {
+  return enrol('clinic', form);
+}
+
+export async function clinicSignOut() {
+  await endSession('clinic');
+  redirect('/sign-in');
+}
+export async function adminSignOut() {
+  await endSession('admin');
+  redirect('/admin/sign-in');
+}
+
+export async function register(_: ActionState, form: FormData): Promise<ActionState> {
+  const parsed = registration.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { errors: fieldErrors(parsed.error), values: typed(form) };
+  if (!(await allow('register', await clientIp(), 20, 3600))) return { message: 'Too many requests. Please try again later.', values: typed(form) };
+  const { acceptTerms: _terms, password, ...data } = parsed.data;
+  const password_hash = await hashPassword(password);
+  // The reply is the same whether or not the email is known, so accounts cannot be discovered here.
+  const known = await db().selectFrom('users').select('id').where('email', '=', data.email).executeTakeFirst();
+  if (!known) {
+    await db()
+      .insertInto('registrations')
+      .values({ clinic_name: data.clinicName, owner_name: data.ownerName, email: data.email, mobile: data.mobile, address: data.address, password_hash })
+      .onConflict((oc) => oc.doNothing())
+      .execute();
+  }
+  return { ok: true };
+}
+
+export async function joinClinic(_: ActionState, form: FormData): Promise<ActionState> {
+  const parsed = acceptInvite.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { errors: fieldErrors(parsed.error), values: typed(form) };
+  try {
+    await accept(parsed.data);
+  } catch (error) {
+    if (error instanceof UserError) return { message: error.message, values: typed(form) };
+    throw error;
+  }
+  redirect('/sign-in?joined=1');
+}

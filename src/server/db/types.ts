@@ -1,0 +1,87 @@
+import type { ColumnType, Generated } from 'kysely';
+import type { ClinicRole } from '@/lib/roles';
+
+type Created = ColumnType<Date, never, never>;
+type Stamp = ColumnType<Date, Date | string | undefined, Date | string>;
+type NullableStamp = ColumnType<Date | null, Date | null | undefined, Date | null>;
+
+export type TenantStatus = 'PROVISIONING' | 'ACTIVE' | 'SUSPENDED' | 'FAILED';
+export type RegistrationStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+export type CatalogKind = 'specialization' | 'qualification' | 'relationship';
+export type MfaState = 'ENROLL' | 'VERIFY' | 'DONE';
+
+export interface Platform {
+  users: { id: Generated<string>; name: string; email: string; password_hash: string; active: Generated<boolean>; created_at: Created; updated_at: Stamp };
+  admins: { user_id: string; active: Generated<boolean>; created_at: Created };
+  tenants: {
+    id: Generated<string>;
+    clinic_name: string;
+    slug: string;
+    schema_name: string;
+    status: Generated<TenantStatus>;
+    failure_reason: string | null;
+    sms_enabled: Generated<boolean>;
+    created_at: Created;
+    updated_at: Stamp;
+  };
+  memberships: { id: Generated<string>; tenant_id: string; user_id: string; role: ClinicRole; active: Generated<boolean>; created_at: Created };
+  registrations: {
+    id: Generated<string>;
+    clinic_name: string;
+    owner_name: string;
+    email: string;
+    mobile: string;
+    address: string;
+    password_hash: string | null;
+    status: Generated<RegistrationStatus>;
+    tenant_id: string | null;
+    reviewed_by: string | null;
+    reviewed_at: NullableStamp;
+    rejection_reason: string | null;
+    created_at: Created;
+  };
+  sessions: {
+    id: Generated<string>;
+    user_id: string;
+    token_hash: string;
+    context: 'admin' | 'clinic';
+    tenant_id: string | null;
+    mfa_state: MfaState;
+    expires_at: Date;
+    revoked_at: NullableStamp;
+    created_at: Created;
+  };
+  user_mfa: {
+    user_id: string;
+    secret_sealed: string;
+    confirmed_at: NullableStamp;
+    last_step: ColumnType<string, number | string | undefined, number | string>;
+    created_at: Created;
+  };
+  user_recovery_codes: { id: Generated<string>; user_id: string; code_hash: string; used_at: NullableStamp };
+  staff_invitations: {
+    id: Generated<string>;
+    token_hash: string;
+    tenant_id: string;
+    role: 'CASHIER' | 'RECEPTIONIST' | 'DOCTOR';
+    doctor_id: string | null;
+    email: string;
+    expires_at: Date;
+    accepted_at: NullableStamp;
+    revoked_at: NullableStamp;
+    created_by: string;
+    created_at: Created;
+  };
+  catalog_items: { id: Generated<string>; kind: CatalogKind; name: string; active: Generated<boolean>; created_at: Created };
+  audit_log: {
+    id: Generated<string>;
+    actor_id: string | null;
+    tenant_id: string | null;
+    action: string;
+    target_type: string | null;
+    target_id: string | null;
+    metadata: ColumnType<unknown, string | undefined, string>;
+    created_at: Created;
+  };
+  rate_limits: { key: string; window_start: Date; hits: number };
+}

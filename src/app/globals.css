@@ -1,0 +1,313 @@
+@import "tailwindcss";
+@plugin "flyonui" {
+  themes: false;
+  logs: false;
+  include: button, input, textarea, checkbox, table, loading;
+}
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light;
+  --color-base-100: #ffffff;
+  --color-base-200: #f3f6f7;
+  --color-base-300: #d9e1e5;
+  --color-base-content: #14242f;
+  --color-primary: #0b6a8f;
+  --color-primary-content: #ffffff;
+  --color-neutral: #14242f;
+  --color-neutral-content: #ffffff;
+  --color-accent: #ffc145;
+  --color-accent-content: #3a2600;
+  --color-error: #b3203a;
+  --color-error-content: #ffffff;
+  --color-success: #166b43;
+  --color-success-content: #ffffff;
+  --color-warning: #8a5300;
+  --color-warning-content: #ffffff;
+  --color-info: #2d4fb0;
+  --color-info-content: #ffffff;
+  --color-secondary: #3f5fc4;
+  --color-secondary-content: #ffffff;
+  --mute: #52636f;
+  --edge: #7b8d98;
+  --rail: #0b6a8f;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --radius-selector: 0.375rem;
+  --size-field: 0.25rem;
+  --size-selector: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-base-100: #14202a;
+  --color-base-200: #0d161e;
+  --color-base-300: #2a3b48;
+  --color-base-content: #e6eef3;
+  --color-primary: #5cc3e6;
+  --color-primary-content: #042432;
+  --color-neutral: #e6eef3;
+  --color-neutral-content: #0d161e;
+  --color-error: #ff9cab;
+  --color-error-content: #401822;
+  --color-success: #7adba7;
+  --color-success-content: #12352a;
+  --color-warning: #ffcb66;
+  --color-warning-content: #3a2c0c;
+  --color-info: #a9beff;
+  --color-info-content: #1b2a52;
+  --mute: #9db0bd;
+  --edge: #627a8a;
+  --rail: #0d3d55;
+}
+@theme inline {
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --color-mute: var(--mute);
+  --color-edge: var(--edge);
+  --color-rail: var(--rail);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    background: var(--color-base-200);
+    color: var(--color-base-content);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  h1 {
+    font-size: clamp(1.625rem, 1.3rem + 1.4vw, 2.125rem);
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  h2 {
+    font-size: 1.1875rem;
+    line-height: 1.3;
+    font-weight: 650;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  .panel {
+    background: var(--color-base-100);
+    border: 1px solid var(--color-base-300);
+    border-radius: var(--radius-box);
+  }
+  .rows > * + * {
+    border-top: 1px solid var(--color-base-300);
+  }
+  .textlink {
+    color: var(--color-primary);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+  .textlink:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  /* Sidebar: the active tab opens into the page. */
+  .rail a {
+    position: relative;
+    transition: background-color 0.15s;
+  }
+  .rail a[aria-current="page"] {
+    background: var(--color-base-200);
+    color: var(--color-base-content);
+    border-radius: 1rem 0 0 1rem;
+  }
+  .rail a[aria-current="page"]::before,
+  .rail a[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    width: 1rem;
+    height: 1rem;
+    background: radial-gradient(circle at 0 0, #0000 15.5px, var(--color-base-200) 16px);
+  }
+  .rail a[aria-current="page"]::before {
+    top: -1rem;
+  }
+  .rail a[aria-current="page"]::after {
+    bottom: -1rem;
+    transform: scaleY(-1);
+  }
+  .rail a:not([aria-current]):hover {
+    background: rgb(255 255 255 / 0.12);
+  }
+
+  dialog.sheet {
+    border: 0;
+    padding: 0;
+    margin: auto;
+    width: min(30rem, calc(100vw - 2rem));
+    border-radius: var(--radius-box);
+    background: var(--color-base-100);
+    color: var(--color-base-content);
+  }
+  dialog.sheet::backdrop {
+    background: rgb(8 18 26 / 0.5);
+  }
+  dialog.sheet[open] {
+    animation: sheet 0.2s ease-out;
+  }
+  @media (max-width: 40rem) {
+    dialog.sheet {
+      margin: auto 0 0;
+      width: 100vw;
+      max-width: none;
+      border-radius: 1rem 1rem 0 0;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+  }
+}
+@keyframes sheet {
+  from {
+    transform: translateY(1rem);
+    opacity: 0;
+  }
+}
+
+/* Outside any layer on purpose: FlyonUI puts its classes in the utilities layer.
+   Solid for the one main action, quiet outline for everything else. */
+.btn {
+  min-height: 2.75rem;
+  padding-inline: 1.125rem;
+  font-weight: 600;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    transform 0.1s;
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.btn.btn-plain {
+  background: var(--color-base-100);
+  color: var(--color-base-content);
+  border: 1px solid var(--edge);
+}
+.btn.btn-plain:hover {
+  background: var(--color-base-200);
+  border-color: var(--color-base-content);
+}
+.btn.btn-danger {
+  background: var(--color-error);
+  color: var(--color-error-content);
+  border: 0;
+}
+.input,
+.textarea {
+  width: 100%;
+  min-height: 2.875rem;
+  font-size: 1rem;
+  border-color: var(--edge);
+  background: var(--color-base-100);
+  color: var(--color-base-content);
+}
+.input[aria-invalid="true"],
+.textarea[aria-invalid="true"] {
+  border-color: var(--color-error);
+  border-width: 2px;
+}
+.checkbox {
+  border-color: var(--edge);
+  flex: none;
+}
+
+/* Icons that answer the pointer: one small movement, transform only. */
+.nudge svg {
+  transition: transform 0.2s ease;
+}
+.nudge:hover svg,
+.nudge:focus-visible svg {
+  transform: translateX(3px);
+}
+.tilt svg {
+  transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+.tilt:hover svg,
+.tilt:focus-visible svg {
+  transform: rotate(-14deg);
+}
+
+/* Opening animation: CSS only, first page of a visit, public page only. */
+.splash {
+  display: none;
+}
+[data-splash] .splash {
+  display: grid;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  place-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  background: #0b6a8f;
+  color: #fff;
+  animation: splash-out 0.5s 1.5s cubic-bezier(0.7, 0, 0.2, 1) forwards;
+}
+[data-splash] .splash path {
+  stroke-dasharray: 1;
+  animation: splash-line 0.9s ease-in-out both;
+}
+[data-splash] .splash circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: splash-dot 0.35s 0.8s cubic-bezier(0.3, 1.6, 0.6, 1) both;
+}
+[data-splash] .splash b {
+  animation: splash-up 0.4s 0.6s both;
+}
+@keyframes splash-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes splash-dot {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes splash-up {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+}
+@keyframes splash-out {
+  to {
+    transform: translateY(-100%);
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

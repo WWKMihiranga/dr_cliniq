@@ -1,0 +1,21 @@
+name: nirostiq
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${DB_SUPERUSER_PASSWORD:?run npm run setup}
+      DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:?run npm run setup}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?run npm run setup}
+    ports:
+      - "127.0.0.1:5440:5432"
+    volumes:
+      - nirostiq_db:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "psql -U postgres -d kallistiq_clinic_test -c 'select 1' >/dev/null 2>&1"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+volumes:
+  nirostiq_db:
