@@ -2,7 +2,7 @@ import 'server-only';
 import { randomUUID } from 'node:crypto';
 import { type Kysely, sql } from 'kysely';
 import type { z } from 'zod';
-import type { billSettings, clinicDetails, service, serviceEdit } from '@/lib/billing-validation';
+import type { billSettings, clinicDetails, patientNotice, service, serviceEdit } from '@/lib/billing-validation';
 import { audit } from '../audit';
 import type { ClinicUser } from '../auth/session';
 import { clinicDb, type Database } from '../db';
@@ -46,6 +46,9 @@ async function change(user: ClinicUser, version: number, set: Record<string, unk
 
 export const saveClinicDetails = (user: ClinicUser, v: z.infer<typeof clinicDetails>) =>
   change(user, v.version, { display_name: v.displayName, address: v.address, contact: v.contact }, 'clinic.details_changed');
+
+export const savePatientNotice = (user: ClinicUser, v: z.infer<typeof patientNotice>) =>
+  change(user, v.version, { privacy_contact: v.privacyContact, records_kept: v.recordsKept }, 'clinic.notice_changed');
 
 export const saveBillSettings = (user: ClinicUser, v: z.infer<typeof billSettings>) =>
   change(

@@ -4,6 +4,7 @@ import { approve, reactivate, reject, retrySetup, suspend } from '@/app/admin/ac
 import { Confirm } from '@/components/ui/confirm';
 import { Status } from '@/components/ui/status';
 import { Tabs } from '@/components/ui/tabs';
+import { legalReady } from '@/config/legal';
 import { requireAdmin } from '@/server/auth/session';
 import type { TenantStatus } from '@/server/db/types';
 import { listClinics, listRegistrations } from '@/server/platform/clinics';
@@ -44,6 +45,11 @@ export default async function Page({ searchParams }: PageProps<'/admin/clinics'>
   return (
     <>
       <h1 className="mb-5">Clinics</h1>
+      {legalReady() ? null : (
+        <p className="mb-5 border-s-4 border-accent ps-3">
+          The privacy notice and terms are still drafts. Have a lawyer approve them and fill in the company details before real clinics join.
+        </p>
+      )}
       <Tabs
         label="Clinic lists"
         items={[

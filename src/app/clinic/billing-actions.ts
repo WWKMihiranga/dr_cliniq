@@ -3,13 +3,13 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import type { ActionState } from '@/lib/action-state';
-import { bill, billReason, billSettings, charge, clinicDetails, credit, payment, refund, service, serviceEdit } from '@/lib/billing-validation';
+import { bill, billReason, billSettings, charge, clinicDetails, credit, patientNotice, payment, refund, service, serviceEdit } from '@/lib/billing-validation';
 import type { ClinicRole } from '@/lib/roles';
 import { clinicAction } from '@/server/action';
 import { type ClinicUser, requireClinic } from '@/server/auth/session';
 import { chargeBill, dropDraft, issueDraft, readBill, saveDraft, voidBill } from '@/server/billing/bills';
 import { creditBill, giveBack, takePayment } from '@/server/billing/payments';
-import { addService, editService, removeService, saveBillSettings, saveClinicDetails, showService } from '@/server/billing/settings';
+import { addService, editService, removeService, saveBillSettings, saveClinicDetails, savePatientNotice, showService } from '@/server/billing/settings';
 import { UserError } from '@/server/errors';
 
 type State = ActionState;
@@ -97,6 +97,14 @@ export async function creditNote(_: State, form: FormData) {
 export async function storeDetails(_: State, form: FormData) {
   return clinicAction(MANAGER, clinicDetails, form, async (user, v) => {
     await saveClinicDetails(user, v);
+    refresh();
+    return { ok: true, message: 'Saved.' };
+  });
+}
+
+export async function storePatientNotice(_: State, form: FormData) {
+  return clinicAction(MANAGER, patientNotice, form, async (user, v) => {
+    await savePatientNotice(user, v);
     refresh();
     return { ok: true, message: 'Saved.' };
   });

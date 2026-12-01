@@ -1,6 +1,6 @@
 'use client';
 import { useActionState, useState } from 'react';
-import { changeService, createService, storeBillSettings, storeDetails } from '@/app/clinic/billing-actions';
+import { changeService, createService, storeBillSettings, storeDetails, storePatientNotice } from '@/app/clinic/billing-actions';
 import { Field, FormMessage, Submit } from '@/components/ui/form';
 import { Choices, Select, TextArea } from '@/components/ui/inputs';
 import type { ActionState } from '@/lib/action-state';
@@ -49,6 +49,31 @@ export function DetailsForm({ initial }: { initial: Values }) {
       <Field name="contact" label="Phone numbers" placeholder="081 222 3344" state={shown} />
       <FormMessage state={state} />
       <Submit className="btn btn-primary sm:justify-self-start">Save</Submit>
+    </form>
+  );
+}
+
+export function NoticeForm({ initial }: { initial: Values }) {
+  const [state, run] = useActionState(storePatientNotice, { values: initial } as ActionState);
+  const shown = state.ok ? { ...state, values: initial } : state;
+  return (
+    <form action={run} className="grid max-w-xl gap-5" noValidate>
+      <input type="hidden" name="version" value={initial.version} />
+      <Field
+        name="privacyContact"
+        label="Who patients ask about their information"
+        hint="A name or job. Leave empty for “the manager”."
+        autoComplete="off"
+        state={shown}
+      />
+      <TextArea
+        name="recordsKept"
+        label="How long you keep records (if decided)"
+        hint="For example: 10 years after the last visit. Ask your lawyer."
+        state={shown}
+      />
+      <FormMessage state={state} />
+      <Submit className="btn btn-plain sm:justify-self-start">Save</Submit>
     </form>
   );
 }

@@ -188,6 +188,8 @@ export interface Clinic {
     allowed_methods: ColumnType<PayMethod[], string, string>;
     cashier_may_discount: boolean;
     receipt_footer: string;
+    privacy_contact: Generated<string>;
+    records_kept: Generated<string>;
     tax_registered: boolean;
     tax_registration_no: Opt<string>;
     vat_rate: Opt<string>;

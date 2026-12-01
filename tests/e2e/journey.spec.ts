@@ -25,6 +25,19 @@ test('a clinic registers, is approved, and builds its team', async ({ browser, p
   await page.goto('/');
   await page.waitForTimeout(2300);
   await check(page, 'home');
+  for (const [name, heading] of [
+    ['Privacy', 'Privacy notice'],
+    ['Terms', 'Terms'],
+  ] as const) {
+    await page.goto('/');
+    await page.getByRole('link', { name, exact: true }).click();
+    await expect(page.getByRole('heading', { name: heading, level: 1 })).toBeVisible();
+    await expect(page.getByText('This is a draft.')).toBeVisible();
+    await check(page, `legal-${name.toLowerCase()}`);
+    for (const a of await page.getByRole('navigation', { name: 'On this page' }).getByRole('link').all())
+      await expect(page.locator((await a.getAttribute('href')) ?? '#missing')).toHaveCount(1);
+  }
+  await page.goto('/');
   await page.getByRole('link', { name: 'Register your clinic' }).first().click();
   await expect(page.getByRole('heading', { name: 'Register your clinic' })).toBeVisible();
   await check(page, 'register');

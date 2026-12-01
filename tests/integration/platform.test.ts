@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { legal } from '@/config/legal';
 import { totp } from '@/server/auth/crypto';
 import { confirmEnrolment, enrolment, verifyMfa } from '@/server/auth/mfa';
 import { hashPassword } from '@/server/auth/password';
@@ -126,6 +127,14 @@ describe('staff', () => {
     const token = link.split('/').pop()!;
     const results = await Promise.allSettled([accept({ token, name: 'Desk Person', password: PASS }), accept({ token, name: 'Desk Person', password: PASS })]);
     expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+    const joined = await db()
+      .selectFrom('users')
+      .select(['terms_version', 'terms_accepted_at'])
+      .where('name', '=', 'Desk Person')
+      .orderBy('created_at', 'desc')
+      .executeTakeFirst();
+    expect(joined?.terms_version).toBe(legal.version);
+    expect(joined?.terms_accepted_at).toBeInstanceOf(Date);
     expect(await findInvite(token)).toBeUndefined();
     const person = (await listStaff(a.tenantId)).find((s) => s.role === 'RECEPTIONIST')!;
     expect(await listStaff(b.tenantId)).toHaveLength(1);

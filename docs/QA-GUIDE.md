@@ -79,7 +79,7 @@ Try every "empty" cell by typing the address. You should land on Home or sign in
 - Live SMS has not been tried with a real account. Delivery reports depend on the SMS company.
 - Email works only after SMTP settings are added. Until then links are copied by hand.
 - Patients do not sign in; they use the tracking link.
-- Privacy notice and terms pages are not written yet.
+- Privacy notice and terms are drafts, and say so. Contact details are still to be added.
 - Not yet reviewed by a clinician, an accountant or a lawyer. Never use real patients.
 
 ## Reporting a problem

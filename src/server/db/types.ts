@@ -16,7 +16,17 @@ export type SmsVendor = 'SMSLENZ' | 'TEXTLK';
 export type SmsStatus = 'PENDING' | 'SUBMITTED' | 'DELIVERED' | 'FAILED' | 'UNCERTAIN' | 'SKIPPED' | 'CANCELLED';
 
 export interface Platform {
-  users: { id: Generated<string>; name: string; email: string; password_hash: string; active: Generated<boolean>; created_at: Created; updated_at: Stamp };
+  users: {
+    id: Generated<string>;
+    name: string;
+    email: string;
+    password_hash: string;
+    active: Generated<boolean>;
+    terms_version: ColumnType<string | null, string | null | undefined, string | null>;
+    terms_accepted_at: NullableStamp;
+    created_at: Created;
+    updated_at: Stamp;
+  };
   admins: { user_id: string; active: Generated<boolean>; created_at: Created };
   tenants: {
     id: Generated<string>;
@@ -43,6 +53,7 @@ export interface Platform {
     reviewed_by: string | null;
     reviewed_at: NullableStamp;
     rejection_reason: string | null;
+    terms_version: ColumnType<string | null, string | null | undefined, string | null>;
     created_at: Created;
   };
   sessions: {

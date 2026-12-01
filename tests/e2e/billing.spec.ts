@@ -15,12 +15,44 @@ test('a clinic takes money: prices, cashier, bills, refunds, reports', async ({ 
   await page.getByRole('heading', { name: 'Hello, Ishara' }).waitFor();
 
   // Clinic details and prices
+  await page.goto('/clinic/settings/notice');
+  await expect(page.getByText('First add your clinic’s address')).toBeVisible();
+  await page.goto('/print/patient-notice');
+  await expect(page).toHaveURL(/settings\/notice$/);
   await page.goto('/clinic/settings');
   await page.getByLabel('Address').fill('12 Hill Road\nKandy');
   await page.getByLabel('Phone numbers').fill('081 222 3344');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Saved.')).toBeVisible();
   await check(page, 'p7-settings');
+  await page.goto('/clinic/settings/notice');
+  await page.getByLabel('Who patients ask').fill('Ishara Perera, manager');
+  await page.getByLabel('How long you keep records').fill('10 years after the last visit');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Saved.')).toBeVisible();
+  await check(page, 'notice-settings');
+  const notice = await page.context().newPage();
+  watch(notice, errors);
+  await notice.goto('/print/patient-notice');
+  await expect(notice.getByText('speak to Ishara Perera, manager')).toBeVisible();
+  await expect(notice.getByText('10 years after the last visit')).toBeVisible();
+  await expect(notice.getByText('DRAFT')).toBeVisible();
+  await check(notice, 'notice');
+  expect((await notice.pdf({ preferCSSPageSize: true })).toString('latin1').match(/\/Type \/Page\b/g)).toHaveLength(1);
+  if (process.env.SHOTS) await notice.pdf({ path: `${process.env.SHOTS}/${test.info().project.name}-notice.pdf`, preferCSSPageSize: true });
+  // Still one page with the longest text a clinic can enter
+  const longest = new pg.Client({ connectionString: process.env.TEST_OWNER_DATABASE_URL });
+  await longest.connect();
+  const where = `"${(await longest.query('SELECT schema_name FROM platform.tenants WHERE clinic_name = $1', [`Hill View ${id}`])).rows[0].schema_name}".billing_settings`;
+  const before = (await longest.query(`SELECT display_name, address, contact, privacy_contact, records_kept FROM ${where}`)).rows[0];
+  const put = (v: string[]) => longest.query(`UPDATE ${where} SET display_name = $1, address = $2, contact = $3, privacy_contact = $4, records_kept = $5`, v);
+  const words = (n: number) => 'Long words '.repeat(40).slice(0, n);
+  await put([words(160), words(300), words(160), words(160), words(200)]);
+  await notice.reload();
+  expect((await notice.pdf({ preferCSSPageSize: true })).toString('latin1').match(/\/Type \/Page\b/g)).toHaveLength(1);
+  await put(Object.values(before));
+  await longest.end();
+  await notice.close();
   await page.goto('/clinic/settings/prices');
   await expect(page.getByText('Doctor’s fee')).toBeVisible();
   await check(page, 'p7-prices');
@@ -293,7 +325,14 @@ test('a clinic takes money: prices, cashier, bills, refunds, reports', async ({ 
   if (process.env.SHOTS) await page.pdf({ path: `${process.env.SHOTS}/${test.info().project.name}-report.pdf`, preferCSSPageSize: true });
 
   // Who may not see money
-  for (const path of ['/clinic/reports/income', '/clinic/settings', '/clinic/settings/prices', '/print/report/doctors']) {
+  for (const path of [
+    '/clinic/reports/income',
+    '/clinic/settings',
+    '/clinic/settings/prices',
+    '/clinic/settings/notice',
+    '/print/patient-notice',
+    '/print/report/doctors',
+  ]) {
     await till.goto(path);
     await expect(till, path).toHaveURL(/\/clinic$/);
   }

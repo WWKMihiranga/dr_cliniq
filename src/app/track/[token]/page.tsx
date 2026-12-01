@@ -76,6 +76,11 @@ export default async function Page({ params }: PageProps<'/track/[token]'>) {
         </dl>
       )}
       <p className="mt-5 text-center text-sm text-mute">This page updates by itself. Times are a guess and can change. Checked at {showTime(new Date())}.</p>
+      <p className="mt-2 text-center text-sm text-mute">
+        <a href="/privacy#patients" className="inline-block py-2 underline">
+          Privacy
+        </a>
+      </p>
     </main>
   );
 }

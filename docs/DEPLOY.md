@@ -55,5 +55,7 @@ Database changes run before the new version starts. To go back, check out the ea
 - [ ] Prices and clinic details set; one receipt and one prescription printed on the real printers
 - [ ] A qualified clinician has reviewed the notes and prescription screens
 - [ ] An accountant has reviewed bills, VAT and reports (VAT is off until then)
-- [ ] A lawyer has reviewed privacy. The Personal Data Protection Act's main duties are reported to start on 1 January 2027; health data is sensitive data and this system may store it outside Sri Lanka. Privacy notice and terms are not written yet
+- [ ] A lawyer has reviewed privacy. The Personal Data Protection Act's main duties are reported to start on 1 January 2027; health data is sensitive data and this system may store it outside Sri Lanka. Privacy notice and terms are drafts until then
+- [ ] `src/config/legal.ts` filled in (contact, country, helper companies) and `reviewed` set to true
+- [ ] Written contracts with the hosting, SMS and email companies, and the patient notice (Settings, Patient notice) printed for each clinic's counter
 - [ ] QA has signed off (QA-GUIDE.md)

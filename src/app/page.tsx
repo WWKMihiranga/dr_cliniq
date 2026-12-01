@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ClinicScene } from '@/components/landing/clinic-scene';
 import { Splash } from '@/components/landing/splash';
+import { LegalLinks } from '@/components/legal';
 import { Logo } from '@/components/logo';
 import { ThemeToggle } from '@/components/theme';
 import { brand } from '@/config/brand';
@@ -77,9 +78,12 @@ export default function Page() {
           <p>
             © {new Date().getFullYear()} {brand.company}
           </p>
-          <Link href="/sign-in" className="py-2 hover:underline">
-            Clinic sign in
-          </Link>
+          <div className="flex flex-wrap gap-x-5">
+            <LegalLinks />
+            <Link href="/sign-in" className="py-2 hover:underline">
+              Clinic sign in
+            </Link>
+          </div>
         </div>
       </footer>
     </div>

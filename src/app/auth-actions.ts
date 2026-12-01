@@ -1,6 +1,7 @@
 'use server';
 import { redirect } from 'next/navigation';
 import { after } from 'next/server';
+import { legal } from '@/config/legal';
 import { type ActionState, typed } from '@/lib/action-state';
 import { acceptInvite, email as emailRule, fieldErrors, registration, resetPassword, signIn } from '@/lib/validation';
 import { audit } from '@/server/audit';
@@ -142,7 +143,15 @@ export async function register(_: ActionState, form: FormData): Promise<ActionSt
   if (!known) {
     await db()
       .insertInto('registrations')
-      .values({ clinic_name: data.clinicName, owner_name: data.ownerName, email: data.email, mobile: data.mobile, address: data.address, password_hash })
+      .values({
+        clinic_name: data.clinicName,
+        owner_name: data.ownerName,
+        email: data.email,
+        mobile: data.mobile,
+        address: data.address,
+        password_hash,
+        terms_version: legal.version,
+      })
       .onConflict((oc) => oc.doNothing())
       .execute();
   }

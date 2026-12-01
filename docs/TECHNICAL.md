@@ -118,4 +118,4 @@ SMS is set up in Admin, SMS. Practice mode makes messages without sending them.
 
 ## Not done yet
 
-Sinhala and Tamil, live SMS with a real account, privacy notice and terms, and review by a clinician, an accountant and a lawyer. See the checklist in [Going live](DEPLOY.md).
+Sinhala and Tamil, live SMS with a real account, a lawyer-approved privacy notice and terms (drafts in `src/app/privacy` and `src/app/terms`, details in `src/config/legal.ts`), and review by a clinician, an accountant and a lawyer. See the checklist in [Going live](DEPLOY.md).

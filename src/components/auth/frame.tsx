@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { LegalLinks } from '@/components/legal';
 import { Logo } from '@/components/logo';
 import { ThemeToggle } from '@/components/theme';
 
@@ -18,6 +19,9 @@ export function AuthFrame({ title, lead, photo, children }: { title: string; lea
           {lead ? <p className="mt-2 text-mute">{lead}</p> : null}
           <div className="mt-7">{children}</div>
         </main>
+        <footer className="px-5 pb-6 text-center text-sm text-mute">
+          <LegalLinks />
+        </footer>
       </div>
       {photo ? (
         <div className="sticky top-0 hidden h-dvh border-s border-base-300 bg-base-200 lg:block">

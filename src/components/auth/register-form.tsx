@@ -38,7 +38,17 @@ export function RegisterForm({ action }: { action: (prev: ActionState, form: For
       <div>
         <label className="flex items-start gap-3">
           <input type="checkbox" name="acceptTerms" className="checkbox mt-0.5" aria-invalid={Boolean(termsError)} />
-          <span>I am allowed to register this clinic, and the details are correct.</span>
+          <span>
+            I am allowed to register this clinic, the details are correct, and I agree to the{' '}
+            <Link href="/terms" target="_blank" className="textlink">
+              terms
+            </Link>
+            . I have read the{' '}
+            <Link href="/privacy" target="_blank" className="textlink">
+              privacy notice
+            </Link>
+            .
+          </span>
         </label>
         {termsError ? <p className="mt-1.5 text-sm font-semibold text-error">{termsError}</p> : null}
       </div>

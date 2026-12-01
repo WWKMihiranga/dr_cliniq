@@ -65,7 +65,13 @@ export async function approveRegistration(id: string, adminId: string) {
       if (existing) throw new UserError('Someone already uses this email. Ask the clinic to apply with a different one.');
       const user = await tx
         .insertInto('users')
-        .values({ name: reg.owner_name, email: reg.email, password_hash: reg.password_hash })
+        .values({
+          name: reg.owner_name,
+          email: reg.email,
+          password_hash: reg.password_hash,
+          terms_version: reg.terms_version,
+          terms_accepted_at: reg.terms_version ? reg.created_at : null,
+        })
         .returning('id')
         .executeTakeFirstOrThrow();
       const created = await tx

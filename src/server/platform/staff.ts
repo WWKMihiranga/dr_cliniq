@@ -1,6 +1,7 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
 import type { z } from 'zod';
+import { legal } from '@/config/legal';
 import type { acceptInvite, staffInvite } from '@/lib/validation';
 import { audit } from '../audit';
 import { newToken, sha256 } from '../auth/crypto';
@@ -109,7 +110,7 @@ export async function accept(input: z.infer<typeof acceptInvite>) {
       if (claimed.numUpdatedRows === 0n) throw new UserError('This invitation was already used.');
       const user = await tx
         .insertInto('users')
-        .values({ name: input.name, email: found.email, password_hash })
+        .values({ name: input.name, email: found.email, password_hash, terms_version: legal.version, terms_accepted_at: new Date() })
         .onConflict((oc) => oc.column('email').doNothing())
         .returning('id')
         .executeTakeFirst();

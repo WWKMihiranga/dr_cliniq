@@ -38,6 +38,8 @@ const version = z.coerce.number().int().min(1);
 
 export const clinicDetails = z.object({ displayName: text(2, 160, 'Enter the clinic name'), address: lines(300), contact: lines(160), version });
 
+export const patientNotice = z.object({ privacyContact: lines(160), recordsKept: lines(200), version });
+
 export const billSettings = z
   .object({
     methods: z.preprocess((v) => (typeof v === 'string' ? [v] : (v ?? [])), z.array(z.enum(METHODS)).min(1, 'Choose at least one')),

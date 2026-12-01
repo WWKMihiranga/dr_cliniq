@@ -99,6 +99,17 @@ export function JoinForm({ action, token, email }: { action: Action; token: stri
       <FormMessage state={state} />
       <Submit pending="Creating">Create my account</Submit>
       <p className="text-sm text-mute">
+        By creating your account you agree to the{' '}
+        <Link href="/terms" target="_blank" className="textlink">
+          terms
+        </Link>
+        . See the{' '}
+        <Link href="/privacy" target="_blank" className="textlink">
+          privacy notice
+        </Link>
+        .
+      </p>
+      <p className="text-sm text-mute">
         Already joined?{' '}
         <Link href="/sign-in" className="textlink">
           Sign in
