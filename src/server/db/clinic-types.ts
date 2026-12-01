@@ -11,6 +11,10 @@ export type BookingSource = 'PHONE' | 'WALK_IN';
 export type CredentialStatus = 'PENDING_REVIEW' | 'VERIFIED' | 'SUSPENDED';
 export type QueueState = 'RESERVED' | 'WAITING' | 'CALLED' | 'IN_SERVICE' | 'COMPLETED' | 'HELD' | 'SKIPPED' | 'NO_SHOW' | 'INVALIDATED';
 export type SmsEvent = 'BOOKING_CONFIRMATION' | 'CANCELLATION' | 'RESCHEDULE' | 'APPROACHING_TURN' | 'SESSION_DELAY';
+export type RxStatus = 'DRAFT' | 'SIGNED' | 'VOIDED' | 'SUPERSEDED';
+export type AllergyStatus = 'UNKNOWN' | 'ALLERGIES_RECORDED' | 'NO_KNOWN_ALLERGIES';
+export type Severity = 'MILD' | 'MODERATE' | 'SEVERE' | 'UNKNOWN';
+export type HistoryKind = 'CONDITION' | 'PROCEDURE' | 'LONG_TERM_TREATMENT' | 'BACKGROUND';
 export type ContactType = 'MOBILE' | 'LANDLINE' | 'GUARDIAN_MOBILE' | 'OTHER';
 export type Sex = 'MALE' | 'FEMALE' | 'OTHER' | 'UNKNOWN';
 
@@ -163,7 +167,7 @@ export interface Clinic {
     created_at: Created;
   };
   clinic_profile: { id: string; clinic_name: string };
-  billing_settings: { id: boolean; contact: string };
+  billing_settings: { id: boolean; display_name: string; address: string; contact: string };
   notification_settings: {
     id: string;
     enabled: boolean;
@@ -215,5 +219,93 @@ export interface Clinic {
     updated_at: Stamp;
   };
   notification_delivery_events: { id: string; notification_id: string; provider_reference: Opt<string>; reported_status: string; recorded_at: Created };
-  clinical_encounters: { id: string; appointment_id: string; patient_id: string; doctor_id: string };
+  clinical_encounters: {
+    id: string;
+    appointment_id: string;
+    patient_id: string;
+    doctor_id: string;
+    session_id: string;
+    status: Generated<'DRAFT' | 'SIGNED' | 'ENTERED_IN_ERROR'>;
+    chief_complaint: Opt<string>;
+    history_present_illness: Opt<string>;
+    examination_findings: Opt<string>;
+    assessment: Opt<string>;
+    treatment_plan: Opt<string>;
+    follow_up_instructions: Opt<string>;
+    signed_by: Opt<string>;
+    signed_at: Opt<Date>;
+    created_by: string;
+    updated_by: Opt<string>;
+    created_at: Created;
+    updated_at: Stamp;
+    version: Generated<number>;
+  };
+  encounter_vitals: {
+    id: string;
+    encounter_id: string;
+    systolic_mmhg: Opt<number>;
+    diastolic_mmhg: Opt<number>;
+    pulse_bpm: Opt<number>;
+    temperature_c: ColumnType<string | null, number | null | undefined, never>;
+    weight_kg: ColumnType<string | null, number | null | undefined, never>;
+    height_cm: ColumnType<string | null, number | null | undefined, never>;
+    spo2_percent: Opt<number>;
+    respiratory_rate: Opt<number>;
+    recorded_by: string;
+    recorded_at: Created;
+  };
+  clinical_addenda: { id: string; encounter_id: string; body: string; reason: string; author_id: string; created_at: Created };
+  prescriptions: {
+    id: string;
+    encounter_id: string;
+    patient_id: string;
+    doctor_id: string;
+    status: Generated<RxStatus>;
+    clinical_instructions: Opt<string>;
+    supersedes_id: Opt<string>;
+    void_reason: Opt<string>;
+    signed_by: Opt<string>;
+    signed_at: Opt<Date>;
+    created_by: string;
+    created_at: Created;
+    updated_at: Stamp;
+    version: Generated<number>;
+  };
+  prescription_items: {
+    id: string;
+    prescription_id: string;
+    sort_order: number;
+    medicine_name: string;
+    strength: Opt<string>;
+    dosage_form: Opt<string>;
+    dose: string;
+    route: Opt<string>;
+    frequency: string;
+    duration: Opt<string>;
+    quantity: Opt<string>;
+    instructions: Opt<string>;
+  };
+  patient_allergy_status: { patient_id: string; status: Generated<AllergyStatus>; confirmed_by: Opt<string>; confirmed_at: Opt<Date>; updated_at: Stamp };
+  patient_allergies: {
+    id: string;
+    patient_id: string;
+    substance: string;
+    reaction: Opt<string>;
+    severity: Opt<Severity>;
+    information_source: Opt<string>;
+    status: Generated<'ACTIVE' | 'INACTIVE'>;
+    recorded_by: string;
+    created_at: Created;
+    updated_at: Stamp;
+  };
+  patient_medical_history: { id: string; patient_id: string; category: HistoryKind; summary: string; recorded_by: string; created_at: Created };
+  clinical_audit_events: {
+    id: string;
+    actor_id: Opt<string>;
+    action: string;
+    entity_type: string;
+    entity_id: string;
+    metadata: ColumnType<unknown, string | undefined, never>;
+    created_at: Created;
+  };
 }

@@ -21,7 +21,7 @@ const NAV: Record<ClinicRole, NavItem[]> = {
     account,
   ],
   RECEPTIONIST: [home, ...desk, account],
-  DOCTOR: [home, { href: '/clinic/calendar', label: 'Calendar', icon: 'sessions' }, account],
+  DOCTOR: [home, { href: '/clinic/patients', label: 'Patients', icon: 'patients' }, { href: '/clinic/calendar', label: 'Calendar', icon: 'sessions' }, account],
   CASHIER: [home, { href: '/clinic/patients', label: 'Patients', icon: 'patients' }, account],
 };
 

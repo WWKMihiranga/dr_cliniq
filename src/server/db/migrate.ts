@@ -36,6 +36,10 @@ export async function migrateClinic(client: pg.ClientBase, schemaName: string): 
     applied.push(m.version);
   }
   await grant(client, schema);
+  // Added to, never rewritten: readings, later notes and the access history.
+  await client.query(
+    `REVOKE UPDATE, DELETE ON ${schema}.encounter_vitals, ${schema}.clinical_addenda, ${schema}.clinical_audit_events, ${schema}.queue_events FROM ${APP_ROLE}`,
+  );
   return applied;
 }
 

@@ -1,4 +1,4 @@
-import type { BookingSource, BookingStatus, CredentialStatus, QueueState, SessionStatus, Sex, SmsEvent } from '@/server/db/clinic-types';
+import type { BookingSource, BookingStatus, CredentialStatus, HistoryKind, QueueState, SessionStatus, Severity, Sex, SmsEvent } from '@/server/db/clinic-types';
 import type { SmsStatus } from '@/server/db/types';
 
 type Tone = 'good' | 'wait' | 'bad' | 'off';
@@ -69,3 +69,11 @@ export const SMS_WHY: Record<string, string> = {
 };
 export const smsStatus = (m: { status: SmsStatus; provider_name: string | null }): [Tone, string] =>
   m.provider_name === 'practice' && m.status === 'SUBMITTED' ? ['off', 'Practice only'] : SMS_STATUS[m.status];
+
+export const SEVERITY: Record<Severity, string> = { MILD: 'Mild', MODERATE: 'Moderate', SEVERE: 'Severe', UNKNOWN: 'Not known' };
+export const HISTORY: Record<HistoryKind, string> = {
+  CONDITION: 'Illness',
+  PROCEDURE: 'Operation',
+  LONG_TERM_TREATMENT: 'Long-term treatment',
+  BACKGROUND: 'Other',
+};

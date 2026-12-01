@@ -14,12 +14,12 @@ export const metadata: Metadata = { title: 'Patients' };
 const PATH = '/clinic/patients';
 
 export default async function Page({ searchParams }: PageProps<'/clinic/patients'>) {
-  const user = await requireClinic('MANAGER', 'RECEPTIONIST', 'CASHIER');
+  const user = await requireClinic('MANAGER', 'RECEPTIONIST', 'CASHIER', 'DOCTOR');
   const query = await searchParams;
   const q = one(query.q);
   const closed = one(query.show) === 'closed';
   const { items, total, page } = await searchPatients(user, { q, closed, page: Number(one(query.page)) || 1 });
-  const desk = user.role !== 'CASHIER';
+  const desk = user.role === 'MANAGER' || user.role === 'RECEPTIONIST';
   return (
     <>
       <PageHead title="Patients">

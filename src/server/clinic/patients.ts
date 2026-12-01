@@ -15,7 +15,7 @@ export const PAGE = 25;
 type Input = z.infer<typeof patient>;
 
 /** Doctors see only patients they treat: a live booking with them, or a visit they recorded. A cancelled booking does not count. */
-function visible(user: ClinicUser) {
+export function visible(user: ClinicUser) {
   return (eb: ExpressionBuilder<Database & { p: Database['patients'] }, 'p'>) =>
     user.role !== 'DOCTOR'
       ? eb.lit(true)

@@ -5,15 +5,20 @@ import { notFound } from 'next/navigation';
 import { openPatient, shutPatient } from '@/app/clinic/desk-actions';
 import { BookingList } from '@/components/clinic/booking-list';
 import { MessageList } from '@/components/clinic/message-list';
+import { AllergyBox } from '@/components/clinical/allergy-box';
+import { PastVisits } from '@/components/clinical/show';
+import { HistoryForm } from '@/components/clinical/small-forms';
 import { Confirm } from '@/components/ui/confirm';
 import { Empty, Facts, PageHead } from '@/components/ui/page';
-import { SEX } from '@/lib/labels';
+import { HISTORY, SEX } from '@/lib/labels';
 import { showPhone } from '@/lib/phone';
 import { ageText, showDay, showStamp } from '@/lib/time';
 import { uuid } from '@/lib/validation';
 import { requireClinic } from '@/server/auth/session';
 import { listBookings } from '@/server/clinic/bookings';
 import { getPatient, patientHistory, relatedPatients } from '@/server/clinic/patients';
+import { allergies, longTermNotes } from '@/server/clinical/background';
+import { patientVisits, visitDates } from '@/server/clinical/visits';
 import { listMessages } from '@/server/sms/outbox';
 
 export const metadata: Metadata = { title: 'Patient' };
@@ -30,7 +35,11 @@ export default async function Page({ params }: PageProps<'/clinic/patients/[id]'
   const p = id.success ? await getPatient(user, id.data) : null;
   if (!p) notFound();
   const desk = user.role === 'MANAGER' || user.role === 'RECEPTIONIST';
-  const [related, messages, bookings, history] = await Promise.all([
+  const [allergy, visits, notes, dates, related, messages, bookings, history] = await Promise.all([
+    allergies(user, p.id),
+    patientVisits(user, p.id),
+    longTermNotes(user, p.id),
+    user.role === 'RECEPTIONIST' ? visitDates(user, p.id) : null,
     relatedPatients(user, p.id),
     user.role === 'DOCTOR' ? null : listMessages(user.schema, { patientId: p.id }),
     desk ? listBookings(user, { patientId: p.id }) : null,
@@ -42,7 +51,7 @@ export default async function Page({ params }: PageProps<'/clinic/patients/[id]'
       <PageHead
         title={p.full_name}
         sub={[p.patient_number, ageText(p), p.sex && p.sex !== 'UNKNOWN' ? SEX[p.sex] : null].filter(Boolean).join(', ')}
-        back={user.role === 'DOCTOR' ? { href: '/clinic', label: 'Home' } : { href: '/clinic/patients', label: 'Patients' }}
+        back={{ href: '/clinic/patients', label: 'Patients' }}
       >
         {desk && open ? (
           <>
@@ -67,6 +76,7 @@ export default async function Page({ params }: PageProps<'/clinic/patients/[id]'
         ) : null}
       </PageHead>
       {open ? null : <p className="mb-5 border-s-4 border-accent ps-3">This record is closed: {p.deactivation_reason}</p>}
+      {allergy ? <AllergyBox patientId={p.id} data={allergy} canEdit={user.role === 'DOCTOR'} /> : null}
       <Facts
         items={[
           ['Called by', p.preferred_name],
@@ -81,6 +91,49 @@ export default async function Page({ params }: PageProps<'/clinic/patients/[id]'
           ['Address', p.address],
         ]}
       />
+      {user.role === 'DOCTOR' || user.role === 'MANAGER' ? (
+        <>
+          <section className="mt-9">
+            <h2 className="mb-3">Visits</h2>
+            {visits.length ? <PastVisits visits={visits} open /> : <Empty>No signed visits yet.</Empty>}
+          </section>
+          {notes.length || user.role === 'DOCTOR' ? (
+            <section className="mt-9">
+              <h2 className="mb-3">Long-term notes</h2>
+              {notes.length ? (
+                <ul className="panel rows">
+                  {notes.map((n) => (
+                    <li key={n.id} className="px-5 py-3.5">
+                      <span className="font-semibold">{HISTORY[n.category]}</span>
+                      <span className="block whitespace-pre-line">{n.summary}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {user.role === 'DOCTOR' ? (
+                <details className="mt-2">
+                  <summary className="min-h-11 cursor-pointer content-center font-semibold">Add a long-term note</summary>
+                  <div className="max-w-xl">
+                    <HistoryForm patientId={p.id} />
+                  </div>
+                </details>
+              ) : null}
+            </section>
+          ) : null}
+        </>
+      ) : null}
+      {dates?.length ? (
+        <section className="mt-9">
+          <h2 className="mb-3">Past visits</h2>
+          <ul className="panel rows">
+            {dates.map((d) => (
+              <li key={d.id} className="px-5 py-3.5">
+                <span className="font-semibold">{showDay(d.local_date)}</span>, {d.display_name}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {related.length ? (
         <section className="mt-9">
           <h2 className="mb-3">Same phone</h2>

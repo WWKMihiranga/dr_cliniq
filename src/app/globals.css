@@ -235,6 +235,22 @@
   flex: none;
 }
 
+/* Text boxes grow with the note. */
+.grow-text {
+  field-sizing: content;
+  max-height: 60vh;
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  .sheet-a4 {
+    max-width: none;
+    padding: 0;
+  }
+}
+
 /* Icons that answer the pointer: one small movement, transform only. */
 .nudge svg {
   transition: transform 0.2s ease;

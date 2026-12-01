@@ -41,7 +41,7 @@ async function lockSession(tx: Kysely<Database>, id: string) {
 }
 
 /** The queue row is found first only to learn its session; the session is always locked before it. */
-async function lockEntry(tx: Kysely<Database>, where: { id?: string; appointmentId?: string }) {
+export async function lockEntry(tx: Kysely<Database>, where: { id?: string; appointmentId?: string }) {
   const find = () => {
     const q = tx.selectFrom('queue_entries as q').innerJoin('appointments as a', 'a.id', 'q.appointment_id').selectAll('q').select('a.status as booking');
     return where.id ? q.where('q.id', '=', where.id) : q.where('q.appointment_id', '=', where.appointmentId ?? '');
@@ -54,7 +54,7 @@ async function lockEntry(tx: Kysely<Database>, where: { id?: string; appointment
   return { entry, session };
 }
 
-async function change(
+export async function change(
   tx: Kysely<Database>,
   entry: { id: string; state: QueueState; version: number },
   to: QueueState,
@@ -240,7 +240,18 @@ export async function board(schema: string, sessionId: string) {
     .selectFrom('queue_entries as q')
     .innerJoin('appointments as a', 'a.id', 'q.appointment_id')
     .innerJoin('patients as p', 'p.id', 'a.patient_id')
-    .select(['q.id', 'q.appointment_id', 'q.queue_number', 'q.state', 'q.checked_in_at', 'q.skip_reason', 'q.hold_reason', 'p.full_name', 'p.patient_number'])
+    .select([
+      'q.id',
+      'q.appointment_id',
+      'q.queue_number',
+      'q.state',
+      'q.checked_in_at',
+      'q.skip_reason',
+      'q.hold_reason',
+      'p.id as patient_id',
+      'p.full_name',
+      'p.patient_number',
+    ])
     .where('q.session_id', '=', sessionId)
     .where('a.status', '=', 'CONFIRMED')
     .orderBy('q.queue_number')

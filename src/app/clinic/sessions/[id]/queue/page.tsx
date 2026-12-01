@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import { seePatient } from '@/app/clinic/clinical-actions';
 import { arrived, endQueue, nextPatient, queueStep, sessionStep } from '@/app/clinic/queue-actions';
 import { LateDialog } from '@/components/clinic/late-dialog';
 import { RowMenu } from '@/components/clinic/queue-row-menu';
@@ -10,9 +11,10 @@ import { Confirm } from '@/components/ui/confirm';
 import { Empty, PageHead } from '@/components/ui/page';
 import { Status } from '@/components/ui/status';
 import { QUEUE, SESSION } from '@/lib/labels';
-import { showRange, showTime } from '@/lib/time';
+import { showRange, showTime, today } from '@/lib/time';
 import { uuid } from '@/lib/validation';
 import { requireClinic } from '@/server/auth/session';
+import { ownDoctor } from '@/server/clinic/access';
 import { getSession } from '@/server/clinic/sessions';
 import { board } from '@/server/queue/queue';
 
@@ -20,11 +22,13 @@ export const metadata: Metadata = { title: 'Queue' };
 const label = (n: number) => String(n).padStart(3, '0');
 
 export default async function Page({ params }: PageProps<'/clinic/sessions/[id]/queue'>) {
-  const user = await requireClinic('MANAGER', 'RECEPTIONIST');
+  const user = await requireClinic('MANAGER', 'RECEPTIONIST', 'DOCTOR');
   const id = uuid.safeParse((await params).id);
   const s = id.success ? await getSession(user, id.data) : undefined;
   if (!s) notFound();
-  if (s.status === 'SCHEDULED' || s.status === 'CANCELLED') redirect(`/clinic/sessions/${s.id}`);
+  const isDoctor = user.role === 'DOCTOR';
+  if (isDoctor && (await ownDoctor(user))?.id !== s.doctor_id) redirect('/clinic');
+  if (s.status === 'CANCELLED' || (s.status === 'SCHEDULED' && s.local_date !== today())) redirect(isDoctor ? '/clinic/calendar' : `/clinic/sessions/${s.id}`);
   const q = await board(user.schema, s.id);
   const over = s.status === 'CLOSED';
   const open = s.status === 'OPEN';
@@ -34,7 +38,7 @@ export default async function Page({ params }: PageProps<'/clinic/sessions/[id]/
     <li key={e.id} className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2.5 sm:px-5">
       <span className="num text-lg font-bold">{label(e.queue_number)}</span>
       <span className="min-w-0">
-        <Link href={`/clinic/bookings/${e.appointment_id}`} className="block font-semibold hover:underline">
+        <Link href={isDoctor ? `/clinic/patients/${e.patient_id}` : `/clinic/bookings/${e.appointment_id}`} className="block font-semibold hover:underline">
           {e.full_name}
         </Link>
         <span className="text-sm text-mute">{sub}</span>
@@ -73,11 +77,18 @@ export default async function Page({ params }: PageProps<'/clinic/sessions/[id]/
                 Call next
               </Act>
             ) : null}
+            {isDoctor && q.now ? (
+              <Act action={seePatient} hidden={{ id: q.now.appointment_id }} className="btn w-full border-0 bg-accent text-accent-content">
+                {q.now.state === 'CALLED' ? 'See patient' : 'Open notes'}
+              </Act>
+            ) : null}
             {q.now?.state === 'CALLED' ? (
               <>
-                <Act action={queueStep} hidden={{ id: q.now.id, move: 'start' }} className="btn w-full border-0 bg-accent text-accent-content">
-                  Went in
-                </Act>
+                {isDoctor ? null : (
+                  <Act action={queueStep} hidden={{ id: q.now.id, move: 'start' }} className="btn w-full border-0 bg-accent text-accent-content">
+                    Went in
+                  </Act>
+                )}
                 <div className="grid grid-cols-2 gap-3">
                   <Act action={queueStep} hidden={{ id: q.now.id, move: 'recall' }} className="btn btn-plain w-full">
                     Call again
@@ -89,7 +100,11 @@ export default async function Page({ params }: PageProps<'/clinic/sessions/[id]/
               </>
             ) : null}
             {q.now?.state === 'IN_SERVICE' ? (
-              <Act action={queueStep} hidden={{ id: q.now.id, move: 'finish' }} className="btn w-full border-0 bg-accent text-accent-content">
+              <Act
+                action={queueStep}
+                hidden={{ id: q.now.id, move: 'finish' }}
+                className={isDoctor ? 'btn btn-plain w-full' : 'btn w-full border-0 bg-accent text-accent-content'}
+              >
                 Finished
               </Act>
             ) : null}
@@ -155,34 +170,52 @@ export default async function Page({ params }: PageProps<'/clinic/sessions/[id]/
       {q.done.length ? (
         <details className="mt-7" open={over || undefined}>
           <summary className="min-h-11 cursor-pointer content-center font-semibold">Finished ({q.done.length})</summary>
-          <ul className="panel rows mt-2">{q.done.map((e) => row(e, e.patient_number, <Status tone={QUEUE[e.state][0]}>{QUEUE[e.state][1]}</Status>))}</ul>
+          <ul className="panel rows mt-2">
+            {q.done.map((e) =>
+              row(
+                e,
+                e.patient_number,
+                isDoctor && e.state === 'COMPLETED' ? (
+                  <Act action={seePatient} hidden={{ id: e.appointment_id }} label={e.full_name}>
+                    Notes
+                  </Act>
+                ) : (
+                  <Status tone={QUEUE[e.state][0]}>{QUEUE[e.state][1]}</Status>
+                ),
+              ),
+            )}
+          </ul>
         </details>
       ) : null}
 
       {over ? null : (
         <footer className="mt-9 flex flex-wrap gap-3 border-t border-base-300 pt-6">
-          <Link href={`/clinic/bookings/new?session=${s.id}`} className="btn btn-plain">
-            Book a patient
-          </Link>
+          {isDoctor ? null : (
+            <Link href={`/clinic/bookings/new?session=${s.id}`} className="btn btn-plain">
+              Book a patient
+            </Link>
+          )}
           {open ? (
             <Act action={sessionStep} hidden={{ id: s.id, move: 'pause' }}>
               Short break
             </Act>
           ) : null}
           <LateDialog id={s.id} />
-          <Confirm
-            trigger="End session"
-            title="End this session?"
-            body={
-              unseen
-                ? `${unseen} ${unseen === 1 ? 'person was' : 'people were'} not seen and will be marked as did not come. This cannot be undone.`
-                : 'Everyone was seen. This cannot be undone.'
-            }
-            confirm="End session"
-            danger={unseen > 0}
-            hidden={{ id: s.id }}
-            action={endQueue}
-          />
+          {s.status === 'SCHEDULED' ? null : (
+            <Confirm
+              trigger="End session"
+              title="End this session?"
+              body={
+                unseen
+                  ? `${unseen} ${unseen === 1 ? 'person was' : 'people were'} not seen and will be marked as did not come. This cannot be undone.`
+                  : 'Everyone was seen. This cannot be undone.'
+              }
+              confirm="End session"
+              danger={unseen > 0}
+              hidden={{ id: s.id }}
+              action={endQueue}
+            />
+          )}
         </footer>
       )}
     </>

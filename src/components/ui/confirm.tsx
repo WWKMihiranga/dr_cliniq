@@ -4,7 +4,8 @@ import type { ActionState } from '@/lib/action-state';
 import { FormMessage, Submit } from './form';
 
 type Props = {
-  trigger: string;
+  trigger: React.ReactNode;
+  triggerLabel?: string;
   triggerClass?: string;
   title: string;
   body: string;
@@ -16,7 +17,7 @@ type Props = {
 };
 
 /** Native dialog: traps focus and closes on Escape without extra JavaScript. */
-export function Confirm({ trigger, triggerClass = 'btn btn-plain', title, body, confirm, danger, reason, hidden, action }: Props) {
+export function Confirm({ trigger, triggerLabel, triggerClass = 'btn btn-plain', title, body, confirm, danger, reason, hidden, action }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
   const [state, run] = useActionState(action, {});
@@ -25,7 +26,7 @@ export function Confirm({ trigger, triggerClass = 'btn btn-plain', title, body, 
   }, [state]);
   return (
     <>
-      <button type="button" className={triggerClass} onClick={() => ref.current?.showModal()}>
+      <button type="button" aria-label={triggerLabel} className={triggerClass} onClick={() => ref.current?.showModal()}>
         {trigger}
       </button>
       <dialog ref={ref} className="sheet" aria-labelledby={id}>

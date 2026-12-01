@@ -9,6 +9,7 @@ import { requireClinic } from '@/server/auth/session';
 import { ownDoctor } from '@/server/clinic/access';
 import { listDoctors } from '@/server/clinic/doctors';
 import { listSessions } from '@/server/clinic/sessions';
+import { unsigned } from '@/server/clinical/visits';
 import { listInvites, listStaff } from '@/server/platform/staff';
 
 export const metadata: Metadata = { title: 'Home' };
@@ -23,7 +24,7 @@ export default async function Page() {
   if (user.role === 'DOCTOR') {
     const doctor = await ownDoctor(user);
     if (!doctor) return <PageHead title={hello} sub="Your doctor profile is not active. Please speak to your manager." />;
-    const rows = await listSessions(user, { from: day, to: day, doctorId: doctor.id });
+    const [rows, open] = await Promise.all([listSessions(user, { from: day, to: day, doctorId: doctor.id }), unsigned(user, doctor)]);
     return (
       <>
         <PageHead title={hello} sub={showDay(day)} />
@@ -32,13 +33,28 @@ export default async function Page() {
           <ul className="panel rows">
             {rows.map((r) => (
               <li key={r.id}>
-                <SessionLine s={r} hideDoctor />
+                <SessionLine s={r} hideDoctor href={r.status === 'CANCELLED' ? undefined : `/clinic/sessions/${r.id}/queue`} />
               </li>
             ))}
           </ul>
         ) : (
           <Empty>You have no sessions today.</Empty>
         )}
+        {open.length ? (
+          <section className="mt-9">
+            <h2 className="mb-3">Not signed yet</h2>
+            <ul className="panel rows">
+              {open.map((v) => (
+                <li key={v.id}>
+                  <Link href={`/clinic/visits/${v.id}`} className="flex flex-wrap justify-between gap-x-4 px-5 py-3.5 hover:bg-base-200">
+                    <span className="font-semibold">{v.full_name}</span>
+                    <span className="text-mute">{showDay(v.local_date)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
       </>
     );
   }
