@@ -19,8 +19,8 @@ const config: NextConfig = {
   async headers() {
     return [
       { source: '/:path*', headers: security },
-      ...['/admin/:path*', '/clinic/:path*', '/verify', '/invite/:path*'].map((source) => ({ source, headers: privatePage })),
-      { source: '/invite/:path*', headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }] },
+      ...['/admin/:path*', '/clinic/:path*', '/verify', '/invite/:path*', '/track/:path*'].map((source) => ({ source, headers: privatePage })),
+      ...['/invite/:path*', '/track/:path*'].map((source) => ({ source, headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }] })),
       { source: '/img/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=86400' }] },
     ];
   },

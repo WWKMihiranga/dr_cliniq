@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { approve, reactivate, reject, retrySetup, suspend } from '@/app/admin/actions';
 import { Confirm } from '@/components/ui/confirm';
 import { Status } from '@/components/ui/status';
@@ -91,7 +92,11 @@ export default async function Page({ searchParams }: PageProps<'/admin/clinics'>
           {clinics.map((c) => (
             <li key={c.id} className="grid gap-4 p-5 sm:grid-cols-[minmax(0,1fr)_8rem_9rem] sm:items-center">
               <div>
-                <h2>{c.clinic_name}</h2>
+                <h2>
+                  <Link href={`/admin/clinics/${c.id}`} className="hover:underline">
+                    {c.clinic_name}
+                  </Link>
+                </h2>
                 <Facts owner={c.owner_name} email={c.email} mobile={c.mobile} address={c.address} />
               </div>
               <Status tone={STATUS[c.status][0]}>{STATUS[c.status][1]}</Status>

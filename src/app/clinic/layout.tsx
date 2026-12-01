@@ -12,7 +12,14 @@ const desk: NavItem[] = [
   { href: '/clinic/sessions', label: 'Sessions', icon: 'sessions' },
 ];
 const NAV: Record<ClinicRole, NavItem[]> = {
-  MANAGER: [home, ...desk, { href: '/clinic/doctors', label: 'Doctors', icon: 'doctors' }, { href: '/clinic/staff', label: 'Staff', icon: 'staff' }, account],
+  MANAGER: [
+    home,
+    ...desk,
+    { href: '/clinic/doctors', label: 'Doctors', icon: 'doctors' },
+    { href: '/clinic/messages', label: 'Messages', icon: 'messages' },
+    { href: '/clinic/staff', label: 'Staff', icon: 'staff' },
+    account,
+  ],
   RECEPTIONIST: [home, ...desk, account],
   DOCTOR: [home, { href: '/clinic/calendar', label: 'Calendar', icon: 'sessions' }, account],
   CASHIER: [home, { href: '/clinic/patients', label: 'Patients', icon: 'patients' }, account],

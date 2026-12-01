@@ -8,6 +8,7 @@ import type { ClinicUser } from '../auth/session';
 import { clinicDb, type Database } from '../db';
 import type { BookingSource, BookingStatus } from '../db/clinic-types';
 import { UserError } from '../errors';
+import { announce, withdraw } from '../sms/outbox';
 
 export const PAGE = 25;
 export const queueLabel = (n: number) => String(n).padStart(3, '0');
@@ -104,14 +105,17 @@ export async function getBooking(user: ClinicUser, id: string) {
   return { ...b, movedTo: next?.id ?? null };
 }
 
-/** Ends the queue place and any tracking link of a booking that is no longer going ahead. */
+/** Ends the queue place, waiting messages and tracking links of a booking that is no longer going ahead. */
 export async function closeBooking(tx: Kysely<Database>, id: string) {
-  await tx
+  await withdraw(tx, id);
+  const left = await tx
     .updateTable('queue_entries')
     .set({ state: 'INVALIDATED', updated_at: new Date(), version: sql`version + 1` })
     .where('appointment_id', '=', id)
     .where('state', 'not in', ['COMPLETED', 'INVALIDATED'])
+    .returning('session_id')
     .execute();
+  for (const l of left) await sql`SELECT pg_notify('queue_changed', ${l.session_id})`.execute(tx);
   const links = await tx
     .updateTable('appointment_tracking_tokens')
     .set({ revoked_at: new Date() })
@@ -184,6 +188,7 @@ async function place(
     })
     .execute();
   await tx.insertInto('queue_entries').values({ id: randomUUID(), appointment_id: id, session_id: s.id, queue_number: s.next_queue_number }).execute();
+  await sql`SELECT pg_notify('queue_changed', ${s.id})`.execute(tx);
   return id;
 }
 
@@ -208,6 +213,7 @@ export async function createBooking(user: ClinicUser, input: z.infer<typeof book
     .execute((tx) =>
       once(tx, user, input.key, fingerprint(input.patientId, input.sessionId, input.source, input.notes), async () => {
         const id = await place(tx, user, await lockSession(tx, input.sessionId), { patientId: input.patientId, source: input.source, notes: input.notes });
+        await announce(tx, user, { appointmentId: id, event: 'BOOKING_CONFIRMATION', key: `BOOKED:${id}` });
         await audit({ actorId: user.userId, tenantId: user.tenantId, action: 'booking.created', targetType: 'booking', targetId: id }, tx);
         return id;
       }),
@@ -246,6 +252,7 @@ export async function cancelBooking(user: ClinicUser, id: string, reason: string
         .where('id', '=', id)
         .execute();
       await closeBooking(tx, id);
+      await announce(tx, user, { appointmentId: id, event: 'CANCELLATION', key: `CANCELLED:${id}` });
       await audit(
         { actorId: user.userId, tenantId: user.tenantId, action: 'booking.cancelled', targetType: 'booking', targetId: id, metadata: { reason } },
         tx,
@@ -276,6 +283,7 @@ export async function moveBooking(user: ClinicUser, input: z.infer<typeof move>)
           from: old.id,
           reason: input.reason,
         });
+        await announce(tx, user, { appointmentId: id, event: 'RESCHEDULE', key: `MOVED:${id}` });
         await audit(
           { actorId: user.userId, tenantId: user.tenantId, action: 'booking.moved', targetType: 'booking', targetId: id, metadata: { from: input.id } },
           tx,

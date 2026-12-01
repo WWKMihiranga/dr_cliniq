@@ -1,11 +1,13 @@
 'use server';
 import { revalidatePath } from 'next/cache';
 import { type ActionState, typed } from '@/lib/action-state';
+import { gateway } from '@/lib/sms-validation';
 import { catalogItem, fieldErrors, rejection, uuid } from '@/lib/validation';
 import { audit } from '@/server/audit';
 import { requireAdmin } from '@/server/auth/session';
 import { db } from '@/server/db';
 import { approveRegistration, rejectRegistration, retryProvisioning, setClinicStatus, UserError } from '@/server/platform/clinics';
+import { saveGateway, setClinicSms, testGateway } from '@/server/sms/gateway';
 
 async function run(form: FormData, work: (id: string, adminId: string) => Promise<void>): Promise<ActionState> {
   const admin = await requireAdmin();
@@ -63,4 +65,34 @@ export async function toggleCatalogItem(form: FormData) {
   await db().updateTable('catalog_items').set({ active }).where('id', '=', id).execute();
   await audit({ actorId: admin.userId, action: active ? 'list.shown' : 'list.hidden', targetId: id });
   revalidatePath('/admin/lists');
+}
+
+export async function saveSmsGateway(_: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await requireAdmin();
+  const parsed = gateway.safeParse(Object.fromEntries(form));
+  const keep = typed(form);
+  delete keep.apiKey;
+  if (!parsed.success) return { errors: fieldErrors(parsed.error), values: keep };
+  try {
+    await saveGateway(admin.userId, parsed.data);
+  } catch (error) {
+    if (error instanceof UserError) return { errors: { [error.field ?? 'mode']: error.message }, values: keep };
+    throw error;
+  }
+  revalidatePath('/admin', 'layout');
+  return { ok: true, message: 'Saved.', values: keep };
+}
+
+export async function testSmsGateway(_: ActionState): Promise<ActionState> {
+  await requireAdmin();
+  try {
+    return await testGateway();
+  } catch (error) {
+    if (error instanceof UserError) return { message: error.message };
+    throw error;
+  }
+}
+
+export async function switchClinicSms(_: ActionState, form: FormData) {
+  return run(form, (id, admin) => setClinicSms(admin, id, form.get('on') === 'true'));
 }

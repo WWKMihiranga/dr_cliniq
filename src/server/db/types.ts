@@ -10,6 +10,10 @@ export type RegistrationStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 export type CatalogKind = 'specialization' | 'qualification' | 'relationship';
 export type MfaState = 'ENROLL' | 'VERIFY' | 'DONE';
 
+export type SmsMode = 'OFF' | 'PRACTICE' | 'LIVE';
+export type SmsVendor = 'SMSLENZ' | 'TEXTLK';
+export type SmsStatus = 'PENDING' | 'SUBMITTED' | 'DELIVERED' | 'FAILED' | 'UNCERTAIN' | 'SKIPPED' | 'CANCELLED';
+
 export interface Platform {
   users: { id: Generated<string>; name: string; email: string; password_hash: string; active: Generated<boolean>; created_at: Created; updated_at: Stamp };
   admins: { user_id: string; active: Generated<boolean>; created_at: Created };
@@ -85,4 +89,30 @@ export interface Platform {
   };
   rate_limits: { key: string; window_start: Date; hits: number };
   tracking_tokens: { token_hash: string; tenant_id: string; tenant_token_id: string; expires_at: Date; revoked_at: NullableStamp };
+  sms_gateway: {
+    id: boolean;
+    mode: SmsMode;
+    provider: SmsVendor;
+    base_url: string;
+    user_id: string;
+    sender_id: string;
+    api_key_sealed: string | null;
+    timeout_seconds: number;
+    unit_cost: ColumnType<string, string | number, string | number>;
+    updated_at: Stamp;
+    updated_by: string | null;
+  };
+  sms_jobs: {
+    id: Generated<string>;
+    tenant_id: string;
+    outbox_id: string;
+    status: Generated<SmsStatus>;
+    practice: Generated<boolean>;
+    next_attempt_at: Stamp;
+    claimed_until: NullableStamp;
+    claimed_by: ColumnType<string | null, string | null | undefined, string | null>;
+    created_at: Created;
+    updated_at: Stamp;
+  };
+  workers: { name: string; seen_at: Stamp };
 }

@@ -1,4 +1,5 @@
 import type { ColumnType, Generated } from 'kysely';
+import type { SmsStatus } from './types';
 
 type Created = ColumnType<Date, never, never>;
 type Stamp = ColumnType<Date, Date | string | undefined, Date | string>;
@@ -9,6 +10,7 @@ export type BookingStatus = 'CONFIRMED' | 'CANCELLED' | 'RESCHEDULED';
 export type BookingSource = 'PHONE' | 'WALK_IN';
 export type CredentialStatus = 'PENDING_REVIEW' | 'VERIFIED' | 'SUSPENDED';
 export type QueueState = 'RESERVED' | 'WAITING' | 'CALLED' | 'IN_SERVICE' | 'COMPLETED' | 'HELD' | 'SKIPPED' | 'NO_SHOW' | 'INVALIDATED';
+export type SmsEvent = 'BOOKING_CONFIRMATION' | 'CANCELLATION' | 'RESCHEDULE' | 'APPROACHING_TURN' | 'SESSION_DELAY';
 export type ContactType = 'MOBILE' | 'LANDLINE' | 'GUARDIAN_MOBILE' | 'OTHER';
 export type Sex = 'MALE' | 'FEMALE' | 'OTHER' | 'UNKNOWN';
 
@@ -131,7 +133,7 @@ export interface Clinic {
     version: Generated<number>;
   };
   appointment_idempotency: { idempotency_key: string; payload_hash: string; appointment_id: string; actor_id: string };
-  appointment_tracking_tokens: { id: string; appointment_id: string; token_hash: string; expires_at: Date; revoked_at: Opt<Date> };
+  appointment_tracking_tokens: { id: string; appointment_id: string; token_hash: string; expires_at: Date; revoked_at: Opt<Date>; created_by: string };
   queue_entries: {
     id: string;
     appointment_id: string;
@@ -139,8 +141,79 @@ export interface Clinic {
     queue_number: number;
     state: Generated<QueueState>;
     checked_in_at: Opt<Date>;
+    called_at: Opt<Date>;
+    service_started_at: Opt<Date>;
+    finished_at: Opt<Date>;
+    skipped_at: Opt<Date>;
+    held_at: Opt<Date>;
+    no_show_at: Opt<Date>;
+    skip_reason: Opt<string>;
+    hold_reason: Opt<string>;
     updated_at: Stamp;
     version: Generated<number>;
   };
+  queue_events: {
+    id: Generated<string>;
+    session_id: string;
+    queue_entry_id: Opt<string>;
+    appointment_id: Opt<string>;
+    event_type: string;
+    actor_id: Opt<string>;
+    payload: ColumnType<unknown, string | undefined, string>;
+    created_at: Created;
+  };
+  clinic_profile: { id: string; clinic_name: string };
+  billing_settings: { id: boolean; contact: string };
+  notification_settings: {
+    id: string;
+    enabled: boolean;
+    booking_confirmation_enabled: boolean;
+    cancellation_enabled: boolean;
+    reschedule_enabled: boolean;
+    approaching_turn_enabled: boolean;
+    delay_alert_enabled: boolean;
+    approaching_threshold: number;
+    language: string;
+    updated_at: Stamp;
+    updated_by: Opt<string>;
+  };
+  notification_templates: {
+    id: string;
+    event_type: SmsEvent;
+    language: string;
+    template_body: string;
+    version: number;
+    enabled: boolean;
+    approval_status: string;
+  };
+  notification_outbox: {
+    id: string;
+    appointment_id: Opt<string>;
+    session_id: Opt<string>;
+    patient_id: Opt<string>;
+    contact_id: Opt<string>;
+    event_type: SmsEvent;
+    template_version: Generated<number>;
+    recipient_masked: string;
+    recipient_e164_hash: string;
+    payload_ciphertext: Opt<string>;
+    status: Generated<SmsStatus>;
+    attempts: Generated<number>;
+    max_attempts: Generated<number>;
+    next_attempt_at: Stamp;
+    claimed_until: Opt<Date>;
+    claimed_by: Opt<string>;
+    provider_message_id: Opt<string>;
+    provider_name: Opt<string>;
+    error_category: Opt<string>;
+    error_message: Opt<string>;
+    estimated_cost: ColumnType<string | null, string | number | null | undefined, string | number | null>;
+    dedupe_key: string;
+    submitted_at: Opt<Date>;
+    finalized_at: Opt<Date>;
+    created_at: Created;
+    updated_at: Stamp;
+  };
+  notification_delivery_events: { id: string; notification_id: string; provider_reference: Opt<string>; reported_status: string; recorded_at: Created };
   clinical_encounters: { id: string; appointment_id: string; patient_id: string; doctor_id: string };
 }

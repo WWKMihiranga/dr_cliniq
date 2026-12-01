@@ -1,0 +1,98 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { reactivate, suspend, switchClinicSms } from '@/app/admin/actions';
+import { MessageList, Totals } from '@/components/clinic/message-list';
+import { Confirm } from '@/components/ui/confirm';
+import { Empty, Facts, PageHead } from '@/components/ui/page';
+import { Status } from '@/components/ui/status';
+import { showPhone } from '@/lib/phone';
+import { showStamp } from '@/lib/time';
+import { uuid } from '@/lib/validation';
+import { requireAdmin } from '@/server/auth/session';
+import { db } from '@/server/db';
+import { listMessages } from '@/server/sms/outbox';
+
+export const metadata: Metadata = { title: 'Clinic' };
+
+export default async function Page({ params }: PageProps<'/admin/clinics/[id]'>) {
+  await requireAdmin();
+  const id = uuid.safeParse((await params).id);
+  const c = id.success
+    ? await db()
+        .selectFrom('tenants as t')
+        .leftJoin('registrations as r', 'r.tenant_id', 't.id')
+        .selectAll('t')
+        .select(['r.owner_name', 'r.email', 'r.mobile', 'r.address'])
+        .where('t.id', '=', id.data)
+        .executeTakeFirst()
+    : undefined;
+  if (!c) notFound();
+  const ready = c.status === 'ACTIVE' || c.status === 'SUSPENDED';
+  const messages = ready ? await listMessages(c.schema_name, {}) : null;
+  return (
+    <>
+      <PageHead title={c.clinic_name} back={{ href: '/admin/clinics?show=clinics', label: 'Clinics' }}>
+        {c.status === 'ACTIVE' ? (
+          <Confirm
+            trigger="Suspend"
+            title={`Suspend ${c.clinic_name}?`}
+            body="Everyone in this clinic is signed out and cannot sign in until you turn it back on. No data is deleted."
+            confirm="Suspend"
+            danger
+            hidden={{ id: c.id }}
+            action={suspend}
+          />
+        ) : null}
+        {c.status === 'SUSPENDED' ? (
+          <Confirm
+            trigger="Turn back on"
+            title={`Turn ${c.clinic_name} back on?`}
+            body="Staff can sign in again straight away."
+            confirm="Turn on"
+            hidden={{ id: c.id }}
+            action={reactivate}
+          />
+        ) : null}
+      </PageHead>
+      <Facts
+        items={[
+          ['Owner', c.owner_name],
+          ['Email', c.email],
+          [
+            'Mobile',
+            c.mobile ? (
+              <span key="m" className="num">
+                {showPhone(c.mobile)}
+              </span>
+            ) : null,
+          ],
+          ['Address', c.address],
+          ['Opened', showStamp(c.created_at)],
+        ]}
+      />
+      {messages ? (
+        <section className="mt-9">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2>SMS</h2>
+            <div className="flex items-center gap-4">
+              <Status tone={c.sms_enabled ? 'good' : 'off'}>{c.sms_enabled ? 'On' : 'Off'}</Status>
+              <Confirm
+                trigger={c.sms_enabled ? 'Turn off' : 'Turn on'}
+                title={c.sms_enabled ? 'Turn SMS off for this clinic?' : 'Turn SMS on for this clinic?'}
+                body={
+                  c.sms_enabled ? 'No more messages go to their patients.' : 'The clinic can now send messages. They choose which ones in their own settings.'
+                }
+                confirm={c.sms_enabled ? 'Turn off' : 'Turn on'}
+                danger={c.sms_enabled}
+                hidden={{ id: c.id, on: String(!c.sms_enabled) }}
+                action={switchClinicSms}
+              />
+            </div>
+          </div>
+          <Totals t={messages.totals} />
+          {messages.items.length ? <MessageList rows={messages.items} /> : <Empty>No messages yet.</Empty>}
+        </section>
+      ) : null}
+    </>
+  );
+}

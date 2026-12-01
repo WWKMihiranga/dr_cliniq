@@ -12,6 +12,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
       signOut={adminSignOut}
       items={[
         { href: '/admin/clinics', label: 'Clinics', icon: 'clinics' },
+        { href: '/admin/sms', label: 'SMS', icon: 'messages' },
         { href: '/admin/lists', label: 'Lists', icon: 'lists' },
       ]}
     >

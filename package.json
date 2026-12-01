@@ -12,7 +12,7 @@
     "db:down": "docker compose stop",
     "db:migrate": "tsx --env-file=.env scripts/migrate.ts",
     "admin:create": "tsx --env-file=.env scripts/create-admin.ts",
-    "dev": "next dev --port 3000",
+    "dev": "node scripts/dev.mts",
     "build": "next build",
     "start": "next start --port 3000",
     "typecheck": "next typegen && tsc --noEmit",
@@ -21,7 +21,9 @@
     "test": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
     "test:e2e": "playwright test",
-    "check:brand": "node scripts/check-brand.mts"
+    "check:brand": "node scripts/check-brand.mts",
+    "dev:web": "next dev --port 3000",
+    "worker": "tsx --conditions=react-server --env-file=.env scripts/worker.ts"
   },
   "dependencies": {
     "argon2": "^0.45.2",

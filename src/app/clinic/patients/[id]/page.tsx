@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { openPatient, shutPatient } from '@/app/clinic/desk-actions';
 import { BookingList } from '@/components/clinic/booking-list';
+import { MessageList } from '@/components/clinic/message-list';
 import { Confirm } from '@/components/ui/confirm';
 import { Empty, Facts, PageHead } from '@/components/ui/page';
 import { SEX } from '@/lib/labels';
@@ -13,6 +14,7 @@ import { uuid } from '@/lib/validation';
 import { requireClinic } from '@/server/auth/session';
 import { listBookings } from '@/server/clinic/bookings';
 import { getPatient, patientHistory, relatedPatients } from '@/server/clinic/patients';
+import { listMessages } from '@/server/sms/outbox';
 
 export const metadata: Metadata = { title: 'Patient' };
 const ACTION: Record<string, string> = {
@@ -28,8 +30,9 @@ export default async function Page({ params }: PageProps<'/clinic/patients/[id]'
   const p = id.success ? await getPatient(user, id.data) : null;
   if (!p) notFound();
   const desk = user.role === 'MANAGER' || user.role === 'RECEPTIONIST';
-  const [related, bookings, history] = await Promise.all([
+  const [related, messages, bookings, history] = await Promise.all([
     relatedPatients(user, p.id),
+    user.role === 'DOCTOR' ? null : listMessages(user.schema, { patientId: p.id }),
     desk ? listBookings(user, { patientId: p.id }) : null,
     desk ? patientHistory(user, p.id) : null,
   ]);
@@ -102,6 +105,12 @@ export default async function Page({ params }: PageProps<'/clinic/patients/[id]'
               See all {bookings.total}
             </Link>
           ) : null}
+        </section>
+      ) : null}
+      {messages?.items.length ? (
+        <section className="mt-9">
+          <h2 className="mb-3">Messages</h2>
+          <MessageList rows={messages.items.slice(0, 10)} open={user.role === 'MANAGER'} />
         </section>
       ) : null}
       {history ? (

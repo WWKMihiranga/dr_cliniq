@@ -1,4 +1,5 @@
-import type { BookingSource, BookingStatus, CredentialStatus, QueueState, SessionStatus, Sex } from '@/server/db/clinic-types';
+import type { BookingSource, BookingStatus, CredentialStatus, QueueState, SessionStatus, Sex, SmsEvent } from '@/server/db/clinic-types';
+import type { SmsStatus } from '@/server/db/types';
 
 type Tone = 'good' | 'wait' | 'bad' | 'off';
 export const SESSION: Record<SessionStatus, [Tone, string]> = {
@@ -31,3 +32,40 @@ export const CREDENTIAL: Record<CredentialStatus, [Tone, string]> = {
   VERIFIED: ['good', 'Papers checked'],
   SUSPENDED: ['bad', 'Suspended'],
 };
+
+export const SMS_EVENT: Record<SmsEvent, string> = {
+  BOOKING_CONFIRMATION: 'Booking confirmed',
+  CANCELLATION: 'Booking cancelled',
+  RESCHEDULE: 'Booking moved',
+  APPROACHING_TURN: 'Turn is near',
+  SESSION_DELAY: 'Doctor is late',
+};
+export const SMS_STATUS: Record<SmsStatus, [Tone, string]> = {
+  PENDING: ['wait', 'Waiting to send'],
+  SUBMITTED: ['good', 'Sent'],
+  DELIVERED: ['good', 'Delivered'],
+  FAILED: ['bad', 'Not sent'],
+  UNCERTAIN: ['wait', 'Not sure'],
+  SKIPPED: ['off', 'Not sent'],
+  CANCELLED: ['off', 'Not needed'],
+};
+export const SMS_WHY: Record<string, string> = {
+  NO_MOBILE: 'No mobile number',
+  PLATFORM_OFF: 'SMS is off for the whole platform',
+  NOT_SET_UP: 'The SMS account is not set up',
+  CLINIC_OFF: 'SMS is not switched on for this clinic',
+  MODE_CHANGED: 'SMS was switched between practice and live',
+  BOOKING_CHANGED: 'The booking changed first',
+  NOT_NEEDED: 'No longer needed',
+  INTERRUPTED: 'Sending was interrupted',
+  INVALID_NUMBER: 'The number was refused',
+  UNAVAILABLE: 'The SMS company is not answering',
+  SERVICE_DOWN: 'The SMS company is not answering',
+  REFUSED: 'The SMS company refused it',
+  NO_ACCOUNT: 'The SMS account is not set up',
+  TIMEOUT: 'No answer, so it may or may not have arrived',
+  NETWORK: 'Could not connect',
+  UNREADABLE: 'The message could not be read',
+};
+export const smsStatus = (m: { status: SmsStatus; provider_name: string | null }): [Tone, string] =>
+  m.provider_name === 'practice' && m.status === 'SUBMITTED' ? ['off', 'Practice only'] : SMS_STATUS[m.status];

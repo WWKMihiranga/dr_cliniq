@@ -18,5 +18,8 @@ export default defineConfig({
     { name: 'tablet', use: { viewport: { width: 834, height: 1112 }, colorScheme: 'dark' } },
     { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },
   ],
-  webServer: { command: 'npx tsx scripts/migrate.ts && npx next start --port 3100', url: 'http://localhost:3100/api/health', env, reuseExistingServer: false },
+  webServer: [
+    { command: 'npx tsx scripts/migrate.ts && npx next start --port 3100', url: 'http://localhost:3100/api/health', env, reuseExistingServer: false },
+    { command: 'npx tsx --conditions=react-server scripts/worker.ts', env, reuseExistingServer: false, wait: { stdout: /Worker ready/ } },
+  ],
 });

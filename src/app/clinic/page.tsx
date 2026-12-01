@@ -87,7 +87,7 @@ export default async function Page() {
         <ul className="panel rows">
           {sessions.map((s) => (
             <li key={s.id}>
-              <SessionLine s={s} href={`/clinic/sessions/${s.id}`} />
+              <SessionLine s={s} href={['OPEN', 'PAUSED', 'DELAYED'].includes(s.status) ? `/clinic/sessions/${s.id}/queue` : `/clinic/sessions/${s.id}`} />
             </li>
           ))}
         </ul>

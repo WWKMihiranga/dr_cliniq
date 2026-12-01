@@ -16,7 +16,11 @@ Needs Node 24 and Docker Desktop (running).
 ## Every day
 
     npm run db:up
-    npm run dev            # http://localhost:3000
+    npm run db:migrate     # after pulling new work
+    npm run dev            # website on http://localhost:3000, and the worker
+
+The worker sends SMS and closes forgotten sessions. In production run both
+`npm start` and `npm run worker`; more than one worker is safe.
 
 Platform sign in: /admin/sign-in. Clinic sign in: /sign-in.
 
@@ -33,4 +37,5 @@ Platform sign in: /admin/sign-in. Clinic sign in: /sign-in.
 - Every clinic page and action starts with `requireClinic(...)`; every admin one with `requireAdmin()`.
 - Clinic data lives in its own schema. Use `quoteClinicSchema` and never build a schema name by hand.
 - Only `provision` may use the owner database connection.
+- SMS is written to the outbox inside the change it announces (`announce`), and sent only by the worker.
 - Private pages are never cached. Heavy libraries (Three.js, Lottie) load only on demand.

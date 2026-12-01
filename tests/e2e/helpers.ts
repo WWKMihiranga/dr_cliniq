@@ -71,5 +71,5 @@ export async function openClinic(browser: Browser, id: string) {
   await request.getByRole('button', { name: 'Approve' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Approve' }).click();
   await expect(request).toBeHidden();
-  await page.context().close();
+  return page;
 }

@@ -2,14 +2,19 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { dropBooking } from '@/app/clinic/desk-actions';
+import { arrived, trackingLink } from '@/app/clinic/queue-actions';
+import { MessageList } from '@/components/clinic/message-list';
+import { Act } from '@/components/ui/act';
 import { Confirm } from '@/components/ui/confirm';
+import { CopyLink } from '@/components/ui/copy-link';
 import { Facts, Notice, one, PageHead } from '@/components/ui/page';
 import { Status } from '@/components/ui/status';
 import { bookingStatus, SOURCE } from '@/lib/labels';
-import { showDay, showRange, showStamp } from '@/lib/time';
+import { showDay, showRange, showStamp, today } from '@/lib/time';
 import { uuid } from '@/lib/validation';
 import { requireClinic } from '@/server/auth/session';
 import { getBooking, queueLabel } from '@/server/clinic/bookings';
+import { listMessages } from '@/server/sms/outbox';
 
 export const metadata: Metadata = { title: 'Booking' };
 
@@ -22,6 +27,8 @@ export default async function Page({ params, searchParams }: PageProps<'/clinic/
   const changeable = live && !b.checked_in_at;
   const fresh = live && one((await searchParams).new) === '1';
   const [tone, text] = bookingStatus(b);
+  const { items: messages } = await listMessages(user.schema, { appointmentId: b.id });
+  const canArrive = changeable && b.local_date === today() && b.session_status !== 'CLOSED';
   return (
     <>
       <PageHead title={b.full_name} sub={b.booking_reference} back={{ href: `/clinic/bookings?d=${b.local_date}`, label: 'Bookings' }}>
@@ -40,6 +47,11 @@ export default async function Page({ params, searchParams }: PageProps<'/clinic/
             <Link href={`/clinic/bookings/${b.id}/move`} className="btn btn-plain">
               Move
             </Link>
+            {canArrive ? (
+              <Act action={arrived} hidden={{ id: b.id }} className="btn btn-primary">
+                Arrived
+              </Act>
+            ) : null}
           </>
         ) : null}
       </PageHead>
@@ -95,6 +107,19 @@ export default async function Page({ params, searchParams }: PageProps<'/clinic/
           ['Cancelled because', b.cancellation_reason],
         ]}
       />
+      {live ? (
+        <section className="mt-9">
+          <h2 className="mb-2">Patient’s page</h2>
+          <p className="mb-4 text-mute">The patient can follow the queue on their phone.</p>
+          <CopyLink action={trackingLink} id={b.id} ask="Create link" />
+        </section>
+      ) : null}
+      {messages.length ? (
+        <section className="mt-9">
+          <h2 className="mb-3">Messages</h2>
+          <MessageList rows={messages} open={user.role === 'MANAGER'} />
+        </section>
+      ) : null}
     </>
   );
 }

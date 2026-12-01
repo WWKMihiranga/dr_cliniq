@@ -9,6 +9,7 @@ import type { ClinicUser } from '../auth/session';
 import { clinicDb, type Database } from '../db';
 import type { SessionStatus } from '../db/clinic-types';
 import { UserError } from '../errors';
+import { announce } from '../sms/outbox';
 import { closeBooking } from './bookings';
 
 const MIN_MINUTES = 15;
@@ -217,6 +218,7 @@ export async function cancelSession(user: ClinicUser, id: string, reason: string
           .where('id', '=', b.id)
           .execute();
         await closeBooking(tx, b.id);
+        await announce(tx, user, { appointmentId: b.id, event: 'CANCELLATION', key: `CANCELLED:${b.id}`, sessionReason: reason });
       }
       await audit(
         {

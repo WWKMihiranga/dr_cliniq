@@ -3,12 +3,15 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { dropSession } from '@/app/clinic/desk-actions';
+import { startQueue } from '@/app/clinic/queue-actions';
 import { BookingList } from '@/components/clinic/booking-list';
+import { LateDialog } from '@/components/clinic/late-dialog';
+import { Act } from '@/components/ui/act';
 import { Confirm } from '@/components/ui/confirm';
 import { Empty, Facts, PageHead } from '@/components/ui/page';
 import { Status } from '@/components/ui/status';
 import { SESSION } from '@/lib/labels';
-import { showDay, showRange } from '@/lib/time';
+import { showDay, showRange, today } from '@/lib/time';
 import { uuid } from '@/lib/validation';
 import { requireClinic } from '@/server/auth/session';
 import { listBookings } from '@/server/clinic/bookings';
@@ -24,6 +27,8 @@ export default async function Page({ params }: PageProps<'/clinic/sessions/[id]'
   const { items } = await listBookings(user, { sessionId: s.id, all: true });
   const now = new Date();
   const changeable = user.role === 'MANAGER' && s.status === 'SCHEDULED' && s.start_at > now;
+  const todays = s.local_date === today();
+  const running = ['OPEN', 'PAUSED', 'DELAYED', 'CLOSED'].includes(s.status);
   const taking = !['CLOSED', 'CANCELLED'].includes(s.status) && s.end_at > now && s.booked < s.capacity;
   return (
     <>
@@ -41,7 +46,11 @@ export default async function Page({ params }: PageProps<'/clinic/sessions/[id]'
             <Confirm
               trigger="Cancel session"
               title="Cancel this session?"
-              body={s.booked ? `${s.booked} booking${s.booked === 1 ? '' : 's'} will be cancelled too. Please tell the patients.` : 'Nobody is booked.'}
+              body={
+                s.booked
+                  ? `${s.booked} booking${s.booked === 1 ? '' : 's'} will be cancelled too. Patients with SMS on get a message. Please phone the others.`
+                  : 'Nobody is booked.'
+              }
               reason="Why?"
               confirm="Cancel session"
               danger
@@ -53,8 +62,21 @@ export default async function Page({ params }: PageProps<'/clinic/sessions/[id]'
             </Link>
           </>
         ) : null}
+        {s.status === 'SCHEDULED' && todays ? (
+          <>
+            <LateDialog id={s.id} />
+            <Act action={startQueue} hidden={{ id: s.id }} className="btn btn-primary">
+              Start session
+            </Act>
+          </>
+        ) : null}
+        {running ? (
+          <Link href={`/clinic/sessions/${s.id}/queue`} className="btn btn-primary">
+            See queue
+          </Link>
+        ) : null}
         {taking ? (
-          <Link href={`/clinic/bookings/new?session=${s.id}`} className="btn btn-primary">
+          <Link href={`/clinic/bookings/new?session=${s.id}`} className={todays ? 'btn btn-plain' : 'btn btn-primary'}>
             <Plus className="size-4" aria-hidden /> Book a patient
           </Link>
         ) : null}

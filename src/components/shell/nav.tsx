@@ -1,10 +1,11 @@
 'use client';
-import { Building2, CalendarDays, ClipboardList, Contact, House, ListChecks, Menu, Stethoscope, UserRound, UsersRound } from 'lucide-react';
+import { Building2, CalendarDays, ClipboardList, Contact, House, ListChecks, Menu, MessageSquareText, Stethoscope, UserRound, UsersRound } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
 const ICONS = {
+  messages: MessageSquareText,
   bookings: ClipboardList,
   patients: Contact,
   sessions: CalendarDays,
