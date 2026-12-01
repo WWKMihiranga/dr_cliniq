@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
-import { inviteStaff, removeStaff, restoreStaff, withdrawInvite } from '@/app/clinic/actions';
+import { endStaffTwoStep, inviteStaff, passwordLink, removeStaff, restoreStaff, withdrawInvite } from '@/app/clinic/actions';
 import { InviteForm } from '@/components/clinic/invite-form';
 import { Confirm } from '@/components/ui/confirm';
+import { CopyLink } from '@/components/ui/copy-link';
 import { Status } from '@/components/ui/status';
 import { ROLE_LABEL } from '@/lib/roles';
 import { requireClinic } from '@/server/auth/session';
@@ -74,6 +75,30 @@ export default async function Page() {
                   />
                 )}
               </div>
+              {s.active && s.user_id !== user.userId && s.role !== 'MANAGER' ? (
+                <details className="col-span-full">
+                  <summary className="min-h-11 cursor-pointer content-center text-sm font-semibold">
+                    Cannot sign in?<span className="sr-only"> {s.name}</span>
+                  </summary>
+                  <div className="grid gap-4 py-2 sm:max-w-lg">
+                    <p className="text-sm text-mute">Send them this link yourself. It works once, for 2 hours, and lets them choose a new password.</p>
+                    <CopyLink action={passwordLink} id={s.id} ask="New password link" />
+                    {s.two_step ? (
+                      <div>
+                        <Confirm
+                          trigger="Lost their phone"
+                          title={`Turn off two-step sign in for ${s.name}?`}
+                          body="Do this only if you have spoken to them. They can set it up again afterwards."
+                          confirm="Turn off"
+                          danger
+                          hidden={{ id: s.id }}
+                          action={endStaffTwoStep}
+                        />
+                      </div>
+                    ) : null}
+                  </div>
+                </details>
+              ) : null}
             </li>
           ))}
         </ul>

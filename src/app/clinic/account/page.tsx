@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { enrolClinic } from '@/app/auth-actions';
-import { turnOffTwoStep } from '@/app/clinic/actions';
+import { changePassword, turnOffTwoStep } from '@/app/clinic/actions';
+import { ChangePasswordForm } from '@/components/auth/forms';
 import { TwoStepOff, TwoStepOn } from '@/components/clinic/two-step';
 import { ROLE_LABEL } from '@/lib/roles';
 import { enrolment, mfaEnabled } from '@/server/auth/mfa';
@@ -28,6 +29,10 @@ export default async function Page({ searchParams }: PageProps<'/clinic/account'
           </div>
         ))}
       </dl>
+      <section className="panel mt-6 max-w-xl p-5">
+        <h2>Password</h2>
+        <ChangePasswordForm action={changePassword} />
+      </section>
       <section className="panel mt-6 max-w-xl p-5">
         <h2>Two-step sign in</h2>
         {on ? <TwoStepOff action={turnOffTwoStep} /> : <TwoStepOn action={enrolClinic} setup={setup} />}

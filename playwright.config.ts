@@ -1,3 +1,5 @@
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { defineConfig } from '@playwright/test';
 
 process.loadEnvFile('.env');
@@ -6,6 +8,10 @@ const env = {
   OWNER_DATABASE_URL: process.env.TEST_OWNER_DATABASE_URL ?? '',
   SECRET_KEY: process.env.SECRET_KEY ?? '',
   APP_URL: 'http://localhost:3100',
+  BACKUP_KEY: process.env.BACKUP_KEY ?? '',
+  BACKUP_DIR: join(tmpdir(), 'nirostiq-e2e-backups'),
+  SMTP_URL: '',
+  MAIL_FROM: '',
 };
 /** Needs `npm run build` first. Uses the separate _test database and its own port. */
 export default defineConfig({

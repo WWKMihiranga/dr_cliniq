@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { addCatalogItem, toggleCatalogItem } from '@/app/admin/actions';
 import { AddItem } from '@/components/admin/add-item';
+import { RenameItem } from '@/components/admin/rename-item';
 import { Tabs } from '@/components/ui/tabs';
 import { requireAdmin } from '@/server/auth/session';
 import { db } from '@/server/db';
@@ -24,14 +25,17 @@ export default async function Page({ searchParams }: PageProps<'/admin/lists'>) 
         {items.map((i) => (
           <li key={i.id} className="flex min-h-14 items-center justify-between gap-4 px-5 py-1.5">
             <span className={i.active ? '' : 'text-mute line-through'}>{i.name}</span>
-            <form action={toggleCatalogItem}>
-              <input type="hidden" name="id" value={i.id} />
-              <input type="hidden" name="active" value={String(!i.active)} />
-              <button type="submit" className="textlink min-h-11 cursor-pointer">
-                {i.active ? 'Hide' : 'Show'}
-                <span className="sr-only"> {i.name}</span>
-              </button>
-            </form>
+            <div className="flex items-center gap-4">
+              <RenameItem id={i.id} name={i.name} />
+              <form action={toggleCatalogItem}>
+                <input type="hidden" name="id" value={i.id} />
+                <input type="hidden" name="active" value={String(!i.active)} />
+                <button type="submit" className="textlink min-h-11 cursor-pointer">
+                  {i.active ? 'Hide' : 'Show'}
+                  <span className="sr-only"> {i.name}</span>
+                </button>
+              </form>
+            </div>
           </li>
         ))}
       </ul>

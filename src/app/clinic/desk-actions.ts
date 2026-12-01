@@ -1,6 +1,7 @@
 'use server';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { after } from 'next/server';
 import { z } from 'zod';
 import { type ActionState, typed } from '@/lib/action-state';
 import {
@@ -25,6 +26,7 @@ import { createDoctor, deactivateDoctor, inviteDoctor, reactivateDoctor, reviewC
 import { closePatient, createPatient, PossibleDuplicate, reopenPatient, updatePatient } from '@/server/clinic/patients';
 import { createSchedule, extendSchedule, type Made, resizeSchedule, startSchedule, stopSchedule } from '@/server/clinic/schedules';
 import { cancelSession, createSession, updateSession } from '@/server/clinic/sessions';
+import { sendMail } from '@/server/mail';
 
 type State = ActionState;
 const idOnly = z.object({ id: z.uuid() });
@@ -69,6 +71,13 @@ export async function reviewDoctor(_: State, form: FormData) {
 export async function sendDoctorInvite(_: State, form: FormData) {
   return clinicAction(['MANAGER'], doctorInvite, form, async (user, input) => {
     const link = await inviteDoctor(user, input.id, input.email);
+    after(() =>
+      sendMail(
+        input.email,
+        `Join ${user.clinicName}`,
+        `Hello,\n\n${user.name} invited you to join ${user.clinicName} as a doctor. Open this link to make your account. It works once, for 48 hours.\n\n${link}`,
+      ),
+    );
     refresh();
     return { ok: true, link, message: input.email };
   });

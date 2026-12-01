@@ -67,6 +67,23 @@ export async function toggleCatalogItem(form: FormData) {
   revalidatePath('/admin/lists');
 }
 
+export async function renameCatalogItem(_: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await requireAdmin();
+  const id = uuid.safeParse(form.get('id'));
+  const name = catalogItem.shape.name.safeParse(form.get('name'));
+  if (!id.success) return { message: 'This item could not be found.' };
+  if (!name.success) return { errors: { name: name.error.issues[0]?.message ?? '' }, values: typed(form) };
+  try {
+    await db().updateTable('catalog_items').set({ name: name.data }).where('id', '=', id.data).execute();
+  } catch (error) {
+    if ((error as { code?: string }).code === '23505') return { errors: { name: 'This is already in the list' }, values: typed(form) };
+    throw error;
+  }
+  await audit({ actorId: admin.userId, action: 'list.renamed', targetId: id.data, metadata: { name: name.data } });
+  revalidatePath('/admin/lists');
+  return { ok: true };
+}
+
 export async function saveSmsGateway(_: ActionState, form: FormData): Promise<ActionState> {
   const admin = await requireAdmin();
   const parsed = gateway.safeParse(Object.fromEntries(form));

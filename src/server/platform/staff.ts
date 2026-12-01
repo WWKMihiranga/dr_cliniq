@@ -15,6 +15,9 @@ export async function listStaff(tenantId: string) {
     .selectFrom('memberships as m')
     .innerJoin('users as u', 'u.id', 'm.user_id')
     .select(['m.id', 'm.user_id', 'u.name', 'u.email', 'm.role', 'm.active'])
+    .select((eb) =>
+      eb.exists(eb.selectFrom('user_mfa as f').select('f.user_id').whereRef('f.user_id', '=', 'u.id').where('f.confirmed_at', 'is not', null)).as('two_step'),
+    )
     .where('m.tenant_id', '=', tenantId)
     .orderBy('m.active', 'desc')
     .orderBy('u.name')

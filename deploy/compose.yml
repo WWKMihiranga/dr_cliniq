@@ -1,0 +1,76 @@
+# Production. See docs/DEPLOY.md. Run from the project folder:
+#   docker compose --env-file .env.production -f deploy/compose.yml up -d --build
+name: nirostiq-live
+x-app: &app
+  image: nirostiq
+  restart: unless-stopped
+  env_file: ../.env.production
+  environment:
+    BACKUP_DIR: /data/backups
+  volumes:
+    - backups:/data/backups
+  logging: &logs
+    driver: json-file
+    options: { max-size: 10m, max-file: "5" }
+services:
+  # Leave this out (COMPOSE_PROFILES empty) when the database is a managed one.
+  db:
+    profiles: [own-database]
+    image: postgres:17-alpine
+    restart: unless-stopped
+    shm_size: 256mb
+    environment:
+      POSTGRES_PASSWORD: ${DB_SUPERUSER_PASSWORD:-}
+      DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:-}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:-}
+      LIVE_DATABASE_ONLY: "yes"
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ../db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "psql -U postgres -d kallistiq_clinic -c 'select 1' >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    logging: *logs
+  migrate:
+    <<: *app
+    build: ..
+    restart: on-failure:5
+    command: ["npx", "tsx", "scripts/migrate.ts"]
+    depends_on:
+      db: { condition: service_healthy, required: false }
+  web:
+    <<: *app
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+  worker:
+    <<: *app
+    command: ["npx", "tsx", "--conditions=react-server", "scripts/worker.ts"]
+    stop_grace_period: 30s
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    environment:
+      SITE: ${SITE:?}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    depends_on:
+      web: { condition: service_healthy }
+    logging: *logs
+volumes:
+  data:
+  backups:
+  caddy:

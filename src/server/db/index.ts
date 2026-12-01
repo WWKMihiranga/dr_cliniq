@@ -19,15 +19,22 @@ function required(name: string): string {
   return value;
 }
 
+function pool(name: string, max: number): pg.Pool {
+  const made = new pg.Pool({ connectionString: required(name), max, connectionTimeoutMillis: 10_000 });
+  // A database restart drops idle connections. Without this the whole program would stop; with it the next request reconnects.
+  made.on('error', (error) => console.error('Database connection lost:', error.message));
+  return made;
+}
+
 function pools(): Pools {
-  store.__pools ??= { app: new pg.Pool({ connectionString: required('DATABASE_URL'), max: 10 }), owner: null };
+  store.__pools ??= { app: pool('DATABASE_URL', Number(process.env.DB_POOL) || 10), owner: null };
   return store.__pools;
 }
 
 /** Schema owner. Only clinic provisioning may use it. */
 export function ownerPool(): pg.Pool {
   const p = pools();
-  p.owner ??= new pg.Pool({ connectionString: required('OWNER_DATABASE_URL'), max: 2 });
+  p.owner ??= pool('OWNER_DATABASE_URL', 2);
   return p.owner;
 }
 

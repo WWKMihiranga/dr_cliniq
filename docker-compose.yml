@@ -3,6 +3,7 @@ services:
   db:
     image: postgres:17-alpine
     restart: unless-stopped
+    shm_size: 256mb
     environment:
       POSTGRES_PASSWORD: ${DB_SUPERUSER_PASSWORD:?run npm run setup}
       DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:?run npm run setup}

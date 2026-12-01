@@ -1,0 +1,8 @@
+# Gets and renews the HTTPS certificate by itself.
+{$SITE} {
+	encode zstd gzip
+	reverse_proxy web:3000 {
+		# The live queue sends small updates as they happen.
+		flush_interval -1
+	}
+}

@@ -107,3 +107,41 @@ export function JoinForm({ action, token, email }: { action: Action; token: stri
     </form>
   );
 }
+
+const RULE = 'At least 10 characters, with a capital letter, a small letter, a number and a symbol.';
+
+export function ForgotForm({ action }: { action: Action }) {
+  const [state, run] = useActionState(action, {});
+  return (
+    <form action={run} className="grid gap-5" noValidate>
+      <Field name="email" label="Email" type="email" autoComplete="username" inputMode="email" state={state} />
+      <FormMessage state={state} />
+      <Submit pending="Sending">Send the link</Submit>
+    </form>
+  );
+}
+
+export function ResetForm({ action, token, email }: { action: Action; token: string; email: string }) {
+  const [state, run] = useActionState(action, {});
+  return (
+    <form action={run} className="grid gap-5" noValidate>
+      <input type="hidden" name="token" value={token} />
+      <input type="hidden" name="username" autoComplete="username" value={email} readOnly />
+      <Field name="password" label="New password" type="password" autoComplete="new-password" hint={RULE} state={state} />
+      <FormMessage state={state} />
+      <Submit pending="Saving">Save password</Submit>
+    </form>
+  );
+}
+
+export function ChangePasswordForm({ action }: { action: Action }) {
+  const [state, run] = useActionState(action, {});
+  return (
+    <form action={run} className="mt-4 grid gap-4" noValidate>
+      <Field name="current" label="Password now" type="password" autoComplete="current-password" state={state} />
+      <Field name="password" label="New password" type="password" autoComplete="new-password" hint={RULE} state={state} />
+      <FormMessage state={state} />
+      <Submit className="btn btn-plain justify-self-start">Change password</Submit>
+    </form>
+  );
+}

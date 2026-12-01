@@ -36,6 +36,8 @@ export const registration = z.object({
 export const signIn = z.object({ email, password: z.string().min(1, 'Enter your password').max(128) });
 export const staffInvite = z.object({ email, role: z.enum(['CASHIER', 'RECEPTIONIST']) });
 export const acceptInvite = z.object({ token: z.string().min(20).max(100), name: text(2, 120, 'Enter your full name'), password });
+export const resetPassword = z.object({ token: z.string().min(20).max(100), password });
+export const newPassword = z.object({ current: z.string().min(1, 'Enter your password now').max(128), password });
 export const catalogItem = z.object({
   kind: z.enum(['specialization', 'qualification', 'relationship']),
   name: text(2, 80, 'Enter a name'),

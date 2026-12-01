@@ -10,6 +10,7 @@ export type RegistrationStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 export type CatalogKind = 'specialization' | 'qualification' | 'relationship';
 export type MfaState = 'ENROLL' | 'VERIFY' | 'DONE';
 
+export type BackupStatus = 'WAITING' | 'RUNNING' | 'READY' | 'FAILED' | 'REMOVED';
 export type SmsMode = 'OFF' | 'PRACTICE' | 'LIVE';
 export type SmsVendor = 'SMSLENZ' | 'TEXTLK';
 export type SmsStatus = 'PENDING' | 'SUBMITTED' | 'DELIVERED' | 'FAILED' | 'UNCERTAIN' | 'SKIPPED' | 'CANCELLED';
@@ -115,4 +116,32 @@ export interface Platform {
     updated_at: Stamp;
   };
   workers: { name: string; seen_at: Stamp };
+  backups: {
+    id: Generated<string>;
+    kind: 'MANUAL' | 'DAILY';
+    day: ColumnType<string | null, string | null | undefined, string | null>;
+    status: Generated<BackupStatus>;
+    note: ColumnType<string | null, string | null | undefined, string | null>;
+    requested_by: ColumnType<string | null, string | null | undefined, string | null>;
+    attempts: Generated<number>;
+    next_attempt_at: Stamp;
+    started_at: NullableStamp;
+    finished_at: NullableStamp;
+    file_name: ColumnType<string | null, string | null | undefined, string | null>;
+    size_bytes: ColumnType<string | null, number | null | undefined, number | null>;
+    sha256: ColumnType<string | null, string | null | undefined, string | null>;
+    clinics: ColumnType<number | null, number | null | undefined, number | null>;
+    rows_count: ColumnType<string | null, number | null | undefined, number | null>;
+    problem: ColumnType<string | null, string | null | undefined, string | null>;
+    downloaded_at: NullableStamp;
+    created_at: Created;
+  };
+  password_resets: {
+    token_hash: string;
+    user_id: string;
+    expires_at: Date;
+    used_at: NullableStamp;
+    created_by: ColumnType<string | null, string | null | undefined, string | null>;
+    created_at: Created;
+  };
 }

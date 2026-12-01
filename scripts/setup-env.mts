@@ -1,8 +1,18 @@
 import { randomBytes } from 'node:crypto';
-import { existsSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+
+function extras(): [string, string][] {
+  return [
+    ['BACKUP_KEY', randomBytes(32).toString('hex')],
+    ['BACKUP_DIR', './backups'],
+  ];
+}
 
 if (existsSync('.env')) {
-  console.log('.env already exists; nothing changed.');
+  // Older files gain what later versions need. Nothing already there is changed.
+  const missing = [...extras()].filter(([name]) => !new RegExp(`^${name}=`, 'm').test(readFileSync('.env', 'utf8')));
+  if (missing.length) appendFileSync('.env', `\n${missing.map(([name, value]) => `${name}=${value}`).join('\n')}\n`);
+  console.log(missing.length ? `Added to .env: ${missing.map(([name]) => name).join(', ')}` : '.env already exists; nothing changed.');
 } else {
   const secret = () => randomBytes(24).toString('hex');
   const [superuser, owner, app] = [secret(), secret(), secret()];
@@ -22,6 +32,7 @@ if (existsSync('.env')) {
       'APP_URL=http://localhost:3000',
       '# Set to 1 only behind a reverse proxy that overwrites X-Forwarded-For.',
       'TRUST_PROXY=0',
+      ...[...extras()].map(([name, value]) => `${name}=${value}`),
       '',
     ].join('\n'),
     { mode: 0o600 },

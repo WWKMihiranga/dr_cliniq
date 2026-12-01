@@ -12,6 +12,7 @@ test('a clinic registers, is approved, and builds its team', async ({ browser, p
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   execFileSync('npx', ['tsx', 'scripts/create-admin.ts'], {
+    shell: process.platform === 'win32',
     env: {
       ...process.env,
       OWNER_DATABASE_URL: process.env.TEST_OWNER_DATABASE_URL,

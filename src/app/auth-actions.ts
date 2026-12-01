@@ -1,13 +1,16 @@
 'use server';
 import { redirect } from 'next/navigation';
+import { after } from 'next/server';
 import { type ActionState, typed } from '@/lib/action-state';
-import { acceptInvite, fieldErrors, registration, signIn } from '@/lib/validation';
+import { acceptInvite, email as emailRule, fieldErrors, registration, resetPassword, signIn } from '@/lib/validation';
 import { audit } from '@/server/audit';
 import { confirmEnrolment, mfaEnabled, verifyMfa } from '@/server/auth/mfa';
 import { hashPassword, verifyPassword } from '@/server/auth/password';
 import { allow, clearLimit, clientIp } from '@/server/auth/rate-limit';
+import { choosePassword, emailLink } from '@/server/auth/reset';
 import { type Context, endSession, pendingAdmin, pendingClinicUser, startSession } from '@/server/auth/session';
 import { db } from '@/server/db';
+import { mailReady } from '@/server/mail';
 import { UserError } from '@/server/platform/clinics';
 import { accept } from '@/server/platform/staff';
 
@@ -156,4 +159,30 @@ export async function joinClinic(_: ActionState, form: FormData): Promise<Action
     throw error;
   }
   redirect('/sign-in?joined=1');
+}
+
+/** The answer and the time it takes are the same for a known and an unknown email. */
+export async function askForLink(_: ActionState, form: FormData): Promise<ActionState> {
+  if (!mailReady()) return { message: 'Ask your manager for a new password link.' };
+  const parsed = emailRule.safeParse(form.get('email'));
+  if (!parsed.success) return { errors: { email: 'Enter a valid email address' }, values: typed(form) };
+  const ip = await clientIp();
+  const perPerson = await allow('forgot', parsed.data, 3, 3600);
+  const perAddress = await allow('forgot-ip', ip, ip === 'direct' ? 500 : 20, 3600);
+  if (perPerson && perAddress)
+    after(() => emailLink(parsed.data).catch((error) => console.error('Reset email failed:', error instanceof Error ? error.message : error)));
+  return { ok: true, message: 'If that email has an account, a link is on its way. Check your inbox and spam folder.' };
+}
+
+export async function saveNewPassword(_: ActionState, form: FormData): Promise<ActionState> {
+  const parsed = resetPassword.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { errors: fieldErrors(parsed.error) };
+  let where: 'admin' | 'clinic';
+  try {
+    where = await choosePassword(parsed.data.token, parsed.data.password);
+  } catch (error) {
+    if (error instanceof UserError) return { message: error.message };
+    throw error;
+  }
+  redirect(where === 'admin' ? '/admin/sign-in?changed=1' : '/sign-in?changed=1');
 }

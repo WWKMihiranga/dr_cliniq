@@ -6,6 +6,7 @@ import {
   ChartColumn,
   ClipboardList,
   Contact,
+  DatabaseBackup,
   House,
   ListChecks,
   Menu,
@@ -21,6 +22,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
 const ICONS = {
+  backups: DatabaseBackup,
   cashier: Banknote,
   bills: ReceiptText,
   reports: ChartColumn,

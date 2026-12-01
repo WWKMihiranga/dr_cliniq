@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { reactivate, suspend, switchClinicSms } from '@/app/admin/actions';
+import { endManagerTwoStep, passwordLinkForManager } from '@/app/admin/backup-actions';
 import { MessageList, Totals } from '@/components/clinic/message-list';
 import { Confirm } from '@/components/ui/confirm';
+import { CopyLink } from '@/components/ui/copy-link';
 import { Empty, Facts, PageHead } from '@/components/ui/page';
 import { Status } from '@/components/ui/status';
 import { showPhone } from '@/lib/phone';
@@ -70,6 +72,24 @@ export default async function Page({ params }: PageProps<'/admin/clinics/[id]'>)
           ['Opened', showStamp(c.created_at)],
         ]}
       />
+      {ready ? (
+        <section className="mt-9 max-w-xl">
+          <h2>Manager cannot sign in?</h2>
+          <p className="mt-1 mb-4 text-mute">Check who they are first. The link works once, for 2 hours.</p>
+          <div className="grid justify-items-start gap-4">
+            <CopyLink action={passwordLinkForManager} id={c.id} ask="New password link" />
+            <Confirm
+              trigger="Lost their phone"
+              title="Turn off two-step sign in for the manager?"
+              body="Do this only after checking who they are. They can set it up again afterwards."
+              confirm="Turn off"
+              danger
+              hidden={{ id: c.id }}
+              action={endManagerTwoStep}
+            />
+          </div>
+        </section>
+      ) : null}
       {messages ? (
         <section className="mt-9">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">

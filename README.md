@@ -1,45 +1,62 @@
-# Nirostiq
+<p align="center">
+  <img src="docs/images/banner.webp" alt="Nirostiq: every visit, in good order. The live queue on a computer and a patient's number on a phone." width="100%">
+</p>
 
-Clinic and dispensary platform by Kallistiq (Pvt) Ltd. Next.js, TypeScript, PostgreSQL.
+<p align="center">
+  <b>One simple system for the whole clinic, from the first phone call to the receipt.</b><br>
+  Made for clinics and dispensaries in Sri Lanka, by Kallistiq (Pvt) Ltd.
+</p>
 
-## First time
+## What is Nirostiq?
 
-Needs Node 24 and Docker Desktop (running).
+Nirostiq runs a clinic's day. Reception books the patient, the doctor calls the next number and writes the prescription, and the cashier takes the payment. Everyone works in the same place, so nothing is written twice and nobody has to ask "who is next?"
 
-    nvm use
-    npm ci
-    npm run setup          # creates .env with random local secrets
-    npm run db:up          # separate PostgreSQL 17 on port 5440
-    npm run db:migrate
-    npm run admin:create   # your platform admin
+It works in a web browser on a phone, tablet or computer. There is nothing to install.
 
-## Every day
+## Who it helps
 
-    npm run db:up
-    npm run db:migrate     # after pulling new work
-    npm run dev            # website on http://localhost:3000, and the worker
+- **Patients** open a link on their phone to see their number and about how long is left.
+- **Reception** books by phone or at the counter, and runs the queue.
+- **Doctors** see who is next, with allergies first, then write notes and sign prescriptions.
+- **Cashiers** find the patient ready to pay, take the money and print the receipt.
+- **Managers** set up doctors, staff and prices, and see how the clinic is doing.
 
-The worker sends SMS and closes forgotten sessions. In production run both
-`npm start` and `npm run worker`; more than one worker is safe.
+## See it
 
-Platform sign in: /admin/sign-in. Clinic sign in: /sign-in.
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/queue.webp" alt="The live queue with one patient being served"><br><br><b>Live queue.</b> One button calls the next patient.</td>
+    <td width="50%"><img src="docs/images/doctor.webp" alt="The doctor's notes page"><br><br><b>Consultation.</b> Notes save while the doctor types.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/cashier.webp" alt="The cashier page with a bill and the change to give back"><br><br><b>Cashier.</b> Works out the change for you.</td>
+    <td><img src="docs/images/reports.webp" alt="Charts of money taken and patients seen"><br><br><b>Reports.</b> The week at a glance.</td>
+  </tr>
+</table>
 
-## Checks
+<p align="center"><sub>Every person and clinic shown is made up.</sub></p>
 
-    npm run typecheck && npm run lint && npm test
-    npm run test:integration          # uses the _test database only
-    npm run build && npm run test:e2e # needs Google Chrome
-    npm run check:brand
+## Why clinics will like it
 
-## Rules
+- **Easy to learn.** Plain words, large buttons and one clear next step on every screen.
+- **Less waiting around.** Patients know when to come in.
+- **Safer care.** Allergies are always in view, and signed notes cannot be changed.
+- **Money you can trust.** Every payment has a receipt, and issued bills cannot be altered.
+- **Private.** Each clinic's records are kept apart, and people see only what their job needs.
+- **Backed up.** Every night, and at any time with one button.
+- **Comfortable.** Light and dark, on any screen size.
 
-- `src/config/brand.ts` is the only place for product and company names.
-- Every clinic page and action starts with `requireClinic(...)`; every admin one with `requireAdmin()`.
-- Clinic data lives in its own schema. Use `quoteClinicSchema` and never build a schema name by hand.
-- Only `provision` may use the owner database connection.
-- SMS is written to the outbox inside the change it announces (`announce`), and sent only by the worker.
-- Private pages are never cached. Heavy libraries (Three.js, Lottie) load only on demand.
-- Money is whole cents (`src/lib/money.ts`). Never use ordinary numbers for amounts.
-- An issued bill never changes. Money goes back as a refund, and a bill gets smaller with a credit note.
-  The database enforces this too (`db/clinic/013_billing_safety.sql`).
-- Reports are built in `src/server/billing/reports.ts`, which checks the role. Files are made on the server and every download is recorded.
+<p align="center">
+  <img src="docs/images/care.webp" alt="Two people holding hands" width="100%"><br><br>
+  <sub>Less paperwork. More time for people. Photo from Unsplash.</sub>
+</p>
+
+## Where it is now
+
+Built and in testing. It has not been used with real patients yet. English now; Sinhala and Tamil are planned.
+
+## For developers
+
+Start with the **[technical guide](docs/TECHNICAL.md)**.
+
+<p align="center"><sub>© Kallistiq (Pvt) Ltd. All rights reserved.</sub></p>
