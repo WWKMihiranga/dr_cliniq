@@ -2,7 +2,7 @@
 @plugin "flyonui" {
   themes: false;
   logs: false;
-  include: button, input, textarea, checkbox, table, loading;
+  include: button, input, select, textarea, checkbox, loading;
 }
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
@@ -72,7 +72,7 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    scroll-padding-top: 5rem;
+    scroll-padding: 6.5rem 0 7rem;
   }
   body {
     background: var(--color-base-200);
@@ -215,15 +215,17 @@
   border: 0;
 }
 .input,
+.select,
 .textarea {
   width: 100%;
   min-height: 2.875rem;
   font-size: 1rem;
   border-color: var(--edge);
-  background: var(--color-base-100);
+  background-color: var(--color-base-100);
   color: var(--color-base-content);
 }
 .input[aria-invalid="true"],
+.select[aria-invalid="true"],
 .textarea[aria-invalid="true"] {
   border-color: var(--color-error);
   border-width: 2px;

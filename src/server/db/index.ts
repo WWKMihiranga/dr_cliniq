@@ -1,7 +1,14 @@
 import 'server-only';
-import { Kysely, PostgresDialect } from 'kysely';
+import { Kysely, PostgresDialect, sql } from 'kysely';
 import pg from 'pg';
+import type { Clinic } from './clinic-types';
+import { assertClinicSchema } from './identifiers';
 import type { Platform } from './types';
+
+// DATE stays a plain YYYY-MM-DD string. A JS Date would shift it by timezone.
+pg.types.setTypeParser(pg.types.builtins.DATE, (v) => v);
+
+export type Database = Platform & Clinic;
 
 type Pools = { app: pg.Pool; owner: pg.Pool | null };
 const store = globalThis as typeof globalThis & { __pools?: Pools };
@@ -24,9 +31,24 @@ export function ownerPool(): pg.Pool {
   return p.owner;
 }
 
-let client: Kysely<Platform> | null = null;
-/** Platform tables, as the limited app role. */
-export function db(): Kysely<Platform> {
-  client ??= new Kysely<Platform>({ dialect: new PostgresDialect({ pool: pools().app }) }).withSchema('platform');
+let client: Kysely<Database> | null = null;
+function base(): Kysely<Database> {
+  client ??= new Kysely<Database>({ dialect: new PostgresDialect({ pool: pools().app }) });
   return client;
+}
+
+/** Platform tables, as the limited app role. */
+export function db(): Kysely<Database> {
+  return base().withSchema('platform');
+}
+
+/** One clinic's private tables. The schema name always comes from the signed-in session. */
+export function clinicDb(schema: string): Kysely<Database> {
+  return base().withSchema(assertClinicSchema(schema));
+}
+
+/** Table reference for raw SQL, such as ${t('patients')}. */
+export function tables(schema: string) {
+  const safe = assertClinicSchema(schema);
+  return (name: keyof Clinic) => sql.table(`${safe}.${name}`);
 }

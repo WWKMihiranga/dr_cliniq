@@ -17,7 +17,7 @@ export const mobile = z
   .refine((v) => MOBILE.test(v), { message: 'Enter a Sri Lankan mobile number, such as 077 123 4567' })
   .transform((v) => `+94${v.replace(/^(?:\+94|94|0)/, '')}`);
 
-const text = (min: number, max: number, message: string) =>
+export const text = (min: number, max: number, message: string) =>
   z
     .string()
     .transform((v) => v.trim().replace(/\s+/g, ' '))

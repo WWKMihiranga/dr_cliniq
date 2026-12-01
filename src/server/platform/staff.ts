@@ -1,4 +1,5 @@
 import 'server-only';
+import { randomUUID } from 'node:crypto';
 import type { z } from 'zod';
 import type { acceptInvite, staffInvite } from '@/lib/validation';
 import { audit } from '../audit';
@@ -6,7 +7,8 @@ import { newToken, sha256 } from '../auth/crypto';
 import { hashPassword } from '../auth/password';
 import type { ClinicUser } from '../auth/session';
 import { db } from '../db';
-import { UserError } from './clinics';
+import { assertClinicSchema } from '../db/identifiers';
+import { UserError } from '../errors';
 
 export async function listStaff(tenantId: string) {
   return db()
@@ -78,7 +80,7 @@ export async function findInvite(token: string) {
   return db()
     .selectFrom('staff_invitations as i')
     .innerJoin('tenants as t', 't.id', 'i.tenant_id')
-    .select(['i.id', 'i.email', 'i.role', 'i.tenant_id', 't.clinic_name'])
+    .select(['i.id', 'i.email', 'i.role', 'i.tenant_id', 'i.doctor_id', 't.clinic_name', 't.schema_name'])
     .where('i.token_hash', '=', sha256(token))
     .where('i.accepted_at', 'is', null)
     .where('i.revoked_at', 'is', null)
@@ -110,6 +112,16 @@ export async function accept(input: z.infer<typeof acceptInvite>) {
         .executeTakeFirst();
       if (!user) throw new UserError('This email already has an account. Ask your manager to invite a different one.');
       await tx.insertInto('memberships').values({ tenant_id: found.tenant_id, user_id: user.id, role: found.role }).execute();
+      if (found.doctor_id) {
+        const clinic = tx.withSchema(assertClinicSchema(found.schema_name));
+        const doctor = await clinic.selectFrom('doctors').select('status').where('id', '=', found.doctor_id).executeTakeFirst();
+        if (doctor?.status !== 'ACTIVE') throw new UserError('This doctor profile is not active. Ask your manager.');
+        await clinic
+          .insertInto('doctor_user_links')
+          .values({ id: randomUUID(), doctor_id: found.doctor_id, user_id: user.id })
+          .onConflict((oc) => oc.column('doctor_id').doUpdateSet({ user_id: user.id, active: true }))
+          .execute();
+      }
     });
   await audit({ tenantId: found.tenant_id, action: 'staff.joined', metadata: { role: found.role } });
 }

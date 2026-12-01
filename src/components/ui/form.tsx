@@ -1,6 +1,6 @@
 'use client';
 import { Eye, EyeOff } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import type { ActionState } from '@/lib/action-state';
 
@@ -30,19 +30,19 @@ export function Submit({
 
 type FieldProps = Omit<React.ComponentProps<'input'>, 'name'> & { name: string; label: string; hint?: string; state?: ActionState };
 
-export function Field({ name, label, hint, state, type = 'text', ...rest }: FieldProps) {
+export function Field({ name, label, hint, state, type = 'text', id = name, ...rest }: FieldProps) {
   const [shown, setShown] = useState(false);
   const error = state?.errors?.[name];
   const secret = type === 'password';
-  const describedBy = [hint && !error && `${name}-hint`, error && `${name}-error`].filter(Boolean).join(' ') || undefined;
+  const describedBy = [hint && !error && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;
   return (
     <div>
-      <label htmlFor={name} className="mb-1.5 block font-semibold">
+      <label htmlFor={id} className="mb-1.5 block font-semibold">
         {label}
       </label>
       <div className="relative">
         <input
-          id={name}
+          id={id}
           name={name}
           type={secret && shown ? 'text' : type}
           defaultValue={secret ? undefined : state?.values?.[name]}
@@ -63,12 +63,12 @@ export function Field({ name, label, hint, state, type = 'text', ...rest }: Fiel
         ) : null}
       </div>
       {hint && !error ? (
-        <p id={`${name}-hint`} className="mt-1.5 text-sm text-mute">
+        <p id={`${id}-hint`} className="mt-1.5 text-sm text-mute">
           {hint}
         </p>
       ) : null}
       {error ? (
-        <p id={`${name}-error`} className="mt-1.5 text-sm font-semibold text-error">
+        <p id={`${id}-error`} className="mt-1.5 text-sm font-semibold text-error">
           {error}
         </p>
       ) : null}
@@ -76,11 +76,22 @@ export function Field({ name, label, hint, state, type = 'text', ...rest }: Fiel
   );
 }
 
+/** Also brings the first problem into view, which matters on a phone with a long form. */
 export function FormMessage({ state }: { state: ActionState }) {
-  if (!state.message) return null;
+  const spot = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const form = spot.current?.closest('form');
+    if (state.errors) form?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+    else if (state.matches || state.message) form?.querySelector('[role="alert"], [role="status"]')?.scrollIntoView({ block: 'nearest' });
+  }, [state]);
   return (
-    <p role={state.ok ? 'status' : 'alert'} className={`border-s-4 ps-3 ${state.ok ? 'border-success' : 'border-error'}`}>
-      {state.message}
-    </p>
+    <>
+      <span ref={spot} hidden />
+      {state.message ? (
+        <p role={state.ok ? 'status' : 'alert'} className={`border-s-4 ps-3 ${state.ok ? 'border-success' : 'border-error'}`}>
+          {state.message}
+        </p>
+      ) : null}
+    </>
   );
 }

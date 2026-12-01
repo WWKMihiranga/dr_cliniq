@@ -5,8 +5,9 @@ import { db, ownerPool } from '../db';
 import { newClinicSchemaName, quoteClinicSchema, slugify } from '../db/identifiers';
 import { migrateClinic } from '../db/migrate';
 import type { RegistrationStatus } from '../db/types';
+import { UserError } from '../errors';
 
-export class UserError extends Error {}
+export { UserError };
 
 export async function listRegistrations(status: RegistrationStatus) {
   return db()

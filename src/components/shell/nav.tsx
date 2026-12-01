@@ -1,9 +1,20 @@
 'use client';
-import { Building2, House, ListChecks, UserRound, UsersRound } from 'lucide-react';
+import { Building2, CalendarDays, ClipboardList, Contact, House, ListChecks, Menu, Stethoscope, UserRound, UsersRound } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useRef } from 'react';
 
-const ICONS = { home: House, staff: UsersRound, account: UserRound, clinics: Building2, lists: ListChecks };
+const ICONS = {
+  bookings: ClipboardList,
+  patients: Contact,
+  sessions: CalendarDays,
+  doctors: Stethoscope,
+  home: House,
+  staff: UsersRound,
+  account: UserRound,
+  clinics: Building2,
+  lists: ListChecks,
+};
 export type NavItem = { href: string; label: string; icon: keyof typeof ICONS; exact?: boolean };
 
 function useActive(item: NavItem) {
@@ -40,12 +51,46 @@ export function Rail({ items }: { items: NavItem[] }) {
   );
 }
 
+/** Five places at most. The rest open from More. */
 export function BottomBar({ items }: { items: NavItem[] }) {
+  const path = usePathname();
+  const more = useRef<HTMLDialogElement>(null);
+  const fits = items.length <= 5;
+  const shown = fits ? items : items.slice(0, 4);
+  const rest = fits ? [] : items.slice(4);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: close whenever the page changes
+  useEffect(() => more.current?.close(), [path]);
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 flex border-t border-base-300 bg-base-100 pb-[env(safe-area-inset-bottom)] md:hidden">
-      {items.map((i) => (
-        <Item key={i.href} item={i} bar />
-      ))}
-    </nav>
+    <>
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 flex border-t border-base-300 bg-base-100 pb-[env(safe-area-inset-bottom)] md:hidden">
+        {shown.map((i) => (
+          <Item key={i.href} item={i} bar />
+        ))}
+        {rest.length ? (
+          <button
+            type="button"
+            onClick={() => more.current?.showModal()}
+            className={`grid min-h-14 flex-1 cursor-pointer content-center justify-items-center gap-0.5 text-[0.8125rem] ${rest.some((r) => path.startsWith(r.href)) ? 'font-bold' : 'text-mute'}`}
+          >
+            <Menu className="size-6" strokeWidth={1.9} aria-hidden />
+            More
+          </button>
+        ) : null}
+      </nav>
+      {rest.length ? (
+        <dialog ref={more} className="sheet" aria-label="More">
+          <nav aria-label="More" className="rows py-2">
+            {rest.map((i) => (
+              <Link key={i.href} href={i.href} className="flex min-h-14 items-center px-6 font-semibold">
+                {i.label}
+              </Link>
+            ))}
+            <button type="button" className="min-h-14 w-full cursor-pointer px-6 text-start text-mute" onClick={() => more.current?.close()}>
+              Close
+            </button>
+          </nav>
+        </dialog>
+      ) : null}
+    </>
   );
 }

@@ -1,30 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { totp } from '../../src/server/auth/crypto';
-
-const PASS = 'Synthetic-Pass-1!';
-const SHOTS = process.env.SHOTS;
-
-async function check(page: Page, name: string) {
-  await page.waitForLoadState('networkidle');
-  await page.evaluate(() =>
-    Promise.all(
-      document
-        .getAnimations()
-        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
-        .map((a) => a.finished.catch(() => {})),
-    ),
-  );
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${name} sideways scroll`).toBeLessThanOrEqual(0);
-  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
-  expect(
-    violations.map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target} ${n.any[0]?.message ?? ''}`).join(' | ')}`),
-    name,
-  ).toEqual([]);
-  if (SHOTS) await page.screenshot({ path: `${SHOTS}/${test.info().project.name}-${name}.png` });
-}
+import { check, PASS } from './helpers';
 
 test('a clinic registers, is approved, and builds its team', async ({ browser, page }) => {
   test.setTimeout(120_000);
@@ -111,7 +89,9 @@ test('a clinic registers, is approved, and builds its team', async ({ browser, p
   await check(page, 'clinic-home');
   const home = await page.request.get('/clinic');
   expect(home.headers()['cache-control']).toContain('no-store');
-  await page.getByRole('link', { name: 'Staff' }).filter({ visible: true }).click();
+  const more = page.getByRole('button', { name: 'More' });
+  if (await more.isVisible()) await more.click();
+  await page.getByRole('link', { name: 'Staff', exact: true }).filter({ visible: true }).click();
   await page.getByLabel('Their email').fill(`desk_${id}@example.com`);
   await page.getByText('Cashier', { exact: true }).click();
   await page.getByRole('button', { name: 'Create invite link' }).click();

@@ -1,0 +1,75 @@
+import { execFileSync } from 'node:child_process';
+import AxeBuilder from '@axe-core/playwright';
+import { type Browser, expect, type Page, test } from '@playwright/test';
+import { totp } from '../../src/server/auth/crypto';
+
+export const PASS = 'Synthetic-Pass-1!';
+
+/** No sideways scroll, no accessibility problems; keeps a picture when SHOTS is set. */
+export async function check(page: Page, name: string) {
+  await page.waitForLoadState('networkidle');
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => {})),
+    ),
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${name} sideways scroll`).toBeLessThanOrEqual(0);
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(
+    violations.map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target} ${n.any[0]?.message ?? ''}`).join(' | ')}`),
+    name,
+  ).toEqual([]);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${test.info().project.name}-${name}.png` });
+}
+
+export function watch(page: Page, errors: string[]) {
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+}
+
+export async function signIn(page: Page, email: string, path = '/sign-in') {
+  await page.goto(path);
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password', { exact: true }).fill(PASS);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+}
+
+export const newPage = async (browser: Browser) => (await browser.newContext(test.info().project.use)).newPage();
+
+/** Registers and approves a clinic through the real screens. */
+export async function openClinic(browser: Browser, id: string) {
+  execFileSync('npx', ['tsx', 'scripts/create-admin.ts'], {
+    env: {
+      ...process.env,
+      OWNER_DATABASE_URL: process.env.TEST_OWNER_DATABASE_URL,
+      ADMIN_NAME: 'Platform Person',
+      ADMIN_EMAIL: `admin_${id}@example.com`,
+      ADMIN_PASSWORD: PASS,
+    },
+  });
+  const page = await newPage(browser);
+  await page.goto('/register');
+  await page.getByLabel('Clinic name').fill(`Hill View ${id}`);
+  await page.getByLabel('Your full name').fill('Ishara Perera');
+  await page.getByLabel('Mobile number').fill('0771234567');
+  await page.getByLabel('Clinic address').fill('12 Hill Road, Kandy');
+  await page.getByLabel('Email').fill(`mgr_${id}@example.com`);
+  await page.getByLabel('Choose a password').fill(PASS);
+  await page.getByLabel('I am allowed to register').check();
+  await page.getByRole('button', { name: 'Send request' }).click();
+  await page.getByText('We have your request').waitFor();
+  await signIn(page, `admin_${id}@example.com`, '/admin/sign-in');
+  await page.getByText('Cannot scan it?').click();
+  const secret = ((await page.getByTestId('totp-secret').textContent()) ?? '').trim();
+  await page.getByLabel('6-digit code').fill(totp(secret, Math.floor(Date.now() / 30_000)));
+  await page.getByRole('button', { name: 'Turn on' }).click();
+  await page.getByRole('link', { name: 'I have saved them' }).click();
+  const request = page.getByRole('listitem').filter({ hasText: `Hill View ${id}` });
+  await request.getByRole('button', { name: 'Approve' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Approve' }).click();
+  await expect(request).toBeHidden();
+  await page.context().close();
+}

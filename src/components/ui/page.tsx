@@ -1,0 +1,104 @@
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import Link from 'next/link';
+
+export function PageHead({
+  title,
+  sub,
+  back,
+  children,
+}: {
+  title: string;
+  sub?: React.ReactNode;
+  back?: { href: string; label: string };
+  children?: React.ReactNode;
+}) {
+  return (
+    <header className="mb-6">
+      {back ? (
+        <Link href={back.href} className="-ms-1 mb-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-mute hover:text-base-content">
+          <ArrowLeft className="size-4" aria-hidden />
+          {back.label}
+        </Link>
+      ) : null}
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+        <div className="min-w-0">
+          <h1 className="break-words">{title}</h1>
+          {sub ? <p className="mt-1 text-mute">{sub}</p> : null}
+        </div>
+        {children ? <div className="flex flex-wrap gap-3">{children}</div> : null}
+      </div>
+    </header>
+  );
+}
+
+export function Facts({ items }: { items: [string, React.ReactNode][] }) {
+  return (
+    <dl className="panel rows">
+      {items.map(([k, v]) =>
+        v ? (
+          <div key={k} className="grid gap-x-4 px-5 py-3.5 sm:grid-cols-[10rem_minmax(0,1fr)]">
+            <dt className="text-mute">{k}</dt>
+            <dd className="font-semibold break-words whitespace-pre-line">{v}</dd>
+          </div>
+        ) : null,
+      )}
+    </dl>
+  );
+}
+
+export function Empty({ children }: { children: React.ReactNode }) {
+  return <div className="panel p-8 text-center text-mute">{children}</div>;
+}
+
+export function Notice({ children }: { children: React.ReactNode }) {
+  return (
+    <p role="status" className="mb-5 border-s-4 border-success ps-3">
+      {children}
+    </p>
+  );
+}
+
+export type Query = Record<string, string | string[] | undefined>;
+export const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || undefined;
+export function link(path: string, query: Record<string, string | number | undefined>) {
+  const q = new URLSearchParams(Object.entries(query).flatMap(([k, v]) => (v === undefined || v === '' ? [] : [[k, String(v)]])));
+  return q.size ? `${path}?${q}` : path;
+}
+
+export function Pager({
+  path,
+  query,
+  page,
+  total,
+  size,
+}: {
+  path: string;
+  query: Record<string, string | undefined>;
+  page: number;
+  total: number;
+  size: number;
+}) {
+  const last = Math.max(1, Math.ceil(total / size));
+  if (last === 1) return null;
+  return (
+    <nav aria-label="Pages" className="mt-5 flex items-center justify-between gap-4">
+      {page > 1 ? (
+        <Link className="btn btn-plain" href={link(path, { ...query, page: page - 1 })}>
+          <ArrowLeft className="size-4" aria-hidden /> Back
+        </Link>
+      ) : (
+        <span />
+      )}
+      <span className="num text-sm text-mute">
+        Page {page} of {last}
+      </span>
+      {page < last ? (
+        <Link className="btn btn-plain" href={link(path, { ...query, page: page + 1 })}>
+          Next <ArrowRight className="size-4" aria-hidden />
+        </Link>
+      ) : (
+        <span />
+      )}
+    </nav>
+  );
+}

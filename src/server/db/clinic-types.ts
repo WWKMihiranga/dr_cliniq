@@ -1,0 +1,146 @@
+import type { ColumnType, Generated } from 'kysely';
+
+type Created = ColumnType<Date, never, never>;
+type Stamp = ColumnType<Date, Date | string | undefined, Date | string>;
+type Opt<T> = ColumnType<T | null, T | null | undefined, T | null>;
+
+export type SessionStatus = 'SCHEDULED' | 'OPEN' | 'PAUSED' | 'DELAYED' | 'CLOSED' | 'CANCELLED';
+export type BookingStatus = 'CONFIRMED' | 'CANCELLED' | 'RESCHEDULED';
+export type BookingSource = 'PHONE' | 'WALK_IN';
+export type CredentialStatus = 'PENDING_REVIEW' | 'VERIFIED' | 'SUSPENDED';
+export type QueueState = 'RESERVED' | 'WAITING' | 'CALLED' | 'IN_SERVICE' | 'COMPLETED' | 'HELD' | 'SKIPPED' | 'NO_SHOW' | 'INVALIDATED';
+export type ContactType = 'MOBILE' | 'LANDLINE' | 'GUARDIAN_MOBILE' | 'OTHER';
+export type Sex = 'MALE' | 'FEMALE' | 'OTHER' | 'UNKNOWN';
+
+type Seq = { name: string; value: number };
+
+export interface Clinic {
+  doctor_reg_seq: Seq;
+  patient_reg_seq: Seq;
+  appointment_reg_seq: Seq;
+  doctors: {
+    id: string;
+    full_name: string;
+    display_name: string;
+    registration_number: string;
+    specialization_id: Opt<string>;
+    qualification_id: Opt<string>;
+    specialization_name: Opt<string>;
+    qualification_name: Opt<string>;
+    contact_number: Opt<string>;
+    email: Opt<string>;
+    status: Generated<'ACTIVE' | 'INACTIVE'>;
+    credential_review_status: Generated<CredentialStatus>;
+    created_at: Created;
+    updated_at: Stamp;
+    created_by: string;
+    updated_by: Opt<string>;
+    version: Generated<number>;
+  };
+  doctor_user_links: { id: string; doctor_id: string; user_id: string; active: Generated<boolean> };
+  schedule_templates: {
+    id: string;
+    doctor_id: string;
+    weekday: number;
+    local_start_time: string;
+    local_end_time: string;
+    effective_from: string;
+    effective_until: Opt<string>;
+    default_capacity: number;
+    expected_duration_minutes: number;
+    timezone: string;
+    is_active: Generated<boolean>;
+    created_by: string;
+    updated_by: Opt<string>;
+    updated_at: Stamp;
+  };
+  consultation_sessions: {
+    id: string;
+    doctor_id: string;
+    local_date: string;
+    start_at: Date;
+    end_at: Date;
+    timezone: string;
+    capacity: number;
+    expected_duration_minutes: number;
+    status: Generated<SessionStatus>;
+    location: Opt<string>;
+    internal_notes: Opt<string>;
+    schedule_template_id: Opt<string>;
+    occurrence_key: Opt<string>;
+    cancellation_reason: Opt<string>;
+    cancelled_at: Opt<Date>;
+    cancelled_by: Opt<string>;
+    next_queue_number: Generated<number>;
+    created_by: string;
+    updated_by: Opt<string>;
+    updated_at: Stamp;
+    version: Generated<number>;
+  };
+  patients: {
+    id: string;
+    patient_number: string;
+    full_name: string;
+    preferred_name: Opt<string>;
+    date_of_birth: Opt<string>;
+    approximate_age_years: Opt<number>;
+    age_recorded_on: Opt<string>;
+    sex: Opt<Sex>;
+    address: Opt<string>;
+    status: Generated<'ACTIVE' | 'INACTIVE'>;
+    contact_exception_reason: Opt<string>;
+    deactivated_at: Opt<Date>;
+    deactivated_by: Opt<string>;
+    deactivation_reason: Opt<string>;
+    created_at: Created;
+    updated_at: Stamp;
+    created_by: string;
+    updated_by: Opt<string>;
+    version: Generated<number>;
+  };
+  patient_contacts: {
+    id: string;
+    patient_id: string;
+    contact_type: ContactType;
+    display_value: string;
+    normalized_value: string;
+    contact_person_name: Opt<string>;
+    relationship: Opt<string>;
+    is_primary: Generated<boolean>;
+    created_at: Created;
+  };
+  patient_idempotency: { idempotency_key: string; patient_id: string };
+  appointments: {
+    id: string;
+    booking_reference: string;
+    patient_id: string;
+    session_id: string;
+    queue_number: number;
+    booking_source: BookingSource;
+    status: Generated<BookingStatus>;
+    internal_notes: Opt<string>;
+    cancellation_reason: Opt<string>;
+    cancelled_at: Opt<Date>;
+    cancelled_by: Opt<string>;
+    rescheduled_from_id: Opt<string>;
+    reschedule_reason: Opt<string>;
+    created_at: Created;
+    updated_at: Stamp;
+    created_by: string;
+    updated_by: Opt<string>;
+    version: Generated<number>;
+  };
+  appointment_idempotency: { idempotency_key: string; payload_hash: string; appointment_id: string; actor_id: string };
+  appointment_tracking_tokens: { id: string; appointment_id: string; token_hash: string; expires_at: Date; revoked_at: Opt<Date> };
+  queue_entries: {
+    id: string;
+    appointment_id: string;
+    session_id: string;
+    queue_number: number;
+    state: Generated<QueueState>;
+    checked_in_at: Opt<Date>;
+    updated_at: Stamp;
+    version: Generated<number>;
+  };
+  clinical_encounters: { id: string; appointment_id: string; patient_id: string; doctor_id: string };
+}

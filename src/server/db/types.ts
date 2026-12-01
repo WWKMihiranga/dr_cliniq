@@ -84,4 +84,5 @@ export interface Platform {
     created_at: Created;
   };
   rate_limits: { key: string; window_start: Date; hits: number };
+  tracking_tokens: { token_hash: string; tenant_id: string; tenant_token_id: string; expires_at: Date; revoked_at: NullableStamp };
 }

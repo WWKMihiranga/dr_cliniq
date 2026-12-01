@@ -1,0 +1,81 @@
+import { Plus } from 'lucide-react';
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { dropSession } from '@/app/clinic/desk-actions';
+import { BookingList } from '@/components/clinic/booking-list';
+import { Confirm } from '@/components/ui/confirm';
+import { Empty, Facts, PageHead } from '@/components/ui/page';
+import { Status } from '@/components/ui/status';
+import { SESSION } from '@/lib/labels';
+import { showDay, showRange } from '@/lib/time';
+import { uuid } from '@/lib/validation';
+import { requireClinic } from '@/server/auth/session';
+import { listBookings } from '@/server/clinic/bookings';
+import { getSession } from '@/server/clinic/sessions';
+
+export const metadata: Metadata = { title: 'Session' };
+
+export default async function Page({ params }: PageProps<'/clinic/sessions/[id]'>) {
+  const user = await requireClinic('MANAGER', 'RECEPTIONIST');
+  const id = uuid.safeParse((await params).id);
+  const s = id.success ? await getSession(user, id.data) : undefined;
+  if (!s) notFound();
+  const { items } = await listBookings(user, { sessionId: s.id, all: true });
+  const now = new Date();
+  const changeable = user.role === 'MANAGER' && s.status === 'SCHEDULED' && s.start_at > now;
+  const taking = !['CLOSED', 'CANCELLED'].includes(s.status) && s.end_at > now && s.booked < s.capacity;
+  return (
+    <>
+      <PageHead
+        title={s.display_name}
+        sub={
+          <>
+            {showDay(s.local_date)}, {showRange(s.start_at, s.end_at)}
+          </>
+        }
+        back={{ href: `/clinic/sessions?d=${s.local_date}`, label: 'Sessions' }}
+      >
+        {changeable ? (
+          <>
+            <Confirm
+              trigger="Cancel session"
+              title="Cancel this session?"
+              body={s.booked ? `${s.booked} booking${s.booked === 1 ? '' : 's'} will be cancelled too. Please tell the patients.` : 'Nobody is booked.'}
+              reason="Why?"
+              confirm="Cancel session"
+              danger
+              hidden={{ id: s.id }}
+              action={dropSession}
+            />
+            <Link href={`/clinic/sessions/${s.id}/edit`} className="btn btn-plain">
+              Change
+            </Link>
+          </>
+        ) : null}
+        {taking ? (
+          <Link href={`/clinic/bookings/new?session=${s.id}`} className="btn btn-primary">
+            <Plus className="size-4" aria-hidden /> Book a patient
+          </Link>
+        ) : null}
+      </PageHead>
+      <Facts
+        items={[
+          [
+            'Status',
+            <Status key="s" tone={SESSION[s.status][0]}>
+              {SESSION[s.status][1]}
+            </Status>,
+          ],
+          ['Booked', `${s.booked} of ${s.capacity}`],
+          ['Minutes each', String(s.expected_duration_minutes)],
+          ['Room', s.location],
+          ['Note', s.internal_notes],
+          ['Cancelled because', s.cancellation_reason],
+        ]}
+      />
+      <h2 className="mt-9 mb-3">Bookings</h2>
+      {items.length ? <BookingList rows={items} show="patient" /> : <Empty>Nobody is booked yet.</Empty>}
+    </>
+  );
+}

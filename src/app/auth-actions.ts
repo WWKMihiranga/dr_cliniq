@@ -129,7 +129,9 @@ export async function adminSignOut() {
 export async function register(_: ActionState, form: FormData): Promise<ActionState> {
   const parsed = registration.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { errors: fieldErrors(parsed.error), values: typed(form) };
-  if (!(await allow('register', await clientIp(), 20, 3600))) return { message: 'Too many requests. Please try again later.', values: typed(form) };
+  const ip = await clientIp();
+  // Without a trusted proxy everyone looks the same, so one person must not use up the allowance.
+  if (!(await allow('register', ip, ip === 'direct' ? 500 : 20, 3600))) return { message: 'Too many requests. Please try again later.', values: typed(form) };
   const { acceptTerms: _terms, password, ...data } = parsed.data;
   const password_hash = await hashPassword(password);
   // The reply is the same whether or not the email is known, so accounts cannot be discovered here.
