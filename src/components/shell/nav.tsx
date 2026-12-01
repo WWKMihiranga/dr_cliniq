@@ -1,10 +1,30 @@
 'use client';
-import { Building2, CalendarDays, ClipboardList, Contact, House, ListChecks, Menu, MessageSquareText, Stethoscope, UserRound, UsersRound } from 'lucide-react';
+import {
+  Banknote,
+  Building2,
+  CalendarDays,
+  ChartColumn,
+  ClipboardList,
+  Contact,
+  House,
+  ListChecks,
+  Menu,
+  MessageSquareText,
+  ReceiptText,
+  Settings,
+  Stethoscope,
+  UserRound,
+  UsersRound,
+} from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
 const ICONS = {
+  cashier: Banknote,
+  bills: ReceiptText,
+  reports: ChartColumn,
+  settings: Settings,
   messages: MessageSquareText,
   bookings: ClipboardList,
   patients: Contact,
@@ -33,7 +53,7 @@ function Item({ item, bar }: { item: NavItem; bar?: boolean }) {
       className={
         bar
           ? `grid min-h-14 flex-1 justify-items-center content-center gap-0.5 text-[0.8125rem] ${active ? 'font-bold' : 'text-mute'}`
-          : 'ms-3 flex min-h-12 items-center gap-3 ps-4 font-medium'
+          : 'ms-3 flex min-h-11 items-center gap-3 ps-4 font-medium'
       }
     >
       <Icon className={bar ? 'size-6' : 'size-5'} strokeWidth={active ? 2.4 : 1.9} aria-hidden />
@@ -44,7 +64,7 @@ function Item({ item, bar }: { item: NavItem; bar?: boolean }) {
 
 export function Rail({ items }: { items: NavItem[] }) {
   return (
-    <nav className="rail grid gap-1" aria-label="Main">
+    <nav className="rail grid min-h-0 gap-0.5 overflow-y-auto py-4" aria-label="Main">
       {items.map((i) => (
         <Item key={i.href} item={i} />
       ))}

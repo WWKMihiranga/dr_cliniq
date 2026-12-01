@@ -242,12 +242,33 @@
 }
 @media print {
   @page {
+    margin: 4mm;
+  }
+  @page a4 {
     size: A4;
     margin: 14mm;
   }
-  .sheet-a4 {
-    max-width: none;
+  @page wide {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+  .sheet-a4,
+  .sheet-wide,
+  .sheet-slip {
     padding: 0;
+    min-height: 0;
+  }
+  .sheet-a4 {
+    page: a4;
+    max-width: none;
+  }
+  .sheet-wide {
+    page: wide;
+    max-width: none;
+  }
+  .sheet-slip {
+    margin: 0;
+    max-width: 72mm;
   }
 }
 

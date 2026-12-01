@@ -25,6 +25,11 @@ const version = z.coerce.number().int().min(1);
 export const doctor = z.object({
   fullName: text(2, 120, 'Enter the doctor’s full name'),
   displayName: optional(120),
+  councilNumber: z
+    .string()
+    .optional()
+    .transform((v) => v?.trim().toUpperCase().replace(/\s+/g, ' ') || null)
+    .refine((v) => v === null || /^[A-Z0-9][A-Z0-9 /.-]{1,19}$/.test(v), { message: 'Enter the number as it is on the certificate' }),
   specializationId: z.uuid('Choose one'),
   qualificationId: z.uuid('Choose one'),
   contactNumber: mobile,

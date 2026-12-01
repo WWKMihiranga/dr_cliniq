@@ -93,7 +93,7 @@ test('a clinic registers, is approved, and builds its team', async ({ browser, p
   if (await more.isVisible()) await more.click();
   await page.getByRole('link', { name: 'Staff', exact: true }).filter({ visible: true }).click();
   await page.getByLabel('Their email').fill(`desk_${id}@example.com`);
-  await page.getByText('Cashier', { exact: true }).click();
+  await page.getByRole('main').getByText('Cashier', { exact: true }).click();
   await page.getByRole('button', { name: 'Create invite link' }).click();
   const link = ((await page.getByTestId('invite-link').textContent()) ?? '').trim();
   await check(page, 'staff-invite');

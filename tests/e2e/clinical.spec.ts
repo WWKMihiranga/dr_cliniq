@@ -181,7 +181,7 @@ test('a doctor sees a patient: queue, notes, allergies, prescription, print', as
   ] as const) {
     await page.goto('/clinic/staff');
     await page.getByLabel('Their email').fill(email);
-    await page.getByText(job, { exact: true }).first().click();
+    await page.getByRole('main').getByText(job, { exact: true }).first().click();
     await page.getByRole('button', { name: 'Create invite link' }).click();
     const link = new URL(((await page.getByTestId('invite-link').textContent()) ?? '').trim()).pathname;
     const p = await newPage(browser);

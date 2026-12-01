@@ -93,6 +93,7 @@ describe('doctors', () => {
       version: d.version,
       fullName: 'New Name',
       displayName: null,
+      councilNumber: null,
       specializationId: d.specialization_id!,
       qualificationId: d.qualification_id!,
       contactNumber: undefined,

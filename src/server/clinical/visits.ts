@@ -393,6 +393,7 @@ export async function readPrescription(user: ClinicUser, doctor: Doctor | null, 
       'd.display_name',
       'd.qualification_name',
       'd.specialization_name',
+      sql<string | null>`CASE WHEN d.credential_review_status = 'VERIFIED' THEN d.council_number END`.as('council_number'),
     ])
     .where('r.id', '=', id)
     .executeTakeFirst();

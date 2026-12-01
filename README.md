@@ -39,3 +39,7 @@ Platform sign in: /admin/sign-in. Clinic sign in: /sign-in.
 - Only `provision` may use the owner database connection.
 - SMS is written to the outbox inside the change it announces (`announce`), and sent only by the worker.
 - Private pages are never cached. Heavy libraries (Three.js, Lottie) load only on demand.
+- Money is whole cents (`src/lib/money.ts`). Never use ordinary numbers for amounts.
+- An issued bill never changes. Money goes back as a refund, and a bill gets smaller with a credit note.
+  The database enforces this too (`db/clinic/013_billing_safety.sql`).
+- Reports are built in `src/server/billing/reports.ts`, which checks the role. Files are made on the server and every download is recorded.

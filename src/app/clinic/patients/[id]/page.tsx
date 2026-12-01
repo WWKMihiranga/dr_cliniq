@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { openPatient, shutPatient } from '@/app/clinic/desk-actions';
+import { BillList } from '@/components/billing/lists';
 import { BookingList } from '@/components/clinic/booking-list';
 import { MessageList } from '@/components/clinic/message-list';
 import { AllergyBox } from '@/components/clinical/allergy-box';
@@ -15,6 +16,7 @@ import { showPhone } from '@/lib/phone';
 import { ageText, showDay, showStamp } from '@/lib/time';
 import { uuid } from '@/lib/validation';
 import { requireClinic } from '@/server/auth/session';
+import { listBills } from '@/server/billing/bills';
 import { listBookings } from '@/server/clinic/bookings';
 import { getPatient, patientHistory, relatedPatients } from '@/server/clinic/patients';
 import { allergies, longTermNotes } from '@/server/clinical/background';
@@ -35,7 +37,8 @@ export default async function Page({ params }: PageProps<'/clinic/patients/[id]'
   const p = id.success ? await getPatient(user, id.data) : null;
   if (!p) notFound();
   const desk = user.role === 'MANAGER' || user.role === 'RECEPTIONIST';
-  const [allergy, visits, notes, dates, related, messages, bookings, history] = await Promise.all([
+  const till = user.role === 'MANAGER' || user.role === 'CASHIER';
+  const [allergy, visits, notes, dates, related, messages, bookings, history, bills] = await Promise.all([
     allergies(user, p.id),
     patientVisits(user, p.id),
     longTermNotes(user, p.id),
@@ -44,6 +47,7 @@ export default async function Page({ params }: PageProps<'/clinic/patients/[id]'
     user.role === 'DOCTOR' ? null : listMessages(user.schema, { patientId: p.id }),
     desk ? listBookings(user, { patientId: p.id }) : null,
     desk ? patientHistory(user, p.id) : null,
+    till ? listBills(user, { patientId: p.id }) : null,
   ]);
   const open = p.status === 'ACTIVE';
   return (
@@ -62,6 +66,11 @@ export default async function Page({ params }: PageProps<'/clinic/patients/[id]'
               <Plus className="size-4" aria-hidden /> Book
             </Link>
           </>
+        ) : null}
+        {user.role === 'CASHIER' && open ? (
+          <Link href={`/clinic/cashier/bill?patient=${p.id}`} className="btn btn-primary">
+            <Plus className="size-4" aria-hidden /> New bill
+          </Link>
         ) : null}
         {desk && !open ? (
           <Confirm
@@ -158,6 +167,19 @@ export default async function Page({ params }: PageProps<'/clinic/patients/[id]'
               See all {bookings.total}
             </Link>
           ) : null}
+        </section>
+      ) : null}
+      {bills ? (
+        <section className="mt-9">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <h2>Bills</h2>
+            {desk && open ? (
+              <Link href={`/clinic/cashier/bill?patient=${p.id}`} className="btn btn-plain">
+                <Plus className="size-4" aria-hidden /> New bill
+              </Link>
+            ) : null}
+          </div>
+          {bills.items.length ? <BillList rows={bills.items} names={false} /> : <Empty>No bills yet.</Empty>}
         </section>
       ) : null}
       {messages?.items.length ? (

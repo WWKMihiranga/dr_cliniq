@@ -13,12 +13,12 @@ export function Shell({ items, place, person, job, signOut, children }: Props) {
         Skip to content
       </a>
       <aside className="sticky top-0 hidden h-dvh flex-col bg-rail py-6 text-white md:flex">
-        <div className="flex items-center gap-3 px-5 pb-8 [--mark-line:#0b6a8f]">
+        <div className="flex items-center gap-3 px-5 pb-4 [--mark-line:#0b6a8f]">
           <Mark className="size-9 text-white" />
           <span className="text-lg font-bold">{brand.name}</span>
         </div>
         <Rail items={items} />
-        <div className="mt-auto px-5">
+        <div className="mt-auto flex-none px-5 pt-3">
           <p className="truncate font-semibold">{person}</p>
           <p className="text-sm text-white/85">{job}</p>
           <form action={signOut} className="mt-2">

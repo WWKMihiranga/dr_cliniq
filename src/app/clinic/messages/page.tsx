@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { MessageList, Totals } from '@/components/clinic/message-list';
-import { FilterDate, FilterSelect, Filters, MoreFilters } from '@/components/ui/filters';
+import { FilterDays, FilterSelect, Filters, MoreFilters } from '@/components/ui/filters';
 import { Empty, one, PageHead, Pager } from '@/components/ui/page';
 import { Tabs } from '@/components/ui/tabs';
 import { SMS_EVENT, SMS_STATUS } from '@/lib/labels';
@@ -35,8 +35,7 @@ export default async function Page({ searchParams }: PageProps<'/clinic/messages
       />
       <Filters action={PATH}>
         <MoreFilters active={Boolean(event || status || one(query.from) || one(query.to))}>
-          <FilterDate name="from" label="From" value={from} />
-          <FilterDate name="to" label="To" value={to} />
+          <FilterDays from={from} to={to} />
           <FilterSelect
             name="event"
             label="Kind"

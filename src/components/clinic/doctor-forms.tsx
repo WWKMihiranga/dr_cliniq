@@ -30,6 +30,17 @@ export function DoctorForm({
       ) : null}
       <Field name="fullName" label="Full name" state={state} />
       <Field name="displayName" label="Name patients see" hint="For example, Dr N. Perera. Leave empty to use the full name." state={state} />
+      <Field
+        name="councilNumber"
+        label="SLMC registration number"
+        hint={
+          initial?.checked
+            ? 'If you change it, check their papers again. They cannot sign until you do.'
+            : 'Printed on prescriptions once you mark their papers as checked.'
+        }
+        autoComplete="off"
+        state={state}
+      />
       <div className="grid gap-5 sm:grid-cols-2">
         <Select name="specializationId" label="Specialization" empty="Choose" options={options(specializations)} state={state} />
         <Select name="qualificationId" label="Qualification" empty="Choose" options={options(qualifications)} state={state} />

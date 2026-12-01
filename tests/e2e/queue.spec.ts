@@ -168,7 +168,7 @@ test('a morning at the clinic: SMS, arriving, the live queue and the patient’s
   // A cashier cannot open the queue or its live feed
   await page.goto('/clinic/staff');
   await page.getByLabel('Their email').fill(`cash_${id}@example.com`);
-  await page.getByText('Cashier', { exact: true }).first().click();
+  await page.getByRole('main').getByText('Cashier', { exact: true }).first().click();
   await page.getByRole('button', { name: 'Create invite link' }).click();
   const invite = new URL(((await page.getByTestId('invite-link').textContent()) ?? '').trim()).pathname;
   const cashier = await newPage(browser);

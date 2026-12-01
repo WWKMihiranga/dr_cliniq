@@ -18,6 +18,14 @@ export type HistoryKind = 'CONDITION' | 'PROCEDURE' | 'LONG_TERM_TREATMENT' | 'B
 export type ContactType = 'MOBILE' | 'LANDLINE' | 'GUARDIAN_MOBILE' | 'OTHER';
 export type Sex = 'MALE' | 'FEMALE' | 'OTHER' | 'UNKNOWN';
 
+export type PayMethod = 'CASH' | 'CARD_EXTERNAL' | 'BANK_TRANSFER';
+export type TaxKind = 'UNCLASSIFIED' | 'TAXABLE' | 'EXEMPT';
+export type ServiceKind = 'FEE' | 'MEDICINE' | 'PROCEDURE' | 'LAB' | 'OTHER';
+export type BillStatus = 'DRAFT' | 'ISSUED' | 'VOIDED';
+export type Settlement = 'DRAFT' | 'VOIDED' | 'UNPAID' | 'PART' | 'PAID' | 'CREDITED' | 'EXCESS';
+/** The clinic's details as they were on the day, so an old bill never changes. */
+export type BillSnapshot = { name?: string; address?: string; contact?: string; footer?: string; taxNo?: string | null; taxInvoice?: boolean };
+
 type Seq = { name: string; value: number };
 
 export interface Clinic {
@@ -29,6 +37,7 @@ export interface Clinic {
     full_name: string;
     display_name: string;
     registration_number: string;
+    council_number: Opt<string>;
     specialization_id: Opt<string>;
     qualification_id: Opt<string>;
     specialization_name: Opt<string>;
@@ -167,7 +176,129 @@ export interface Clinic {
     created_at: Created;
   };
   clinic_profile: { id: string; clinic_name: string };
-  billing_settings: { id: boolean; display_name: string; address: string; contact: string };
+  billing_settings: {
+    id: boolean;
+    display_name: string;
+    address: string;
+    contact: string;
+    invoice_prefix: string;
+    receipt_prefix: string;
+    payment_prefix: string;
+    credit_prefix: string;
+    allowed_methods: ColumnType<PayMethod[], string, string>;
+    cashier_may_discount: boolean;
+    receipt_footer: string;
+    tax_registered: boolean;
+    tax_registration_no: Opt<string>;
+    vat_rate: Opt<string>;
+    document_mode: 'ORDINARY_RECEIPT' | 'VAT_TAX_INVOICE';
+    updated_at: Stamp;
+    updated_by: Opt<string>;
+    version: Generated<number>;
+  };
+  billing_sequences: { id: boolean; invoice_seq: string; receipt_seq: string; payment_seq: string; credit_seq: string; refund_seq: string };
+  billing_services: {
+    id: string;
+    code: string;
+    name: string;
+    description: Opt<string>;
+    price: string;
+    tax_classification: Generated<TaxKind>;
+    category: Generated<ServiceKind>;
+    on_every_visit: Generated<boolean>;
+    active: Generated<boolean>;
+    created_by: string;
+    updated_at: Stamp;
+  };
+  invoices: {
+    id: string;
+    invoice_number: Opt<string>;
+    appointment_id: Opt<string>;
+    patient_id: string;
+    status: Generated<BillStatus>;
+    subtotal: string;
+    discount_total: string;
+    tax_total: string;
+    invoice_total: string;
+    clinic_snapshot: ColumnType<BillSnapshot, string | undefined, string>;
+    issued_at: Opt<Date>;
+    voided_at: Opt<Date>;
+    void_reason: Opt<string>;
+    version: Generated<number>;
+    created_at: Created;
+    updated_at: Stamp;
+    created_by: string;
+    issued_by: Opt<string>;
+    voided_by: Opt<string>;
+    request_key: Opt<string>;
+    request_hash: Opt<string>;
+  };
+  invoice_items: {
+    id: string;
+    invoice_id: string;
+    service_id: Opt<string>;
+    description: string;
+    quantity: number;
+    unit_price: string;
+    discount: string;
+    tax_classification: TaxKind;
+    tax_rate: Opt<string>;
+    tax_amount: string;
+    line_total: string;
+    position: number;
+  };
+  payments: {
+    id: string;
+    payment_reference: string;
+    receipt_number: string;
+    invoice_id: string;
+    amount: string;
+    method: PayMethod;
+    external_reference: Opt<string>;
+    idempotency_key: string;
+    recorded_at: Created;
+    recorded_by: string;
+  };
+  payment_refunds: {
+    id: string;
+    refund_reference: string;
+    payment_id: string;
+    amount: string;
+    method: PayMethod;
+    reason: string;
+    idempotency_key: string;
+    recorded_by: string;
+    recorded_at: Created;
+  };
+  invoice_credit_notes: {
+    id: string;
+    credit_number: string;
+    invoice_id: string;
+    amount: string;
+    reason: string;
+    idempotency_key: string;
+    issued_by: string;
+    issued_at: Created;
+  };
+  billing_audit_events: {
+    id: string;
+    actor_id: Opt<string>;
+    action: string;
+    entity_type: string;
+    entity_id: Opt<string>;
+    details: ColumnType<unknown, string | undefined, never>;
+    created_at: Created;
+  };
+  bill_totals: {
+    invoice_id: string;
+    status: BillStatus;
+    total: string;
+    paid: string;
+    refunded: string;
+    credited: string;
+    balance: string;
+    settlement: Settlement;
+  };
   notification_settings: {
     id: string;
     enabled: boolean;

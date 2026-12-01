@@ -15,7 +15,7 @@ export async function clinicAction<S extends z.ZodType>(
 ): Promise<ActionState> {
   const user = await requireClinic(...roles);
   const raw: Record<string, unknown> = Object.fromEntries(form);
-  if (form.has('days')) raw.days = form.getAll('days');
+  for (const many of ['days', 'methods']) if (form.has(many)) raw[many] = form.getAll(many);
   const parsed = rule.safeParse(raw);
   if (!parsed.success) return { errors: fieldErrors(parsed.error), values: typed(form) };
   try {

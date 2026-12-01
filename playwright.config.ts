@@ -12,7 +12,7 @@ export default defineConfig({
   testDir: 'tests/e2e',
   workers: 2,
   reporter: 'list',
-  use: { baseURL: env.APP_URL, channel: 'chrome', trace: 'retain-on-failure' },
+  use: { baseURL: env.APP_URL, channel: 'chrome', actionTimeout: 15_000, trace: 'retain-on-failure' },
   projects: [
     { name: 'phone', use: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } },
     { name: 'tablet', use: { viewport: { width: 834, height: 1112 }, colorScheme: 'dark' } },

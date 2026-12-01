@@ -29,6 +29,12 @@ async function choice(kind: CatalogKind, id: string, field: string) {
   return row;
 }
 
+const sameNumber = (error: unknown): never => {
+  if ((error as { constraint?: string }).constraint === 'doctors_council_number_uidx')
+    throw new UserError('Another doctor here already has this number', 'councilNumber');
+  throw error;
+};
+
 export async function listDoctors(user: ClinicUser, opts: { active?: boolean; q?: string } = {}) {
   let query = clinicDb(user.schema)
     .selectFrom('doctors')
@@ -78,6 +84,7 @@ export async function createDoctor(user: ClinicUser, input: z.infer<typeof docto
           id,
           full_name: input.fullName,
           display_name: input.displayName ?? input.fullName,
+          council_number: input.councilNumber,
           registration_number: `DOC-${String(seq.value).padStart(6, '0')}`,
           specialization_id: spec.id,
           specialization_name: spec.name,
@@ -91,32 +98,50 @@ export async function createDoctor(user: ClinicUser, input: z.infer<typeof docto
         .execute();
       await audit({ actorId: user.userId, tenantId: user.tenantId, action: 'doctor.created', targetType: 'doctor', targetId: id }, tx);
       return id;
-    });
+    })
+    .catch(sameNumber);
 }
 
 export async function updateDoctor(user: ClinicUser, input: z.infer<typeof doctorEdit>) {
   const spec = await choice('specialization', input.specializationId, 'specializationId');
   const qual = await choice('qualification', input.qualificationId, 'qualificationId');
-  const done = await clinicDb(user.schema)
-    .updateTable('doctors')
-    .set({
-      full_name: input.fullName,
-      display_name: input.displayName ?? input.fullName,
-      specialization_id: spec.id,
-      specialization_name: spec.name,
-      qualification_id: qual.id,
-      qualification_name: qual.name,
-      contact_number: input.contactNumber ?? null,
-      email: input.email ?? null,
-      updated_by: user.userId,
-      updated_at: new Date(),
-      version: sql`version + 1`,
+  await clinicDb(user.schema)
+    .transaction()
+    .execute(async (tx) => {
+      const old = await tx
+        .selectFrom('doctors')
+        .select(['council_number', 'credential_review_status', 'version'])
+        .where('id', '=', input.id)
+        .forUpdate()
+        .executeTakeFirst();
+      if (!old || old.version !== input.version) throw new UserError(STALE);
+      // A different number is a different claim, so it must be checked again before it is printed.
+      const recheck = old.council_number !== input.councilNumber && old.credential_review_status === 'VERIFIED';
+      await tx
+        .updateTable('doctors')
+        .set({
+          full_name: input.fullName,
+          display_name: input.displayName ?? input.fullName,
+          council_number: input.councilNumber,
+          ...(recheck ? { credential_review_status: 'PENDING_REVIEW' as const } : {}),
+          specialization_id: spec.id,
+          specialization_name: spec.name,
+          qualification_id: qual.id,
+          qualification_name: qual.name,
+          contact_number: input.contactNumber ?? null,
+          email: input.email ?? null,
+          updated_by: user.userId,
+          updated_at: new Date(),
+          version: sql`version + 1`,
+        })
+        .where('id', '=', input.id)
+        .execute();
+      await audit(
+        { actorId: user.userId, tenantId: user.tenantId, action: 'doctor.updated', targetType: 'doctor', targetId: input.id, metadata: { recheck } },
+        tx,
+      );
     })
-    .where('id', '=', input.id)
-    .where('version', '=', input.version)
-    .executeTakeFirst();
-  if (done.numUpdatedRows === 0n) throw new UserError(STALE);
-  await audit({ actorId: user.userId, tenantId: user.tenantId, action: 'doctor.updated', targetType: 'doctor', targetId: input.id });
+    .catch(sameNumber);
 }
 
 /** Future sessions, split into empty ones (safe to cancel) and ones with patients (never cancelled here). */

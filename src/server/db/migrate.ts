@@ -36,10 +36,18 @@ export async function migrateClinic(client: pg.ClientBase, schemaName: string): 
     applied.push(m.version);
   }
   await grant(client, schema);
-  // Added to, never rewritten: readings, later notes and the access history.
-  await client.query(
-    `REVOKE UPDATE, DELETE ON ${schema}.encounter_vitals, ${schema}.clinical_addenda, ${schema}.clinical_audit_events, ${schema}.queue_events FROM ${APP_ROLE}`,
-  );
+  // Added to, never rewritten: readings, later notes, money received or given back, and the histories.
+  const kept = [
+    'encounter_vitals',
+    'clinical_addenda',
+    'clinical_audit_events',
+    'queue_events',
+    'payments',
+    'payment_refunds',
+    'invoice_credit_notes',
+    'billing_audit_events',
+  ];
+  await client.query(`REVOKE UPDATE, DELETE ON ${kept.map((t) => `${schema}.${t}`).join(', ')} FROM ${APP_ROLE}`);
   return applied;
 }
 

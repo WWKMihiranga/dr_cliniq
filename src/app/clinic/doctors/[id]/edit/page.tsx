@@ -26,6 +26,8 @@ export default async function Page({ params }: PageProps<'/clinic/doctors/[id]/e
           version: String(d.version),
           fullName: d.full_name,
           displayName: d.display_name,
+          councilNumber: d.council_number ?? '',
+          checked: d.credential_review_status === 'VERIFIED' ? 'yes' : '',
           specializationId: d.specialization_id ?? '',
           qualificationId: d.qualification_id ?? '',
           contactNumber: showPhone(d.contact_number ?? ''),

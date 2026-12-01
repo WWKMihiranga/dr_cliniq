@@ -11,18 +11,26 @@ const desk: NavItem[] = [
   { href: '/clinic/patients', label: 'Patients', icon: 'patients' },
   { href: '/clinic/sessions', label: 'Sessions', icon: 'sessions' },
 ];
+const till: NavItem[] = [
+  { href: '/clinic/cashier', label: 'Cashier', icon: 'cashier' },
+  { href: '/clinic/bills', label: 'Bills', icon: 'bills' },
+];
+const reports: NavItem = { href: '/clinic/reports', label: 'Reports', icon: 'reports' };
 const NAV: Record<ClinicRole, NavItem[]> = {
   MANAGER: [
     home,
     ...desk,
+    ...till,
     { href: '/clinic/doctors', label: 'Doctors', icon: 'doctors' },
+    reports,
     { href: '/clinic/messages', label: 'Messages', icon: 'messages' },
     { href: '/clinic/staff', label: 'Staff', icon: 'staff' },
+    { href: '/clinic/settings', label: 'Settings', icon: 'settings' },
     account,
   ],
   RECEPTIONIST: [home, ...desk, account],
   DOCTOR: [home, { href: '/clinic/patients', label: 'Patients', icon: 'patients' }, { href: '/clinic/calendar', label: 'Calendar', icon: 'sessions' }, account],
-  CASHIER: [home, { href: '/clinic/patients', label: 'Patients', icon: 'patients' }, account],
+  CASHIER: [home, ...till, { href: '/clinic/patients', label: 'Patients', icon: 'patients' }, reports, account],
 };
 
 export default async function Layout({ children }: { children: React.ReactNode }) {

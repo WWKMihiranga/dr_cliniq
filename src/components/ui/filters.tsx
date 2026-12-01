@@ -62,8 +62,19 @@ export function FilterSelect({
 
 export function FilterDate({ name, label, value }: { name: string; label: string; value: string }) {
   return (
-    <div className="sm:w-44">
-      <input key={value} type="date" name={name} defaultValue={value} aria-label={label} className="input" />
+    <label className="grid min-w-0 gap-1 text-sm text-mute sm:w-44">
+      {label}
+      <input key={value} type="date" name={name} defaultValue={value} className="input min-w-0" />
+    </label>
+  );
+}
+
+/** Two dates, side by side on a phone. */
+export function FilterDays({ from, to }: { from: string; to: string }) {
+  return (
+    <div className="grid grid-cols-2 gap-3 sm:contents">
+      <FilterDate name="from" label="From" value={from} />
+      <FilterDate name="to" label="To" value={to} />
     </div>
   );
 }

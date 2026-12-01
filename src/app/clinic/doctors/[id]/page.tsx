@@ -135,7 +135,7 @@ export default async function Page({ params }: PageProps<'/clinic/doctors/[id]'>
               <Confirm
                 trigger="Mark as checked"
                 title="Papers checked?"
-                body={`This lets ${d.display_name} sign medical records.`}
+                body={`${d.council_number ? `Their SLMC number is ${d.council_number}.` : 'No SLMC number was added, so prescriptions will print without one.'} This lets ${d.display_name} sign medical records.`}
                 confirm="Yes, checked"
                 hidden={{ id: d.id, status: 'VERIFIED' }}
                 action={reviewDoctor}
@@ -167,6 +167,7 @@ export default async function Page({ params }: PageProps<'/clinic/doctors/[id]'>
         items={[
           ['Full name', d.full_name],
           ['Qualification', d.qualification_name],
+          ['SLMC number', d.council_number ?? 'Not added'],
           [
             'Mobile',
             d.contact_number ? (

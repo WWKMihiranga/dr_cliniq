@@ -32,6 +32,7 @@ export const shiftMonth = (iso: string, n: number) => {
   return d.toISOString().slice(0, 10);
 };
 export const showDay = (iso: string) => day.format(utc(iso));
+export const showRangeOfDays = (from: string, to: string) => (from === to ? showDay(from) : `${showDay(from)} to ${showDay(to)}`);
 export const showMonth = (iso: string) => month.format(utc(iso));
 export const showTime = (d: Date) => clock.format(d);
 export const showStamp = (d: Date) => stamp.format(d);

@@ -1,4 +1,18 @@
-import type { BookingSource, BookingStatus, CredentialStatus, HistoryKind, QueueState, SessionStatus, Severity, Sex, SmsEvent } from '@/server/db/clinic-types';
+import type {
+  BookingSource,
+  BookingStatus,
+  CredentialStatus,
+  HistoryKind,
+  PayMethod,
+  QueueState,
+  ServiceKind,
+  SessionStatus,
+  Settlement,
+  Severity,
+  Sex,
+  SmsEvent,
+  TaxKind,
+} from '@/server/db/clinic-types';
 import type { SmsStatus } from '@/server/db/types';
 
 type Tone = 'good' | 'wait' | 'bad' | 'off';
@@ -77,3 +91,16 @@ export const HISTORY: Record<HistoryKind, string> = {
   LONG_TERM_TREATMENT: 'Long-term treatment',
   BACKGROUND: 'Other',
 };
+
+export const METHOD: Record<PayMethod, string> = { CASH: 'Cash', CARD_EXTERNAL: 'Card', BANK_TRANSFER: 'Bank transfer' };
+export const SETTLEMENT: Record<Settlement, [Tone, string]> = {
+  DRAFT: ['off', 'Draft'],
+  VOIDED: ['bad', 'Cancelled'],
+  UNPAID: ['wait', 'Not paid'],
+  PART: ['wait', 'Part paid'],
+  PAID: ['good', 'Paid'],
+  CREDITED: ['off', 'Credited'],
+  EXCESS: ['bad', 'Give money back'],
+};
+export const SERVICE_KIND: Record<ServiceKind, string> = { FEE: 'Fees', MEDICINE: 'Medicines', PROCEDURE: 'Procedures', LAB: 'Tests', OTHER: 'Other' };
+export const TAX_KIND: Record<TaxKind, string> = { UNCLASSIFIED: 'Not decided', TAXABLE: 'VAT is added', EXEMPT: 'No VAT' };

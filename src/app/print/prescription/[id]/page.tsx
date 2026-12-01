@@ -61,6 +61,7 @@ export default async function Page({ params }: PageProps<'/print/prescription/[i
         <div className="min-w-56 border-t border-black pt-2">
           <p className="font-bold">{rx.display_name}</p>
           <p>{[rx.qualification_name, rx.specialization_name].filter(Boolean).join(', ')}</p>
+          {rx.council_number ? <p>SLMC Reg. No. {rx.council_number}</p> : null}
         </div>
       </footer>
     </main>

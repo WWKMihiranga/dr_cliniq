@@ -1,0 +1,18 @@
+import type { Metadata } from 'next';
+import { ServiceForm } from '@/components/billing/settings-forms';
+import { PageHead } from '@/components/ui/page';
+import { requireClinic } from '@/server/auth/session';
+import { readSettings } from '@/server/billing/settings';
+
+export const metadata: Metadata = { title: 'Add price' };
+
+export default async function Page() {
+  const user = await requireClinic('MANAGER');
+  const s = await readSettings(user);
+  return (
+    <>
+      <PageHead title="Add price" back={{ href: '/clinic/settings/prices', label: 'Prices' }} />
+      <ServiceForm showTax={s.tax_registered} />
+    </>
+  );
+}
