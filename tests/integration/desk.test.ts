@@ -10,7 +10,7 @@ import { cancelBooking, createBooking, getBooking, listBookings, moveBooking } f
 import { catalog, createDoctor, deactivateDoctor, getDoctor, inviteDoctor, reactivateDoctor, reviewCredentials, updateDoctor } from '@/server/clinic/doctors';
 import { closePatient, createPatient, getPatient, PossibleDuplicate, relatedPatients, searchPatients, updatePatient } from '@/server/clinic/patients';
 import { createSchedule, extendSchedule, listSchedules, resizeSchedule, startSchedule, stopSchedule } from '@/server/clinic/schedules';
-import { cancelSession, createSession, getSession, listSessions, updateSession } from '@/server/clinic/sessions';
+import { cancelSession, createSession, getSession, listSessions, stillToTell, updateSession } from '@/server/clinic/sessions';
 import { clinicDb, db } from '@/server/db';
 import { UserError } from '@/server/errors';
 import { approveRegistration } from '@/server/platform/clinics';
@@ -220,6 +220,26 @@ describe('sessions', () => {
     const s = await ses(a, await doc(a));
     const booking = await bk(a, await pat(a), s);
     expect(await cancelSession(a, s, 'doctor is away')).toBe(1);
+    // With text messages off for this clinic, reception is shown who to phone, with their number.
+    const untold = await stillToTell(a, s);
+    expect(untold).toHaveLength(1);
+    expect(untold[0]?.phone).toMatch(/^\+94/);
+    // Once a message did go, they are no longer on the list.
+    const sent = randomUUID();
+    await clinicDb(a.schema)
+      .insertInto('notification_outbox')
+      .values({
+        id: sent,
+        appointment_id: booking,
+        session_id: s,
+        event_type: 'CANCELLATION',
+        status: 'SUBMITTED',
+        recipient_masked: 'x',
+        recipient_e164_hash: 'x',
+        dedupe_key: `t:${sent}`,
+      })
+      .execute();
+    expect(await stillToTell(a, s)).toHaveLength(0);
     const row = (await getBooking(a, booking))!;
     expect([row.status, row.state]).toEqual(['CANCELLED', 'INVALIDATED']);
     await expect(bk(a, await pat(a), s)).rejects.toThrow('no longer taking');
@@ -273,6 +293,37 @@ describe('patients', () => {
     await updatePatient(a, id, p.version, form({ fullName: 'Renamed', age: '40' }));
     expect((await getPatient(a, id))!.age_recorded_on).toBe('2020-01-01');
     await expect(updatePatient(a, id, p.version, form())).rejects.toThrow('Someone else');
+  });
+  it('can be changed after a message was sent, keeping unchanged numbers and the message history', async () => {
+    const phone = `077${phoneSeq++}`;
+    const id = await pat(a, { phone });
+    const c = clinicDb(a.schema);
+    const contact = await c.selectFrom('patient_contacts').select('id').where('patient_id', '=', id).executeTakeFirstOrThrow();
+    const message = randomUUID();
+    await c
+      .insertInto('notification_outbox')
+      .values({
+        id: message,
+        patient_id: id,
+        contact_id: contact.id,
+        event_type: 'BOOKING_CONFIRMATION',
+        recipient_masked: '••• 1234',
+        recipient_e164_hash: 'x',
+        dedupe_key: `t:${message}`,
+      })
+      .execute();
+    // Same number, another name: the number's record stays.
+    await updatePatient(a, id, (await getPatient(a, id))!.version, form({ fullName: 'Same Phone', phone }));
+    expect((await getPatient(a, id))!.contacts.map((x) => x.id)).toEqual([contact.id]);
+    // A new number: the old one goes, and the message is still there.
+    await updatePatient(a, id, (await getPatient(a, id))!.version, form({ fullName: 'New Phone', phone2: phone }));
+    expect((await getPatient(a, id))!.contacts).toHaveLength(2);
+    await updatePatient(a, id, (await getPatient(a, id))!.version, form({ fullName: 'New Phone' }));
+    expect((await getPatient(a, id))!.contacts.some((x) => x.id === contact.id)).toBe(false);
+    expect(
+      (await c.selectFrom('notification_outbox').select(['contact_id', 'recipient_masked']).where('id', '=', message).executeTakeFirstOrThrow())
+        .recipient_masked,
+    ).toBe('••• 1234');
   });
 });
 

@@ -123,6 +123,7 @@ export interface Clinic {
     relationship: Opt<string>;
     is_primary: Generated<boolean>;
     created_at: Created;
+    updated_at: Stamp;
   };
   patient_idempotency: { idempotency_key: string; patient_id: string };
   appointments: {

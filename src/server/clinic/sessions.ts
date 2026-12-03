@@ -234,3 +234,38 @@ export async function cancelSession(user: ClinicUser, id: string, reason: string
       return booked.length;
     });
 }
+
+/** After a cancellation: the patients no text message reached, with a number to call. */
+export async function stillToTell(user: ClinicUser, sessionId: string) {
+  return clinicDb(user.schema)
+    .selectFrom('appointments as a')
+    .innerJoin('patients as p', 'p.id', 'a.patient_id')
+    .select((eb) => [
+      'a.id',
+      'a.queue_number',
+      'p.full_name',
+      eb
+        .selectFrom('patient_contacts as c')
+        .select('c.normalized_value')
+        .whereRef('c.patient_id', '=', 'p.id')
+        .orderBy('c.is_primary', 'desc')
+        .limit(1)
+        .as('phone'),
+    ])
+    .where('a.session_id', '=', sessionId)
+    .where('a.status', '=', 'CANCELLED')
+    .where((eb) =>
+      eb.not(
+        eb.exists(
+          eb
+            .selectFrom('notification_outbox as o')
+            .select('o.id')
+            .whereRef('o.appointment_id', '=', 'a.id')
+            .where('o.event_type', '=', 'CANCELLATION')
+            .where('o.status', 'in', ['PENDING', 'SUBMITTED', 'DELIVERED']),
+        ),
+      ),
+    )
+    .orderBy('a.queue_number')
+    .execute();
+}

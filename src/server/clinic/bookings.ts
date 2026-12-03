@@ -3,6 +3,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { type Kysely, sql } from 'kysely';
 import type { z } from 'zod';
 import type { booking, move } from '@/lib/clinic-validation';
+import { today } from '@/lib/time';
 import { audit } from '../audit';
 import type { ClinicUser } from '../auth/session';
 import { clinicDb, type Database } from '../db';
@@ -68,7 +69,11 @@ export async function listBookings(user: ClinicUser, f: BookingFilter) {
       'd.display_name',
       'q.state',
     ])
-    .orderBy('s.local_date', f.patientId ? 'desc' : 'asc')
+    // Across all days, what is coming is what people look for: upcoming first, then the past, newest first.
+    .$if(!f.from && !f.to && !f.patientId, (q) =>
+      q.orderBy(sql`s.local_date < ${today()}`).orderBy(sql`CASE WHEN s.local_date >= ${today()} THEN s.local_date END`),
+    )
+    .orderBy('s.local_date', f.patientId || (!f.from && !f.to) ? 'desc' : 'asc')
     .orderBy('s.start_at')
     .orderBy('a.queue_number')
     .limit(f.all ? 500 : PAGE)

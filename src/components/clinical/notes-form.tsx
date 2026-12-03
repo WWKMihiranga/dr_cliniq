@@ -1,4 +1,5 @@
 'use client';
+import { TriangleAlert } from 'lucide-react';
 import { unstable_rethrow } from 'next/navigation';
 import { useCallback, useRef, useState, useTransition } from 'react';
 import { saveNotes, signNotes } from '@/app/clinic/clinical-actions';
@@ -16,12 +17,30 @@ const FIELDS = [
   ['followUp', 'Next visit', 1],
 ] as const;
 
+/** Shown when a medicine may clash with a recorded allergy. The doctor must say they checked. */
+export function AllergyCheck({ text, checked, onChange }: { text: string; checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <div role="alert" className="grid gap-3 rounded-lg border-2 border-error p-4">
+      <p className="flex items-start gap-2 font-semibold">
+        <TriangleAlert className="mt-0.5 size-5 flex-none" aria-hidden />
+        {text}
+      </p>
+      <label className="flex items-start gap-3">
+        <input type="checkbox" className="checkbox mt-0.5" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+        <span>I have checked this, and the patient can take it.</span>
+      </label>
+    </div>
+  );
+}
+
 export const bare = ({ key: _k, ...m }: MedicineRow): Medicine => m;
 
 export function NotesForm({ id, version, notes, medicines, names }: { id: string; version: number; notes: Notes; medicines: Medicine[]; names: string[] }) {
   const [text, setText] = useState(notes);
   const [rows, setRows] = useState<MedicineRow[]>(() => medicines.map((m) => ({ ...blank(), ...m })));
   const [problem, setProblem] = useState('');
+  const [clash, setClash] = useState('');
+  const [checked, setChecked] = useState(false);
   const [signing, start] = useTransition();
   const dialog = useRef<HTMLDialogElement>(null);
   const value = { ...text, medicines: rows.map(bare) };
@@ -39,15 +58,24 @@ export function NotesForm({ id, version, notes, medicines, names }: { id: string
       }
       auto.release();
       let failure = '';
+      let allergy = false;
       try {
         // Only comes back when something is wrong; otherwise the page moves on.
-        failure = (await signNotes({ ...value, id, version: n }))?.error ?? '';
+        const r = await signNotes({ ...value, id, version: n, allergyChecked: Boolean(clash) && checked });
+        failure = r?.error ?? '';
+        allergy = Boolean(r?.allergy);
       } catch (error) {
         unstable_rethrow(error);
         failure = 'No connection. Your notes are saved. Reload the page to see whether they were signed.';
       }
       if (!failure) return;
       auto.resume();
+      // A possible allergy keeps the dialog open, so the doctor decides there and then.
+      if (allergy) {
+        setClash(failure);
+        setChecked(false);
+        return;
+      }
       setProblem(failure);
       dialog.current?.close();
     });
@@ -107,12 +135,20 @@ export function NotesForm({ id, version, notes, medicines, names }: { id: string
         <div className="grid gap-4 p-6">
           <h2 id="sign-title">Sign and finish?</h2>
           <p className="text-mute">After signing, the notes{rows.length ? ' and prescription' : ''} cannot be changed. You can still add a later note.</p>
+          {clash ? <AllergyCheck text={clash} checked={checked} onChange={setChecked} /> : null}
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-            <button type="button" className="btn btn-plain" onClick={() => dialog.current?.close()}>
+            <button
+              type="button"
+              className="btn btn-plain"
+              onClick={() => {
+                setClash('');
+                dialog.current?.close();
+              }}
+            >
               Go back
             </button>
-            <button type="button" className="btn btn-primary" disabled={signing} onClick={sign}>
-              {signing ? 'Signing' : 'Sign'}
+            <button type="button" className={clash ? 'btn btn-danger' : 'btn btn-primary'} disabled={signing || (Boolean(clash) && !checked)} onClick={sign}>
+              {signing ? 'Signing' : clash ? 'Sign anyway' : 'Sign'}
             </button>
           </div>
         </div>

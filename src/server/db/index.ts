@@ -1,5 +1,5 @@
 import 'server-only';
-import { Kysely, PostgresDialect, sql } from 'kysely';
+import { Kysely, PostgresDialect, type RawBuilder, sql } from 'kysely';
 import pg from 'pg';
 import type { Clinic } from './clinic-types';
 import { assertClinicSchema } from './identifiers';
@@ -59,3 +59,11 @@ export function tables(schema: string) {
   const safe = assertClinicSchema(schema);
   return (name: keyof Clinic) => sql.table(`${safe}.${name}`);
 }
+
+/**
+ * Whole Sri Lanka days, written so an index on the time can be used:
+ * the day's limits are turned into times once, instead of every row's time into a day.
+ */
+export const sinceDay = (column: RawBuilder<unknown>, day: string) => sql<boolean>`${column} >= (${day}::date::timestamp AT TIME ZONE 'Asia/Colombo')`;
+export const untilDay = (column: RawBuilder<unknown>, day: string) => sql<boolean>`${column} < ((${day}::date + 1)::timestamp AT TIME ZONE 'Asia/Colombo')`;
+export const onDays = (column: RawBuilder<unknown>, from: string, to: string) => sql<boolean>`(${sinceDay(column, from)} AND ${untilDay(column, to)})`;

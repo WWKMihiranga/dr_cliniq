@@ -345,6 +345,40 @@ describe('who sees the history', () => {
   });
 });
 
+describe('a medicine that may clash with an allergy', () => {
+  it('is not signed until the doctor says they checked, and that choice is kept', async () => {
+    const v = await visit(d1);
+    await addAllergy(d1.user, { patientId: v.p, substance: 'Penicillin', reaction: 'Swelling', severity: 'SEVERE', source: null });
+    const draftNotes = notes(v.id, 1, { medicines: [med('Amoxicillin 500 mg')] });
+    await expect(signVisit(d1.user, d1, draftNotes)).rejects.toMatchObject({
+      field: 'allergy',
+      message: expect.stringContaining('Amoxicillin 500 mg (allergic to Penicillin)'),
+    });
+    expect((await readVisit(d1.user, d1, v.id))?.status).toBe('DRAFT');
+    // Something unrelated signs without a question.
+    const other = await visit(d2);
+    await addAllergy(d2.user, { patientId: other.p, substance: 'Penicillin', reaction: null, severity: undefined, source: null });
+    await signVisit(d2.user, d2, notes(other.id, 1, { medicines: [med('Paracetamol')] }));
+    await other.free();
+    const version = (await readVisit(d1.user, d1, v.id))?.version ?? 1;
+    await signVisit(d1.user, d1, { ...notes(v.id, version, { medicines: [med('Amoxicillin 500 mg')] }), allergyChecked: true });
+    const kept = await clinicDb(a.schema)
+      .selectFrom('clinical_audit_events')
+      .select('action')
+      .where('entity_id', '=', v.id)
+      .where('action', '=', 'prescription.allergy_checked')
+      .execute();
+    expect(kept).toHaveLength(1);
+    // A prescription changed later is checked too.
+    await openPrescription(d1.user, d1, v.id);
+    const rx = (await readVisit(d1.user, d1, v.id))?.draftRx;
+    await expect(
+      savePrescription(d1.user, d1, { id: rx?.id ?? '', version: rx?.version ?? 1, advice: null, medicines: [med('Co-amoxiclav')] }, true),
+    ).rejects.toMatchObject({ field: 'allergy' });
+    await v.free();
+  });
+});
+
 describe('allergies', () => {
   it('are never shown as none unless a doctor confirmed it', async () => {
     const v = await visit(d1);

@@ -31,6 +31,7 @@ export async function restoreAll(ownerUrl: string, path: string): Promise<Conten
     const { rows } = await c.query(`SELECT 1 FROM pg_namespace WHERE nspname = 'platform' OR nspname LIKE 'clinic\\_%' LIMIT 1`);
     if (rows.length) throw new Error('That database is not empty. Restore into a new, empty database.');
     await c.query('CREATE EXTENSION IF NOT EXISTS btree_gist WITH SCHEMA public');
+    await c.query('CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA public');
     await pour(ownerUrl, path);
     await migrateAll(ownerUrl);
     // Old sign-ins end, and nothing waiting from the past is sent again.

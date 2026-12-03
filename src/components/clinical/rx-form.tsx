@@ -6,7 +6,7 @@ import { Act } from '@/components/ui/act';
 import type { Medicine } from '@/lib/clinical-validation';
 import { SAVE_TEXT, useAutosave } from './autosave';
 import { blank, MedicineEditor, type MedicineRow } from './medicine-editor';
-import { bare } from './notes-form';
+import { AllergyCheck, bare } from './notes-form';
 
 /** A prescription added or replaced after the notes were signed. */
 export function RxForm({
@@ -28,6 +28,8 @@ export function RxForm({
   const [rows, setRows] = useState<MedicineRow[]>(() => (medicines.length ? medicines.map((m) => ({ ...blank(), ...m })) : [blank()]));
   const [advice, setAdvice] = useState(first);
   const [problem, setProblem] = useState('');
+  const [clash, setClash] = useState('');
+  const [checked, setChecked] = useState(false);
   const [busy, start] = useTransition();
   const value = { advice, medicines: rows.map(bare) };
   const save = useCallback((v: typeof value, n: number) => saveRx({ ...v, id, version: n }), [id]);
@@ -37,11 +39,17 @@ export function RxForm({
       setProblem('');
       const n = await auto.settle();
       if (n === null) return setProblem('This is not saved yet. Check the connection and try again.');
-      const r = await signRxNow({ ...value, id, version: n }).catch((error) => {
+      const r = await signRxNow({ ...value, id, version: n, allergyChecked: Boolean(clash) && checked }).catch((error) => {
         unstable_rethrow(error);
-        return { error: 'No connection. Try again.' };
+        return { error: 'No connection. Try again.', allergy: false };
       });
-      if ('error' in r) return setProblem(r.error);
+      if ('error' in r) {
+        if (r.allergy) {
+          setChecked(false);
+          return setClash(r.error);
+        }
+        return setProblem(r.error);
+      }
       auto.release();
       router.refresh();
     });
@@ -56,14 +64,15 @@ export function RxForm({
         </label>
         <textarea id="advice" rows={2} className="textarea grow-text" value={advice ?? ''} onChange={(e) => setAdvice(e.target.value || null)} />
       </div>
+      {clash ? <AllergyCheck text={clash} checked={checked} onChange={setChecked} /> : null}
       {problem || auto.error ? (
         <p role="alert" className="border-s-4 border-error ps-3 font-semibold">
           {problem || auto.error}
         </p>
       ) : null}
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" className="btn btn-primary" disabled={busy} onClick={sign}>
-          Sign prescription
+        <button type="button" className={clash ? 'btn btn-danger' : 'btn btn-primary'} disabled={busy || (Boolean(clash) && !checked)} onClick={sign}>
+          {clash ? 'Sign anyway' : 'Sign prescription'}
         </button>
         <Act action={discardPrescription} hidden={{ id }}>
           Discard

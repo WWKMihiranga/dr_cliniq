@@ -13,6 +13,7 @@ GRANT CONNECT ON DATABASE kallistiq_clinic TO clinic_app;
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
 GRANT USAGE ON SCHEMA public TO clinic_owner, clinic_app;
 CREATE EXTENSION IF NOT EXISTS btree_gist WITH SCHEMA public;
+CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA public;
 
 \if :{?live}
 \else
@@ -23,4 +24,5 @@ GRANT CONNECT ON DATABASE kallistiq_clinic_test TO clinic_app;
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
 GRANT USAGE ON SCHEMA public TO clinic_owner, clinic_app;
 CREATE EXTENSION IF NOT EXISTS btree_gist WITH SCHEMA public;
+CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA public;
 \endif

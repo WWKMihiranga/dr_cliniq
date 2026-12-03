@@ -7,7 +7,7 @@ import { confirmEnrolment, enrolment, verifyMfa } from '@/server/auth/mfa';
 import { hashPassword } from '@/server/auth/password';
 import type { ClinicUser } from '@/server/auth/session';
 import { db } from '@/server/db';
-import { approveRegistration, rejectRegistration, setClinicStatus, UserError } from '@/server/platform/clinics';
+import { approveRegistration, listRegistrations, rejectRegistration, setClinicStatus, UserError } from '@/server/platform/clinics';
 import { accept, findInvite, invite, listStaff, setStaffActive } from '@/server/platform/staff';
 
 const run = randomUUID().slice(0, 8);
@@ -97,6 +97,16 @@ describe('opening clinics', () => {
     const id = await request('Nope');
     await rejectRegistration(id, adminId, 'Not a clinic');
     await expect(approveRegistration(id, adminId)).rejects.toBeInstanceOf(UserError);
+  });
+
+  it('points out a request sent again with the same email or name', async () => {
+    const first = await request('Again');
+    await rejectRegistration(first, adminId, 'Sent twice');
+    const again = await request('Again');
+    const single = await request('Once');
+    const waiting = await listRegistrations('PENDING');
+    expect(Number(waiting.find((r) => r.id === again)?.repeats)).toBe(1);
+    expect(Number(waiting.find((r) => r.id === single)?.repeats)).toBe(0);
   });
 
   it('ends sessions when suspended', async () => {

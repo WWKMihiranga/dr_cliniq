@@ -27,7 +27,8 @@
     "backup": "tsx --env-file-if-exists=.env scripts/backup.ts",
     "demo": "tsx --conditions=react-server --env-file-if-exists=.env scripts/demo.ts",
     "pack:qa": "node scripts/pack-qa.mts",
-    "admin:reset": "tsx --env-file-if-exists=.env scripts/reset-admin.ts"
+    "admin:reset": "tsx --env-file-if-exists=.env scripts/reset-admin.ts",
+    "seed": "tsx --conditions=react-server --env-file-if-exists=.env scripts/seed.ts"
   },
   "dependencies": {
     "argon2": "^0.45.2",

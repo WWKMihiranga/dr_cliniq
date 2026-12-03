@@ -102,10 +102,11 @@ export async function createDoctor(user: ClinicUser, input: z.infer<typeof docto
     .catch(sameNumber);
 }
 
-export async function updateDoctor(user: ClinicUser, input: z.infer<typeof doctorEdit>) {
+/** Says whether the papers must now be checked again. */
+export async function updateDoctor(user: ClinicUser, input: z.infer<typeof doctorEdit>): Promise<boolean> {
   const spec = await choice('specialization', input.specializationId, 'specializationId');
   const qual = await choice('qualification', input.qualificationId, 'qualificationId');
-  await clinicDb(user.schema)
+  return clinicDb(user.schema)
     .transaction()
     .execute(async (tx) => {
       const old = await tx
@@ -140,6 +141,7 @@ export async function updateDoctor(user: ClinicUser, input: z.infer<typeof docto
         { actorId: user.userId, tenantId: user.tenantId, action: 'doctor.updated', targetType: 'doctor', targetId: input.id, metadata: { recheck } },
         tx,
       );
+      return recheck;
     })
     .catch(sameNumber);
 }

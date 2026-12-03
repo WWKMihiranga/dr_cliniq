@@ -66,6 +66,12 @@ export default async function Page({ searchParams }: PageProps<'/admin/clinics'>
                 <h2>{r.clinic_name}</h2>
                 <Facts owner={r.owner_name} email={r.email} mobile={r.mobile} address={r.address} />
                 <p className="mt-1 text-sm text-mute">Sent {date.format(r.created_at)}</p>
+                {Number(r.repeats) > 0 ? (
+                  <p className="mt-2 border-s-4 border-accent ps-3 text-sm">
+                    The same email or clinic name was used in {Number(r.repeats) === 1 ? 'another request' : `${r.repeats} other requests`}. Check it is not
+                    sent twice.
+                  </p>
+                ) : null}
               </div>
               <div className="flex flex-wrap gap-3">
                 <Confirm

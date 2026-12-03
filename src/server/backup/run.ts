@@ -64,12 +64,7 @@ export async function backupDue(): Promise<'none' | 'made' | 'failed'> {
     await mkdir(folder(), { recursive: true, mode: 0o700 });
     const made = await makeBackup(url, pathOf(name));
     const inside = await readBack(url, pathOf(name));
-    const clinics = await db()
-      .selectFrom('tenants')
-      .select(sql<number>`count(*)::int`.as('n'))
-      .where('status', 'in', ['ACTIVE', 'SUSPENDED'])
-      .executeTakeFirstOrThrow();
-    if (!inside.tables.has('platform.users') || inside.clinics < clinics.n) throw new Error('Some data was missing when the file was read back.');
+    if (!inside.tables.has('platform.users') || inside.clinics < made.clinics) throw new Error('Some data was missing when the file was read back.');
     await db()
       .updateTable('backups')
       .set({

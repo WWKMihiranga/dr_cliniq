@@ -11,11 +11,12 @@ import { Confirm } from '@/components/ui/confirm';
 import { Empty, Facts, PageHead } from '@/components/ui/page';
 import { Status } from '@/components/ui/status';
 import { SESSION } from '@/lib/labels';
+import { showPhone } from '@/lib/phone';
 import { showDay, showRange, today } from '@/lib/time';
 import { uuid } from '@/lib/validation';
 import { requireClinic } from '@/server/auth/session';
 import { listBookings } from '@/server/clinic/bookings';
-import { getSession } from '@/server/clinic/sessions';
+import { getSession, stillToTell } from '@/server/clinic/sessions';
 
 export const metadata: Metadata = { title: 'Session' };
 
@@ -24,7 +25,7 @@ export default async function Page({ params }: PageProps<'/clinic/sessions/[id]'
   const id = uuid.safeParse((await params).id);
   const s = id.success ? await getSession(user, id.data) : undefined;
   if (!s) notFound();
-  const { items } = await listBookings(user, { sessionId: s.id, all: true });
+  const [{ items }, untold] = await Promise.all([listBookings(user, { sessionId: s.id, all: true }), s.status === 'CANCELLED' ? stillToTell(user, s.id) : []]);
   const now = new Date();
   const changeable = user.role === 'MANAGER' && s.status === 'SCHEDULED' && s.start_at > now;
   const todays = s.local_date === today();
@@ -96,6 +97,28 @@ export default async function Page({ params }: PageProps<'/clinic/sessions/[id]'
           ['Cancelled because', s.cancellation_reason],
         ]}
       />
+      {untold.length ? (
+        <section className="mt-9">
+          <h2>Phone these patients</h2>
+          <p className="mt-1 mb-3 text-mute">No text message reached them about the cancellation.</p>
+          <ul className="panel rows">
+            {untold.map((u) => (
+              <li key={u.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3">
+                <span>
+                  <span className="num font-semibold">{String(u.queue_number).padStart(3, '0')}</span> {u.full_name}
+                </span>
+                {u.phone ? (
+                  <a href={`tel:${u.phone}`} className="num textlink inline-block py-2">
+                    {showPhone(u.phone)}
+                  </a>
+                ) : (
+                  <span className="text-mute">No phone</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <h2 className="mt-9 mb-3">Bookings</h2>
       {items.length ? <BookingList rows={items} show="patient" /> : <Empty>Nobody is booked yet.</Empty>}
     </>

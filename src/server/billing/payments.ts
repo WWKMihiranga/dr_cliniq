@@ -6,7 +6,7 @@ import type { credit, payment, refund } from '@/lib/billing-validation';
 import { dbCents, rupees } from '@/lib/money';
 import { audit } from '../audit';
 import type { ClinicUser } from '../auth/session';
-import { clinicDb, type Database, db } from '../db';
+import { clinicDb, type Database, db, sinceDay, untilDay } from '../db';
 import type { PayMethod } from '../db/clinic-types';
 import { UserError } from '../errors';
 import { getSettings, methodsOf, noteMoney } from './settings';
@@ -162,13 +162,13 @@ export const PAGE = 25;
 export type PaymentFilter = { q?: string; from?: string; to?: string; method?: PayMethod; by?: string; page?: number };
 
 export async function listPayments(user: ClinicUser, f: PaymentFilter) {
-  const day = sql<string>`(y.recorded_at AT TIME ZONE 'Asia/Colombo')::date`;
+  const when = sql`y.recorded_at`;
   let q = clinicDb(user.schema)
     .selectFrom('payments as y')
     .innerJoin('invoices as i', 'i.id', 'y.invoice_id')
     .innerJoin('patients as p', 'p.id', 'i.patient_id');
-  if (f.from) q = q.where(day, '>=', f.from);
-  if (f.to) q = q.where(day, '<=', f.to);
+  if (f.from) q = q.where(sinceDay(when, f.from));
+  if (f.to) q = q.where(untilDay(when, f.to));
   if (f.method) q = q.where('y.method', '=', f.method);
   if (f.by) q = q.where('y.recorded_by', '=', f.by);
   const text = f.q?.trim().toLowerCase();

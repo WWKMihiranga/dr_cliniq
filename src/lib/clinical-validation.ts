@@ -41,6 +41,7 @@ export const draft = z.object({
   followUp: opt(2000),
   advice: opt(2000),
   medicines: z.array(medicine).max(40, 'Use 40 medicines or fewer'),
+  allergyChecked: z.boolean().optional(),
 });
 export type Draft = z.infer<typeof draft>;
 
@@ -49,6 +50,7 @@ export const prescriptionDraft = z.object({
   version: z.number().int().min(1),
   advice: opt(2000),
   medicines: z.array(medicine).max(40, 'Use 40 medicines or fewer'),
+  allergyChecked: z.boolean().optional(),
 });
 
 export const vitals = z

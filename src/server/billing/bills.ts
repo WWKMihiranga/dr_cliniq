@@ -7,7 +7,7 @@ import { dbCents, type Line, lineOf, plain, rateFor, totalsOf } from '@/lib/mone
 import { addDays, today } from '@/lib/time';
 import { audit } from '../audit';
 import type { ClinicUser } from '../auth/session';
-import { clinicDb, type Database, db, tables } from '../db';
+import { clinicDb, type Database, db, sinceDay, tables, untilDay } from '../db';
 import type { BillSnapshot, Settlement } from '../db/clinic-types';
 import { UserError } from '../errors';
 import { record } from './payments';
@@ -319,14 +319,14 @@ const like = (q: string) => `%${q.replace(/[%_\\]/g, '\\$&')}%`;
 export type BillFilter = { q?: string; from?: string; to?: string; state?: Settlement | 'OPEN'; patientId?: string; page?: number };
 
 export async function listBills(user: ClinicUser, f: BillFilter) {
-  const day = sql<string>`(COALESCE(i.issued_at, i.created_at) AT TIME ZONE 'Asia/Colombo')::date`;
+  const when = sql`COALESCE(i.issued_at, i.created_at)`;
   let q = clinicDb(user.schema)
     .selectFrom('invoices as i')
     .innerJoin('patients as p', 'p.id', 'i.patient_id')
     .innerJoin('bill_totals as t', 't.invoice_id', 'i.id');
   if (f.patientId) q = q.where('i.patient_id', '=', f.patientId);
-  if (f.from) q = q.where(day, '>=', f.from);
-  if (f.to) q = q.where(day, '<=', f.to);
+  if (f.from) q = q.where(sinceDay(when, f.from));
+  if (f.to) q = q.where(untilDay(when, f.to));
   if (f.state === 'OPEN') q = q.where('t.settlement', 'in', ['UNPAID', 'PART']);
   else if (f.state) q = q.where('t.settlement', '=', f.state);
   const text = f.q?.trim().toLowerCase();

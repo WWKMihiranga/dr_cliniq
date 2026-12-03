@@ -9,7 +9,7 @@ import { audit } from '../audit';
 import { seal, sha256 } from '../auth/crypto';
 import type { ClinicUser } from '../auth/session';
 import type { ClinicContext } from '../context';
-import { clinicDb, type Database } from '../db';
+import { clinicDb, type Database, sinceDay, untilDay } from '../db';
 import type { SmsEvent } from '../db/clinic-types';
 import type { SmsStatus } from '../db/types';
 import { UserError } from '../errors';
@@ -189,8 +189,8 @@ export async function listMessages(schema: string, f: SmsFilter) {
   if (f.event) q = q.where('event_type', '=', f.event);
   if (f.patientId) q = q.where('patient_id', '=', f.patientId);
   if (f.appointmentId) q = q.where('appointment_id', '=', f.appointmentId);
-  if (f.from) q = q.where(sql<boolean>`(created_at AT TIME ZONE 'Asia/Colombo')::date >= ${f.from}::date`);
-  if (f.to) q = q.where(sql<boolean>`(created_at AT TIME ZONE 'Asia/Colombo')::date <= ${f.to}::date`);
+  if (f.from) q = q.where(sinceDay(sql`created_at`, f.from));
+  if (f.to) q = q.where(untilDay(sql`created_at`, f.to));
   const totals = await q
     .select([
       sql<number>`count(*)::int`.as('total'),

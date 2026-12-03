@@ -32,7 +32,8 @@ const Money = ({ money }: { money: Awaited<ReturnType<typeof todayMoney>> }) => 
 
 export default async function Page() {
   const user = await requireClinic();
-  const hello = `Hello, ${user.name.split(' ')[0]}`;
+  // "Dr Ruwan Silva" is greeted as Ruwan, not as Dr.
+  const hello = `Hello, ${user.name.split(' ').find((w) => !/^(dr|prof|rev|mr|mrs|ms|miss)\.?$/i.test(w)) ?? user.name}`;
   const day = today();
 
   if (user.role === 'CASHIER') {

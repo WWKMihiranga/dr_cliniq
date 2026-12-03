@@ -8,7 +8,7 @@ import { clinicDb, type Database, db } from '../db';
 import { UserError } from '../errors';
 import { change, lockEntry, record } from '../queue/queue';
 import { announceTurns } from '../sms/outbox';
-import { assertTreats, assertVerified, noteAccess } from './shared';
+import { assertNoClash, assertTreats, assertVerified, noteAccess } from './shared';
 
 const STALE = 'These notes were changed somewhere else. Reload the page to see the newest.';
 type Doctor = { id: string };
@@ -190,7 +190,8 @@ export async function signVisit(user: ClinicUser, doctor: Doctor, input: Draft):
       if (!input.complaint && !input.assessment && !input.examination) throw new UserError('Write what is wrong, or what you found, before signing.');
       const problem = medicineProblem(input.medicines);
       if (problem) throw new UserError(problem);
-      const { rx } = await writeDraft(tx, user, doctor, input);
+      const { rx, e } = await writeDraft(tx, user, doctor, input);
+      await assertNoClash(tx, user, e.patient_id, input.medicines, input.allergyChecked, input.id);
       await tx
         .updateTable('clinical_encounters')
         .set({ status: 'SIGNED', signed_by: user.userId, signed_at: new Date(), updated_at: new Date() })
@@ -313,6 +314,7 @@ export async function savePrescription(user: ClinicUser, doctor: Doctor, input: 
         if (!input.medicines.some(filled)) throw new UserError('Add at least one medicine.');
         const problem = medicineProblem(input.medicines);
         if (problem) throw new UserError(problem);
+        await assertNoClash(tx, user, e.patient_id, input.medicines, input.allergyChecked, found.encounter_id);
         await signRx(tx, user, found.encounter_id, input.id);
       }
       return rx.version + 1;

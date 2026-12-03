@@ -19,11 +19,11 @@ Needs Node 24 and Docker Desktop (running). Ports 3000 and 5440 must be free.
     npm run setup
     npm run db:up
     npm run db:migrate
-    npm run demo      # made-up clinic; prints the accounts and one password
+    npm run seed      # busy made-up clinics with 3 months of history; prints the accounts
     npm run dev       # http://localhost:3000
 
 Clinic sign in: `/sign-in`. Platform sign in: `/admin/sign-in` (you set up two-step sign in with an authenticator app).
-Run `npm run demo` again for a fresh clinic. To wipe everything: `docker compose down -v`, then start from `db:up`.
+Run `npm run seed -- --fresh` to start the sample again (`npm run demo` makes a small, empty clinic). To wipe everything: `docker compose down -v`, then start from `db:up`.
 
 Use a computer that does not already run Nirostiq: a second copy would share its database.
 
@@ -61,11 +61,11 @@ Try every "empty" cell by typing the address. You should land on Home or sign in
 
 **Joining.** Register a clinic; approve, reject and suspend it; invite staff and a doctor; used, cancelled and expired links; two-step sign in and recovery codes; forgotten passwords; removed staff.
 
-**Desk.** Same person twice, families on one phone, child with guardian, no phone; schedules and extra sessions; full session; booking, moving and cancelling; two people booking the last place at once.
+**Desk.** A walk-in is marked as arrived at once; same person twice, families on one phone, child with guardian, no phone; schedules and extra sessions; full session; booking, moving and cancelling; two people booking the last place at once.
 
 **Queue.** Arrive, call, recall, hold, skip, no-show, late doctor, pause, close; patient's tracking link on a phone; losing and regaining connection.
 
-**Doctor.** Unchecked papers cannot sign; notes save while typing and survive a lost connection; two tabs; readings; allergies; sign; later note; replace and cancel a prescription; print with the SLMC number only when checked.
+**Doctor.** Unchecked papers cannot sign; a medicine that looks like a recorded allergy needs a tick before signing; notes save while typing and survive a lost connection; two tabs; readings; allergies; sign; later note; replace and cancel a prescription; print with the SLMC number only when checked.
 
 **Money.** Standard fees; price asked each time; discounts allowed and not; change; card reference; double press; lost connection while charging; save for later; part payment; give back; credit; cancel; VAT on and off; receipt on an 80 mm printer; every report against what you took; Excel and CSV files.
 

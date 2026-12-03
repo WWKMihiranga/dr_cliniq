@@ -3,7 +3,7 @@ import { sql } from 'kysely';
 import { dbCents } from '@/lib/money';
 import { addDays, isDate, monthStart, today, weekStart } from '@/lib/time';
 import type { ClinicUser } from '../auth/session';
-import { clinicDb, tables } from '../db';
+import { clinicDb, onDays, tables } from '../db';
 import { UserError } from '../errors';
 import { rangeOf } from './reports';
 
@@ -78,7 +78,7 @@ async function money(user: ClinicUser, f: Scope) {
       ? sql`AND EXISTS (SELECT 1 FROM ${t('invoices')} z JOIN ${t('appointments')} a ON a.id = z.appointment_id JOIN ${t('consultation_sessions')} s ON s.id = a.session_id
           WHERE z.id = ${sql.raw(bill)} AND (${f.doctorId ?? null}::uuid IS NULL OR s.doctor_id = ${f.doctorId ?? null}::uuid) AND (${f.sessionId ?? null}::uuid IS NULL OR s.id = ${f.sessionId ?? null}::uuid))`
       : sql``;
-  const on = (c: string) => sql`(${sql.raw(c)} AT TIME ZONE 'Asia/Colombo')::date BETWEEN ${f.from}::date AND ${f.to}::date`;
+  const on = (c: string) => onDays(sql.raw(c), f.from, f.to);
   const { rows } = await sql<{ billed: string; cash: string; card: string; bank: string; taken: string; refunds: string; owed: string }>`
     SELECT v.billed, v.owed, p.*, r.refunds FROM
       (SELECT COALESCE(SUM(i.invoice_total), 0) AS billed, COALESCE(SUM(b.balance) FILTER (WHERE b.balance > 0), 0) AS owed

@@ -6,7 +6,7 @@ import { showPhone } from '@/lib/phone';
 import { type Cell, type Column, type Report, type ReportKind, reportsFor } from '@/lib/reports';
 import { addDays, ageText, isDate, monthStart, showRange, today } from '@/lib/time';
 import type { ClinicUser } from '../auth/session';
-import { clinicDb, tables } from '../db';
+import { clinicDb, onDays, tables } from '../db';
 import type { BookingStatus, PayMethod, QueueState, SessionStatus, Settlement, Sex } from '../db/clinic-types';
 import { UserError } from '../errors';
 import { noteMoney } from './settings';
@@ -25,7 +25,7 @@ export function rangeOf(from: string | undefined, to: string | undefined, start 
 }
 
 const day = (column: string) => sql`(${sql.ref(column)} AT TIME ZONE 'Asia/Colombo')::date`;
-const within = (column: string, f: Filter) => sql`${day(column)} BETWEEN ${f.from}::date AND ${f.to}::date`;
+const within = (column: string, f: Filter) => onDays(sql.ref(column), f.from, f.to);
 const total = (rows: Row[], k: string) => sum(rows.map((r) => String(r[k] ?? '0')));
 const count = (rows: Row[], k: string) => String(rows.reduce((n, r) => n + Number(r[k] ?? 0), 0));
 const m = (key: string, label: string): Column => ({ key, label, as: 'money' });
@@ -159,7 +159,7 @@ async function bills(user: ClinicUser, f: Filter): Promise<Built> {
       p.patient_number, p.full_name, b.settlement, b.total, (b.paid - b.refunded) AS paid, b.credited,
       CASE WHEN i.status = 'ISSUED' THEN b.balance ELSE 0 END::numeric(14,2) AS balance
     FROM ${t('invoices')} i JOIN ${t('patients')} p ON p.id = i.patient_id JOIN ${t('bill_totals')} b ON b.invoice_id = i.id
-    WHERE (${on} AT TIME ZONE 'Asia/Colombo')::date BETWEEN ${f.from}::date AND ${f.to}::date
+    WHERE ${onDays(on, f.from, f.to)}
     ORDER BY ${on} DESC LIMIT ${MOST + 1}`.execute(clinicDb(user.schema));
   const live = rows.filter((r) => r.settlement !== 'DRAFT' && r.settlement !== 'VOIDED');
   const owing = live.filter((r) => dbCents(String(r.balance)) > 0n);

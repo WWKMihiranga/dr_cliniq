@@ -22,7 +22,7 @@ import {
 import { UserError } from '@/server/errors';
 
 type State = ActionState;
-type Saved = { version: number } | { error: string };
+type Saved = { version: number } | { error: string; allergy?: boolean };
 const idOnly = z.object({ id: z.uuid() });
 const refresh = () => revalidatePath('/clinic', 'layout');
 
@@ -46,7 +46,7 @@ async function guarded(work: () => Promise<number>): Promise<Saved> {
   try {
     return { version: await work() };
   } catch (error) {
-    if (error instanceof UserError) return { error: error.message };
+    if (error instanceof UserError) return { error: error.message, allergy: error.field === 'allergy' };
     throw error;
   }
 }
@@ -59,14 +59,14 @@ export async function saveNotes(input: Draft): Promise<Saved> {
   return guarded(() => saveVisit(user, doctor, parsed.data));
 }
 
-export async function signNotes(input: Draft): Promise<{ error: string }> {
+export async function signNotes(input: Draft): Promise<{ error: string; allergy?: boolean }> {
   const { user, doctor } = await requireDoctor();
   const parsed = draft.safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Please check what you typed.' };
   try {
     await signVisit(user, doctor, parsed.data);
   } catch (error) {
-    if (error instanceof UserError) return { error: error.message };
+    if (error instanceof UserError) return { error: error.message, allergy: error.field === 'allergy' };
     throw error;
   }
   refresh();

@@ -1,5 +1,6 @@
 import 'server-only';
 import { randomBytes } from 'node:crypto';
+import { sql } from 'kysely';
 import { audit } from '../audit';
 import { db, ownerPool } from '../db';
 import { newClinicSchemaName, quoteClinicSchema, slugify } from '../db/identifiers';
@@ -10,13 +11,24 @@ import { UserError } from '../errors';
 export { UserError };
 
 export async function listRegistrations(status: RegistrationStatus) {
-  return db()
-    .selectFrom('registrations')
-    .select(['id', 'clinic_name', 'owner_name', 'email', 'mobile', 'address', 'rejection_reason', 'created_at'])
-    .where('status', '=', status)
-    .orderBy('created_at', 'desc')
-    .limit(100)
-    .execute();
+  return (
+    db()
+      .selectFrom('registrations as r')
+      .select(['r.id', 'r.clinic_name', 'r.owner_name', 'r.email', 'r.mobile', 'r.address', 'r.rejection_reason', 'r.created_at'])
+      // Another request, of any kind, with the same email or clinic name: often the same clinic sending twice.
+      .select((eb) =>
+        eb
+          .selectFrom('registrations as o')
+          .select((o) => o.fn.countAll<string>().as('n'))
+          .whereRef('o.id', '<>', 'r.id')
+          .where(sql<boolean>`(lower(o.email) = lower(r.email) OR lower(o.clinic_name) = lower(r.clinic_name))`)
+          .as('repeats'),
+      )
+      .where('r.status', '=', status)
+      .orderBy('r.created_at', 'desc')
+      .limit(100)
+      .execute()
+  );
 }
 
 export async function listClinics() {

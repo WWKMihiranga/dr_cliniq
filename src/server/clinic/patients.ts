@@ -284,13 +284,26 @@ export async function updatePatient(user: ClinicUser, id: string, version: numbe
         .where('version', '=', version)
         .executeTakeFirst();
       if (done.numUpdatedRows === 0n) throw new UserError('Someone else changed this patient. Reload the page and try again.');
-      await tx.deleteFrom('patient_contacts').where('patient_id', '=', id).execute();
-      const contacts = contactsOf(input);
-      if (contacts.length)
-        await tx
-          .insertInto('patient_contacts')
-          .values(contacts.map((c) => ({ id: randomUUID(), patient_id: id, ...c })))
-          .execute();
+      // Numbers that did not change keep their record, so earlier messages still point at them.
+      const before = await tx.selectFrom('patient_contacts').select(['id', 'contact_type', 'normalized_value']).where('patient_id', '=', id).execute();
+      const kept = new Set<string>();
+      for (const c of contactsOf(input)) {
+        const same = before.find((b) => !kept.has(b.id) && b.contact_type === c.contact_type && b.normalized_value === c.normalized_value);
+        if (same) {
+          kept.add(same.id);
+          await tx
+            .updateTable('patient_contacts')
+            .set({ ...c, contact_person_name: c.contact_person_name ?? null, relationship: c.relationship ?? null, updated_at: new Date() })
+            .where('id', '=', same.id)
+            .execute();
+        } else
+          await tx
+            .insertInto('patient_contacts')
+            .values({ id: randomUUID(), patient_id: id, ...c })
+            .execute();
+      }
+      const gone = before.filter((b) => !kept.has(b.id)).map((b) => b.id);
+      if (gone.length) await tx.deleteFrom('patient_contacts').where('id', 'in', gone).execute();
       await audit({ actorId: user.userId, tenantId: user.tenantId, action: 'patient.updated', targetType: 'patient', targetId: id }, tx);
     });
 }

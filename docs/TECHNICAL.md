@@ -26,7 +26,7 @@ npm run setup          # makes .env with random local secrets
 npm run db:up          # PostgreSQL on port 5440
 npm run db:migrate
 npm run admin:create   # your platform admin
-npm run demo           # optional: a made-up clinic with accounts
+npm run seed           # optional: a busy made-up clinic with 3 months of history
 npm run dev            # http://localhost:3000, and the worker
 ```
 
@@ -106,15 +106,18 @@ SMS is set up in Admin, SMS. Practice mode makes messages without sending them.
 
 ## Commands
 
-| Command                                         | Does                                         |
-| ----------------------------------------------- | -------------------------------------------- |
-| `npm run typecheck`, `npm run lint`, `npm test` | Quick checks                                 |
-| `npm run test:integration`                      | Real database tests, on the `_test` database |
-| `npm run build && npm run test:e2e`             | Browser tests on phone, tablet and desktop   |
-| `npm run check:brand`                           | Looks for retired names                      |
-| `npm run backup`                                | Backup now; `-- drill` proves it restores    |
-| `npm run admin:reset`                           | Lets a locked-out admin back in              |
-| `npm run pack:qa`                               | Zip files for QA in `release/`               |
+| Command                                         | Does                                            |
+| ----------------------------------------------- | ----------------------------------------------- |
+| `npm run typecheck`, `npm run lint`, `npm test` | Quick checks                                    |
+| `npm run test:integration`                      | Real database tests, on the `_test` database    |
+| `npm run build && npm run test:e2e`             | Browser tests on phone, tablet and desktop      |
+| `npm run check:brand`                           | Looks for retired names                         |
+| `npm run backup`                                | Backup now; `-- drill` proves it restores       |
+| `npm run admin:reset`                           | Lets a locked-out admin back in                 |
+| `npm run seed`                                  | Busy sample clinics; `-- --fresh` replaces them |
+| `npm run pack:qa`                               | Zip files for QA in `release/`                  |
+
+To check speed on a large clinic: `SEED_TAG=big SEED_DAYS=1095 SEED_PATIENTS=20000 npm run seed`, then `npx tsx --conditions=react-server --env-file=.env scripts/measure.ts big`. It prints how long each main screen's queries take. On 20,000 patients and 22,000 bills, every screen takes under 60 ms.
 
 ## Not done yet
 

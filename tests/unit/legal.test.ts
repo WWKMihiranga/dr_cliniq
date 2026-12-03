@@ -18,3 +18,19 @@ it('the legal pages keep to the facts of the program', () => {
   expect(privacy).toContain('within one month');
   expect(privacy).toContain('under 16');
 });
+
+it('finds medicines that may clash with an allergy, by name or family, and nothing else', async () => {
+  const { allergyClashes } = await import('@/lib/allergy-check');
+  const names = (allergies: string[], meds: string[]) => allergyClashes(allergies, meds).map((c) => c.medicine);
+  expect(names(['Penicillin'], ['Amoxicillin 500 mg', 'Co-amoxiclav', 'Paracetamol', 'Flucloxacillin'])).toEqual([
+    'Amoxicillin 500 mg',
+    'Co-amoxiclav',
+    'Flucloxacillin',
+  ]);
+  expect(names(['Sulfa drugs'], ['Co-trimoxazole', 'Metformin'])).toEqual(['Co-trimoxazole']);
+  expect(names(['Ibuprofen'], ['Diclofenac sodium', 'Omeprazole'])).toEqual(['Diclofenac sodium']);
+  expect(names(['Seafood'], ['Amoxicillin'])).toEqual([]);
+  expect(names(['Metformin'], ['METFORMIN 500mg'])).toEqual(['METFORMIN 500mg']);
+  expect(names([], ['Amoxicillin'])).toEqual([]);
+  expect(names(['Penicillin'], ['', '  '])).toEqual([]);
+});

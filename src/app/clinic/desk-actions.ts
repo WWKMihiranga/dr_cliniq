@@ -26,7 +26,9 @@ import { createDoctor, deactivateDoctor, inviteDoctor, reactivateDoctor, reviewC
 import { closePatient, createPatient, PossibleDuplicate, reopenPatient, updatePatient } from '@/server/clinic/patients';
 import { createSchedule, extendSchedule, type Made, resizeSchedule, startSchedule, stopSchedule } from '@/server/clinic/schedules';
 import { cancelSession, createSession, updateSession } from '@/server/clinic/sessions';
+import { UserError } from '@/server/errors';
 import { sendMail } from '@/server/mail';
+import { checkIn } from '@/server/queue/queue';
 
 type State = ActionState;
 const idOnly = z.object({ id: z.uuid() });
@@ -45,9 +47,9 @@ export async function addDoctor(_: State, form: FormData) {
 }
 export async function editDoctor(_: State, form: FormData) {
   return clinicAction(['MANAGER'], doctorEdit, form, async (user, input) => {
-    await updateDoctor(user, input);
+    const recheck = await updateDoctor(user, input);
     refresh();
-    redirect(`/clinic/doctors/${input.id}`);
+    redirect(`/clinic/doctors/${input.id}${recheck ? '?recheck=1' : ''}`);
   });
 }
 export async function turnOffDoctor(_: State, form: FormData) {
@@ -183,6 +185,8 @@ export async function openPatient(_: State, form: FormData) {
 export async function book(_: State, form: FormData) {
   return clinicAction([...DESK], booking, form, async (user, input) => {
     const id = await createBooking(user, input);
+    // Someone who walked in is already here. On another day it simply stays booked.
+    if (input.source === 'WALK_IN') await checkIn(user, id).catch((error) => (error instanceof UserError ? undefined : Promise.reject(error)));
     refresh();
     redirect(`/clinic/bookings/${id}?new=1`);
   });

@@ -22,12 +22,14 @@ const frame = (kind: number, body: Buffer = Buffer.alloc(0)) => {
   return Buffer.concat([head, body]);
 };
 
-async function* dump(ownerUrl: string): AsyncGenerator<Buffer> {
+async function* dump(ownerUrl: string, seen: { clinics: number }): AsyncGenerator<Buffer> {
   const c = new pg.Client({ connectionString: ownerUrl, keepAlive: true });
   await c.connect();
   try {
     await c.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
     const snapshot: string = (await c.query('SELECT pg_export_snapshot() AS s')).rows[0].s;
+    // Counted at the same moment as the copy, so a clinic opened during the backup is not missed by mistake.
+    seen.clinics = Number((await c.query(`SELECT count(*) AS n FROM platform.tenants WHERE status IN ('ACTIVE', 'SUSPENDED')`)).rows[0].n);
     const clinics: string[] = (await c.query(`SELECT nspname FROM pg_namespace WHERE nspname ~ '^clinic_' ORDER BY nspname`)).rows.map((r) => r.nspname);
     const groups = [['platform'], ...Array.from({ length: Math.ceil(clinics.length / GROUP) }, (_, i) => clinics.slice(i * GROUP, (i + 1) * GROUP))];
     for (const schemas of groups) {
@@ -56,7 +58,11 @@ async function* dump(ownerUrl: string): AsyncGenerator<Buffer> {
 }
 
 /** One moment of the whole database: platform and every clinic. Nobody has to stop working. */
-export const makeBackup = (ownerUrl: string, path: string) => lock(Readable.from(dump(ownerUrl)), path);
+export async function makeBackup(ownerUrl: string, path: string): Promise<{ size: number; sha256: string; clinics: number }> {
+  const seen = { clinics: 0 };
+  const made = await lock(Readable.from(dump(ownerUrl, seen)), path);
+  return { ...made, clinics: seen.clinics };
+}
 
 export type Part = { schemas: string[]; data: AsyncGenerator<Buffer> };
 

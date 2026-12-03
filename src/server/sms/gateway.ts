@@ -4,7 +4,7 @@ import type { z } from 'zod';
 import type { gateway } from '@/lib/sms-validation';
 import { audit } from '../audit';
 import { open, seal } from '../auth/crypto';
-import { type Database, db } from '../db';
+import { type Database, db, onDays } from '../db';
 import { UserError } from '../errors';
 import { type Account, checkAccount } from './providers';
 
@@ -76,8 +76,7 @@ export async function senderSeen(): Promise<boolean> {
 export async function usage(opts: { from: string; to: string; q?: string }) {
   const g = await readGateway();
   const unit = Number(g.unit_cost);
-  const inRange = (eb: { ref: (c: 'j.created_at') => unknown }) =>
-    sql<boolean>`(${eb.ref('j.created_at')} AT TIME ZONE 'Asia/Colombo')::date BETWEEN ${opts.from}::date AND ${opts.to}::date`;
+  const inRange = (eb: { ref: (c: 'j.created_at') => unknown }) => onDays(sql`${eb.ref('j.created_at')}`, opts.from, opts.to);
   let q = db()
     .selectFrom('tenants as t')
     .leftJoin('sms_jobs as j', (j) => j.onRef('j.tenant_id', '=', 't.id').on((eb) => inRange(eb as never)))

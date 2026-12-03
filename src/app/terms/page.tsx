@@ -39,8 +39,9 @@ const sections: Section[] = [
     body: (
       <>
         <p>
-          {brand.name} keeps records. It does not diagnose, check medicines against each other, or give medical advice, and it is not for emergencies. Doctors
-          are responsible for what they write, prescribe and sign, and for checking allergies and records before treating anyone.
+          {brand.name} keeps records. It does not diagnose, check medicines against each other, or give medical advice, and it is not for emergencies. It warns
+          when a medicine’s name looks like a recorded allergy, but it will miss some, so this never replaces the doctor’s own check. Doctors are responsible
+          for what they write, prescribe and sign, and for checking allergies and records before treating anyone.
         </p>
         <p>Waiting times are estimates. Messages may be late or not arrive, so never rely on one alone for something urgent.</p>
       </>

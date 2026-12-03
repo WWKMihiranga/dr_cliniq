@@ -17,7 +17,7 @@ import { listSchedules } from '@/server/clinic/schedules';
 
 export const metadata: Metadata = { title: 'Doctor' };
 
-export default async function Page({ params }: PageProps<'/clinic/doctors/[id]'>) {
+export default async function Page({ params, searchParams }: PageProps<'/clinic/doctors/[id]'>) {
   const user = await requireClinic('MANAGER');
   const id = uuid.safeParse((await params).id);
   const d = id.success ? await getDoctor(user, id.data) : undefined;
@@ -58,6 +58,11 @@ export default async function Page({ params }: PageProps<'/clinic/doctors/[id]'>
         )}
       </PageHead>
 
+      {(await searchParams).recheck === '1' && review !== 'VERIFIED' ? (
+        <p role="status" className="mb-6 border-s-4 border-accent ps-3">
+          The SLMC number changed, so the papers need checking again. Until then {d.display_name} cannot sign, and the number is not printed.
+        </p>
+      ) : null}
       <section className="mb-9">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <h2>Weekly schedule</h2>
