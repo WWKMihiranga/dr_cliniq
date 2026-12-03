@@ -288,35 +288,134 @@
   transform: rotate(-14deg);
 }
 
-/* Opening animation: CSS only, first page of a visit, public page only. */
+/* Opening animation: first page of a visit, home page only. Opacity, transform and a small clip only, so it stays smooth on slow phones. */
 .splash {
   display: none;
 }
 [data-splash] .splash {
+  --splash-bg: #0b6a8f;
+  --splash-glow: #1a86b0;
+  --splash-ink: #ffffff;
+  --splash-tile: #ffffff;
+  --splash-beat: #0b6a8f;
   display: grid;
   position: fixed;
   inset: 0;
   z-index: 50;
   place-content: center;
   justify-items: center;
-  gap: 0.75rem;
-  background: #0b6a8f;
-  color: #fff;
-  animation: splash-out 0.5s 1.5s cubic-bezier(0.7, 0, 0.2, 1) forwards;
+  gap: 1.1rem;
+  padding: 1.5rem;
+  background: radial-gradient(60rem 40rem at 50% 42%, var(--splash-glow), var(--splash-bg) 70%);
+  color: var(--splash-ink);
 }
-[data-splash] .splash path {
+[data-theme="dark"] .splash {
+  --splash-bg: #0d161e;
+  --splash-glow: #123246;
+  --splash-ink: #e6eef3;
+  --splash-tile: #5cc3e6;
+  --splash-beat: #042432;
+}
+.splash-lockup {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 2.5vw, 1.1rem);
+}
+.splash-pulse {
+  position: relative;
+  display: block;
+}
+.splash-pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 28%;
+  border: 2px solid var(--splash-tile);
+  opacity: 0;
+}
+.splash-mark {
+  display: block;
+  width: clamp(3.5rem, 12vw, 4.75rem);
+  height: auto;
+}
+.splash-tile {
+  fill: var(--splash-tile);
+}
+.splash-beat {
+  stroke: var(--splash-beat);
+}
+.splash-name {
+  font-size: clamp(2.4rem, 9vw, 3.6rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.splash-tag {
+  font-size: clamp(0.95rem, 3.2vw, 1.1rem);
+  opacity: 0.8;
+}
+.splash-bar {
+  position: relative;
+  overflow: hidden;
+  width: 7rem;
+  height: 3px;
+  margin-top: 0.4rem;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--splash-ink) 18%, transparent);
+}
+.splash-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #ffc145;
+  transform-origin: left;
+}
+
+/* In: the tile lands, the heartbeat draws and pulses once, the name slides out beside it. */
+[data-splash] .splash-mark {
+  animation: splash-land 0.55s cubic-bezier(0.3, 1.45, 0.6, 1) both;
+}
+[data-splash] .splash-beat {
   stroke-dasharray: 1;
-  animation: splash-line 0.9s ease-in-out both;
+  animation: splash-draw 0.7s 0.3s cubic-bezier(0.6, 0, 0.3, 1) both;
 }
-[data-splash] .splash circle {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: splash-dot 0.35s 0.8s cubic-bezier(0.3, 1.6, 0.6, 1) both;
+[data-splash] .splash-pulse::after {
+  animation: splash-ring 0.8s 0.95s ease-out both;
 }
-[data-splash] .splash b {
-  animation: splash-up 0.4s 0.6s both;
+[data-splash] .splash-name {
+  animation: splash-name 0.6s 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-@keyframes splash-line {
+[data-splash] .splash-tag {
+  animation: splash-rise 0.5s 0.9s ease-out both;
+}
+[data-splash] .splash-bar {
+  animation: splash-rise 0.4s 0.2s ease-out both;
+}
+[data-splash] .splash-bar::after {
+  animation: splash-fill 1.6s 0.25s cubic-bezier(0.5, 0, 0.3, 1) both;
+}
+
+/* Out: the panel fades as the lockup lifts away, and the page underneath rises into place. */
+[data-splash="out"] .splash {
+  animation: splash-fade 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+[data-splash="out"] .splash-lockup,
+[data-splash="out"] .splash-tag,
+[data-splash="out"] .splash-bar {
+  animation: splash-lift 0.5s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+[data-splash="out"] .splash ~ * {
+  animation: splash-page 0.7s 0.08s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes splash-land {
+  from {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+}
+@keyframes splash-draw {
   from {
     stroke-dashoffset: 1;
   }
@@ -324,21 +423,55 @@
     stroke-dashoffset: 0;
   }
 }
-@keyframes splash-dot {
+@keyframes splash-ring {
   from {
-    transform: scale(0);
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.7);
   }
 }
-@keyframes splash-up {
+@keyframes splash-name {
   from {
     opacity: 0;
-    transform: translateY(0.6rem);
+    clip-path: inset(0 100% 0 0);
+    transform: translateX(-0.6rem);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 -0.2em 0 0);
+    transform: none;
   }
 }
-@keyframes splash-out {
+@keyframes splash-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+@keyframes splash-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes splash-fade {
   to {
-    transform: translateY(-100%);
+    opacity: 0;
     visibility: hidden;
+  }
+}
+@keyframes splash-lift {
+  to {
+    opacity: 0;
+    transform: translateY(-0.75rem) scale(0.97);
+  }
+}
+@keyframes splash-page {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
   }
 }
 
