@@ -1,8 +1,8 @@
-import { LogOut } from 'lucide-react';
 import { Mark } from '@/components/logo';
 import { ThemeToggle } from '@/components/theme';
 import { brand } from '@/config/brand';
 import { BottomBar, type NavItem, Rail } from './nav';
+import { SignOut } from './sign-out';
 
 type Props = { items: NavItem[]; place: string; person: string; job: string; signOut: () => Promise<void>; children: React.ReactNode };
 
@@ -21,14 +21,7 @@ export function Shell({ items, place, person, job, signOut, children }: Props) {
         <div className="mx-4 mt-auto flex-none border-t border-white/15 px-3 pt-4">
           <p className="truncate font-semibold">{person}</p>
           <p className="text-sm text-white/85">{job}</p>
-          <form action={signOut} className="mt-2">
-            <button
-              type="submit"
-              className="nudge -ms-2 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 font-semibold hover:bg-white/12"
-            >
-              Sign out <LogOut className="size-4" aria-hidden />
-            </button>
-          </form>
+          <SignOut action={signOut} />
         </div>
       </aside>
       <div className="min-w-0">
@@ -38,11 +31,9 @@ export function Shell({ items, place, person, job, signOut, children }: Props) {
             <p className="truncate font-semibold">{place}</p>
             <div className="-me-3 flex items-center">
               <ThemeToggle />
-              <form action={signOut} className="md:hidden">
-                <button type="submit" aria-label="Sign out" className="nudge grid size-11 cursor-pointer place-items-center rounded-lg">
-                  <LogOut className="size-5" aria-hidden />
-                </button>
-              </form>
+              <div className="md:hidden">
+                <SignOut action={signOut} compact />
+              </div>
             </div>
           </div>
         </header>

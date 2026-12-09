@@ -34,17 +34,21 @@ export function AuthFrame({
           <Link href="/" aria-label="Home">
             <Logo />
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-5">
             {other ? (
-              <p className="text-mute">
-                <span className="hidden sm:inline">{other.ask} </span>
-                <Link href={other.href} className="textlink inline-block py-3">
-                  {other.label}
-                </Link>
-              </p>
+              <>
+                <p className="text-mute">
+                  <span className="hidden sm:inline">{other.ask} </span>
+                  <Link href={other.href} className="textlink inline-block py-3">
+                    {other.label}
+                  </Link>
+                </p>
+                {/* A thin line keeps the link and the theme button apart. */}
+                <span className="h-6 w-px bg-base-300" aria-hidden />
+              </>
             ) : null}
-            {/* Pulled out so the icon, not its tap area, lines up with the form's right edge. */}
-            <ThemeToggle className="-me-3" />
+            {/* Pulled in on both sides, so the icon, not its tap area, sits 20px from the line and on the form's right edge. */}
+            <ThemeToggle className="-mx-3" />
           </div>
         </header>
         {photo ? (

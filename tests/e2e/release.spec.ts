@@ -153,6 +153,18 @@ test('backups, the clinic’s own data, and getting back in', async ({ browser, 
   await other.getByRole('button', { name: 'Turn off' }).click();
   await expect(other.getByRole('link', { name: 'Set up' })).toBeVisible();
 
+  // Signing out asks first, and Cancel keeps you in
+  const out = other.getByRole('button', { name: 'Sign out' }).filter({ visible: true }).first();
+  const leave = other.getByRole('dialog', { name: 'Are you sure you want to sign out?' });
+  await out.click();
+  await leave.getByRole('button', { name: 'Cancel' }).click();
+  await expect(leave).toBeHidden();
+  await expect(other).toHaveURL(/\/clinic\/account/);
+  await out.click();
+  await check(other, 'p8-sign-out');
+  await leave.getByRole('button', { name: 'Sign out' }).click();
+  await expect(other).toHaveURL(/sign-in/);
+
   // Lists can be renamed, but not to a name already there
   await admin.goto('/admin/lists');
   await admin.getByLabel('Add a new one').fill(`Speciality ${id}`);
