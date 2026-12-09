@@ -11,7 +11,7 @@ export function Columns({ title, points, format }: { title: string; points: Poin
   const top = ceiling(Math.max(0, ...points.map((p) => p.value)));
   const every = Math.max(1, Math.ceil(points.length / 5));
   return (
-    <section className="panel min-w-0 p-5">
+    <section className="panel min-w-0 p-pad">
       <h2 className="mb-4">{title}</h2>
       {points.some((p) => p.value > 0) ? (
         <>
@@ -58,7 +58,7 @@ export function Columns({ title, points, format }: { title: string; points: Poin
 export function Bars({ title, points, sub }: { title: string; points: (Point & { sub?: string })[]; sub?: string }) {
   const top = Math.max(1, ...points.map((p) => p.value));
   return (
-    <section className="panel min-w-0 p-5">
+    <section className="panel min-w-0 p-pad">
       <h2>{title}</h2>
       {sub ? <p className="text-sm text-mute">{sub}</p> : null}
       <ul className="mt-4 grid gap-4">
@@ -68,7 +68,10 @@ export function Bars({ title, points, sub }: { title: string; points: (Point & {
               <span className="min-w-0 font-semibold break-words">{p.label}</span>
               <span className="num">{p.text}</span>
             </div>
-            <div className="mt-1 h-2 rounded-e-[4px] bg-primary" aria-hidden style={{ width: p.value > 0 ? `max(2px, ${(p.value / top) * 100}%)` : 0 }} />
+            {/* A faint track under every bar, so a zero still reads as a row of the chart. */}
+            <div className="mt-1.5 h-2 overflow-hidden rounded-[4px] bg-base-200" aria-hidden>
+              <div className="h-full rounded-e-[4px] bg-primary" style={{ width: p.value > 0 ? `max(2px, ${(p.value / top) * 100}%)` : 0 }} />
+            </div>
             {p.sub ? <p className="mt-1 text-sm text-mute">{p.sub}</p> : null}
           </li>
         ))}

@@ -13,12 +13,12 @@ export function Shell({ items, place, person, job, signOut, children }: Props) {
         Skip to content
       </a>
       <aside className="sticky top-0 hidden h-dvh flex-col bg-rail py-6 text-white md:flex">
-        <div className="flex items-center gap-3 px-5 pb-4 [--mark-line:#0b6a8f]">
+        <div className="flex items-center gap-3 px-7 pb-4 [--mark-line:#0b6a8f]">
           <Mark className="size-9 text-white" />
           <span className="text-lg font-bold">{brand.name}</span>
         </div>
         <Rail items={items} />
-        <div className="mt-auto flex-none px-5 pt-3">
+        <div className="mx-4 mt-auto flex-none border-t border-white/15 px-3 pt-4">
           <p className="truncate font-semibold">{person}</p>
           <p className="text-sm text-white/85">{job}</p>
           <form action={signOut} className="mt-2">
@@ -32,18 +32,21 @@ export function Shell({ items, place, person, job, signOut, children }: Props) {
         </div>
       </aside>
       <div className="min-w-0">
-        <header className="sticky top-0 z-10 flex h-16 items-center justify-between gap-3 border-b border-base-300 bg-base-200 px-4 md:px-8">
-          <p className="truncate font-semibold">{place}</p>
-          <div className="flex items-center">
-            <ThemeToggle />
-            <form action={signOut} className="md:hidden">
-              <button type="submit" aria-label="Sign out" className="nudge grid size-11 cursor-pointer place-items-center rounded-lg">
-                <LogOut className="size-5" aria-hidden />
-              </button>
-            </form>
+        <header className="sticky top-0 z-10 border-b border-base-300 bg-base-200">
+          {/* Same width and edges as the page below, so the clinic name and the page title line up. */}
+          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-gutter">
+            <p className="truncate font-semibold">{place}</p>
+            <div className="-me-3 flex items-center">
+              <ThemeToggle />
+              <form action={signOut} className="md:hidden">
+                <button type="submit" aria-label="Sign out" className="nudge grid size-11 cursor-pointer place-items-center rounded-lg">
+                  <LogOut className="size-5" aria-hidden />
+                </button>
+              </form>
+            </div>
           </div>
         </header>
-        <main id="content" className="mx-auto max-w-5xl px-4 pt-6 pb-28 md:px-8 md:pt-9 md:pb-12">
+        <main id="content" className="mx-auto max-w-6xl px-gutter pt-6 pb-28 md:pt-8 md:pb-12">
           {children}
         </main>
       </div>

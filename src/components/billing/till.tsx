@@ -274,7 +274,7 @@ export function Till({ patient, bookingId, draft, start, services, methods, mayD
           </div>
         </section>
       </div>
-      <section aria-label="Payment" className="panel grid gap-5 p-5 lg:sticky lg:top-20">
+      <section aria-label="Payment" className="panel grid gap-5 p-pad lg:sticky lg:top-20">
         <dl className="grid gap-1.5">
           {t.discount > 0n || t.tax > 0n ? (
             <div className="num flex justify-between text-mute">

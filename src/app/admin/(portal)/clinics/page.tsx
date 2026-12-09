@@ -44,9 +44,9 @@ export default async function Page({ searchParams }: PageProps<'/admin/clinics'>
   ]);
   return (
     <>
-      <h1 className="mb-5">Clinics</h1>
+      <h1 className="mb-6">Clinics</h1>
       {legalReady() ? null : (
-        <p className="mb-5 border-s-4 border-accent ps-3">
+        <p className="mb-6 border-s-4 border-accent ps-3">
           The privacy notice and terms are still drafts. Have a lawyer approve them and fill in the company details before real clinics join.
         </p>
       )}

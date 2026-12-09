@@ -21,7 +21,7 @@ export function DoctorForm({
 }) {
   const [state, run] = useActionState(initial ? editDoctor : addDoctor, { values: initial } as ActionState);
   return (
-    <form action={run} className="panel grid max-w-2xl gap-5 p-5 sm:p-6" noValidate>
+    <form action={run} className="panel grid max-w-2xl gap-5 p-pad" noValidate>
       {initial ? (
         <>
           <input type="hidden" name="id" value={initial.id} />
@@ -107,7 +107,7 @@ export function ScheduleForm({ doctorId, today }: { doctorId: string; today: str
   } as ActionState);
   if (state.ok) {
     return (
-      <div role="status" className="panel grid max-w-2xl justify-items-start gap-4 p-6">
+      <div role="status" className="panel grid max-w-2xl justify-items-start gap-4 p-pad">
         <p>{state.message}</p>
         <Link href={`/clinic/doctors/${doctorId}`} className="btn btn-primary">
           Done
@@ -116,7 +116,7 @@ export function ScheduleForm({ doctorId, today }: { doctorId: string; today: str
     );
   }
   return (
-    <form action={run} className="panel grid max-w-2xl gap-6 p-5 sm:p-6" noValidate>
+    <form action={run} className="panel grid max-w-2xl gap-6 p-pad" noValidate>
       <input type="hidden" name="doctorId" value={doctorId} />
       <Choices name="days" label="Which days?" options={DAYS} multiple columns="grid-cols-2 sm:grid-cols-4" state={state} />
       <div className="grid grid-cols-2 gap-5">

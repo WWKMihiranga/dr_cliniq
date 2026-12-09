@@ -40,7 +40,7 @@ export default async function Page({ searchParams }: PageProps<'/clinic/doctors'
             <li key={d.id}>
               <Link
                 href={`/clinic/doctors/${d.id}`}
-                className="grid gap-x-4 gap-y-1 px-5 py-4 hover:bg-base-200 sm:grid-cols-[minmax(0,1fr)_11rem] sm:items-center"
+                className="grid gap-x-4 gap-y-1 px-5 py-3.5 hover:bg-base-200 sm:grid-cols-[minmax(0,1fr)_11rem] sm:items-center"
               >
                 <span className="min-w-0">
                   <span className="block font-semibold">{d.display_name}</span>

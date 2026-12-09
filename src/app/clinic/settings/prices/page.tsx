@@ -48,7 +48,7 @@ export default async function Page() {
         <Empty>No prices yet.</Empty>
       )}
       {hidden.length ? (
-        <details className="mt-8">
+        <details className="mt-section">
           <summary className="min-h-11 cursor-pointer content-center font-semibold">Not offered now ({hidden.length})</summary>
           <ul className="panel rows mt-2">
             {hidden.map((s) => (

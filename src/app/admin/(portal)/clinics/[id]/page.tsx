@@ -73,7 +73,7 @@ export default async function Page({ params }: PageProps<'/admin/clinics/[id]'>)
         ]}
       />
       {ready ? (
-        <section className="mt-9 max-w-xl">
+        <section className="mt-section max-w-xl">
           <h2>Manager cannot sign in?</h2>
           <p className="mt-1 mb-4 text-mute">Check who they are first. The link works once, for 2 hours.</p>
           <div className="grid justify-items-start gap-4">
@@ -91,7 +91,7 @@ export default async function Page({ params }: PageProps<'/admin/clinics/[id]'>)
         </section>
       ) : null}
       {messages ? (
-        <section className="mt-9">
+        <section className="mt-section">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h2>SMS</h2>
             <div className="flex items-center gap-4">

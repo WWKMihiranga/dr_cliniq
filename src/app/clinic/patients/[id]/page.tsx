@@ -84,7 +84,7 @@ export default async function Page({ params }: PageProps<'/clinic/patients/[id]'
           />
         ) : null}
       </PageHead>
-      {open ? null : <p className="mb-5 border-s-4 border-accent ps-3">This record is closed: {p.deactivation_reason}</p>}
+      {open ? null : <p className="mb-6 border-s-4 border-accent ps-3">This record is closed: {p.deactivation_reason}</p>}
       {allergy ? <AllergyBox patientId={p.id} data={allergy} canEdit={user.role === 'DOCTOR'} /> : null}
       <Facts
         items={[
@@ -102,12 +102,12 @@ export default async function Page({ params }: PageProps<'/clinic/patients/[id]'
       />
       {user.role === 'DOCTOR' || user.role === 'MANAGER' ? (
         <>
-          <section className="mt-9">
+          <section className="mt-section">
             <h2 className="mb-3">Visits</h2>
             {visits.length ? <PastVisits visits={visits} open /> : <Empty>No signed visits yet.</Empty>}
           </section>
           {notes.length || user.role === 'DOCTOR' ? (
-            <section className="mt-9">
+            <section className="mt-section">
               <h2 className="mb-3">Long-term notes</h2>
               {notes.length ? (
                 <ul className="panel rows">
@@ -132,7 +132,7 @@ export default async function Page({ params }: PageProps<'/clinic/patients/[id]'
         </>
       ) : null}
       {dates?.length ? (
-        <section className="mt-9">
+        <section className="mt-section">
           <h2 className="mb-3">Past visits</h2>
           <ul className="panel rows">
             {dates.map((d) => (
@@ -144,7 +144,7 @@ export default async function Page({ params }: PageProps<'/clinic/patients/[id]'
         </section>
       ) : null}
       {related.length ? (
-        <section className="mt-9">
+        <section className="mt-section">
           <h2 className="mb-3">Same phone</h2>
           <ul className="panel rows">
             {related.map((r) => (
@@ -159,7 +159,7 @@ export default async function Page({ params }: PageProps<'/clinic/patients/[id]'
         </section>
       ) : null}
       {bookings ? (
-        <section className="mt-9">
+        <section className="mt-section">
           <h2 className="mb-3">Bookings</h2>
           {bookings.items.length ? <BookingList rows={bookings.items} show="session" /> : <Empty>No bookings yet.</Empty>}
           {bookings.total > bookings.items.length ? (
@@ -170,7 +170,7 @@ export default async function Page({ params }: PageProps<'/clinic/patients/[id]'
         </section>
       ) : null}
       {bills ? (
-        <section className="mt-9">
+        <section className="mt-section">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h2>Bills</h2>
             {desk && open ? (
@@ -183,13 +183,13 @@ export default async function Page({ params }: PageProps<'/clinic/patients/[id]'
         </section>
       ) : null}
       {messages?.items.length ? (
-        <section className="mt-9">
+        <section className="mt-section">
           <h2 className="mb-3">Messages</h2>
           <MessageList rows={messages.items.slice(0, 10)} open={user.role === 'MANAGER'} />
         </section>
       ) : null}
       {history ? (
-        <details className="mt-9">
+        <details className="mt-section">
           <summary className="min-h-11 cursor-pointer content-center font-semibold">Record history</summary>
           <ul className="panel rows mt-2">
             {history.map((h) => (

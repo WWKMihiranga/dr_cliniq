@@ -25,7 +25,7 @@ export default async function Page({ params, searchParams }: PageProps<'/clinic/
   const target = chosen ? await getSession(user, chosen) : undefined;
   if (target) {
     return (
-      <div className="max-w-lg">
+      <div className="max-w-2xl">
         <PageHead title="Move to this?" sub={b.full_name} back={{ href: path, label: 'Change time' }} />
         <dl className="panel rows">
           <div className="px-5 py-4">

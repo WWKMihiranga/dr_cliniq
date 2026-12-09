@@ -82,7 +82,7 @@ export function NotesForm({ id, version, notes, medicines, names }: { id: string
 
   return (
     <div>
-      <section className="panel grid gap-5 p-4 sm:p-6">
+      <section className="panel grid gap-5 p-pad">
         <h2>Notes</h2>
         {FIELDS.map(([name, label, size]) => (
           <div key={name}>
@@ -100,7 +100,7 @@ export function NotesForm({ id, version, notes, medicines, names }: { id: string
           </div>
         ))}
       </section>
-      <section className="mt-7 grid gap-4">
+      <section className="mt-section grid gap-4">
         <h2>Medicines</h2>
         <MedicineEditor rows={rows} names={names} onChange={setRows} />
         {rows.length ? (
@@ -123,7 +123,7 @@ export function NotesForm({ id, version, notes, medicines, names }: { id: string
           {problem || auto.error}
         </p>
       ) : null}
-      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 mt-6 flex items-center justify-between gap-4 border-t border-base-300 bg-base-200 px-4 py-3 md:bottom-0 md:-mx-8 md:px-8">
+      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 -mx-gutter mt-6 flex items-center justify-between gap-4 border-t border-base-300 bg-base-200 px-gutter py-3 md:bottom-0">
         <p role="status" className="text-sm text-mute">
           {SAVE_TEXT[auto.state]}
         </p>

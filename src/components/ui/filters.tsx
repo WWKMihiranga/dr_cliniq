@@ -14,7 +14,7 @@ export function Filters({ action, children, hidden = {} }: { action: string; chi
       action={action}
       replace
       scroll={false}
-      className="mb-5 grid gap-3 sm:flex sm:flex-wrap sm:items-end"
+      className="filters mb-6 grid gap-3 sm:flex sm:flex-wrap sm:items-end"
       onChange={(e) => {
         clearTimeout(timer.current);
         const typing = e.target instanceof HTMLInputElement && e.target.type === 'search';
@@ -29,7 +29,7 @@ export function Filters({ action, children, hidden = {} }: { action: string; chi
 
 export function SearchInput({ label, value, name = 'q' }: { label: string; value?: string; name?: string }) {
   return (
-    <div className="relative flex-1 sm:min-w-64">
+    <div className="filter-search relative sm:flex-1">
       <Search className="pointer-events-none absolute start-3.5 top-1/2 size-5 -translate-y-1/2 text-mute" aria-hidden />
       <input type="search" name={name} defaultValue={value} aria-label={label} placeholder={label} autoComplete="off" className="input ps-11" maxLength={100} />
     </div>
@@ -48,7 +48,7 @@ export function FilterSelect({
   options: { value: string; label: string }[];
 }) {
   return (
-    <div className="sm:w-56">
+    <div className="sm:max-w-60 sm:min-w-48 sm:flex-1">
       <select key={value} name={name} defaultValue={value} aria-label={label} className="select">
         {options.map((o) => (
           <option key={o.value} value={o.value}>

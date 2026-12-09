@@ -33,7 +33,7 @@ export default async function Page({ params }: PageProps<'/clinic/messages/[id]'
           </Act>
         ) : null}
       </PageHead>
-      {words ? <blockquote className="panel mb-6 p-5 break-words">{words}</blockquote> : null}
+      {words ? <blockquote className="panel mb-section p-pad break-words">{words}</blockquote> : null}
       <Facts
         items={[
           [

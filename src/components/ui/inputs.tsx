@@ -82,7 +82,7 @@ export function Choices({
   return (
     <fieldset key={chosen.join()}>
       <legend className="mb-1.5 font-semibold">{label}</legend>
-      <div className={`grid gap-2.5 ${columns}`}>
+      <div className={`grid gap-3 ${columns}`}>
         {options.map((o) => (
           <label
             key={o.value}

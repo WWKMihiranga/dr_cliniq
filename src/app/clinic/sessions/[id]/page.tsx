@@ -98,7 +98,7 @@ export default async function Page({ params }: PageProps<'/clinic/sessions/[id]'
         ]}
       />
       {untold.length ? (
-        <section className="mt-9">
+        <section className="mt-section">
           <h2>Phone these patients</h2>
           <p className="mt-1 mb-3 text-mute">No text message reached them about the cancellation.</p>
           <ul className="panel rows">
@@ -119,7 +119,7 @@ export default async function Page({ params }: PageProps<'/clinic/sessions/[id]'
           </ul>
         </section>
       ) : null}
-      <h2 className="mt-9 mb-3">Bookings</h2>
+      <h2 className="mt-section mb-3">Bookings</h2>
       {items.length ? <BookingList rows={items} show="patient" /> : <Empty>Nobody is booked yet.</Empty>}
     </>
   );

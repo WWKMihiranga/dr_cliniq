@@ -85,7 +85,7 @@ export function PaymentList({ rows }: { rows: PayRow[] }) {
 /** A few numbers side by side, without boxes inside boxes. */
 export function Figures({ items }: { items: { label: string; value: string; sub?: string }[] }) {
   return (
-    <dl className="panel mb-6 grid grid-cols-2 gap-x-2 gap-y-1 py-2 sm:grid-cols-3 lg:grid-cols-4">
+    <dl className="panel mb-section grid grid-cols-2 gap-x-2 gap-y-1 py-2 sm:grid-cols-3 lg:grid-cols-4">
       {items.map((i) => (
         <div key={i.label} className="min-w-0 px-4 py-3 sm:px-5">
           <dt className="text-sm text-mute">{i.label}</dt>

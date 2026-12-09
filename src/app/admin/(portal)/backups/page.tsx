@@ -25,10 +25,10 @@ export default async function Page() {
   return (
     <>
       <PageHead title="Backups" sub="Every clinic and every account, in one locked file" />
-      {running ? null : <p className="mb-5 border-s-4 border-error ps-3">The worker is not running, so no backups can be made.</p>}
-      {rows.length && late ? <p className="mb-5 border-s-4 border-error ps-3">There is no good backup from the last day. Make one now.</p> : null}
+      {running ? null : <p className="mb-6 border-s-4 border-error ps-3">The worker is not running, so no backups can be made.</p>}
+      {rows.length && late ? <p className="mb-6 border-s-4 border-error ps-3">There is no good backup from the last day. Make one now.</p> : null}
       <BackupNow busy={busy && running} />
-      <p className="mt-4 mb-7 text-mute">
+      <p className="mb-6 text-mute">
         One is also made every night. Each backup is read back before it is called good. Download a copy now and then, and keep it away from this server.
       </p>
       {rows.length ? (
@@ -47,7 +47,7 @@ export default async function Page() {
                   } as const
                 )[r.status];
             return (
-              <li key={r.id} className="grid gap-x-4 gap-y-3 px-5 py-4 sm:grid-cols-[minmax(0,1fr)_8rem_auto] sm:items-center">
+              <li key={r.id} className="grid gap-x-4 gap-y-3 px-5 py-3 sm:grid-cols-[minmax(0,1fr)_8rem_auto] sm:items-center">
                 <div className="min-w-0">
                   <p className="font-semibold">{showStamp(r.finished_at ?? r.created_at)}</p>
                   <p className="text-sm break-words text-mute">

@@ -29,7 +29,7 @@ export default async function Page({ searchParams }: PageProps<'/admin/sms'>) {
         <Status tone={g.mode === 'LIVE' ? 'good' : g.mode === 'PRACTICE' ? 'wait' : 'off'}>{{ LIVE: 'Live', PRACTICE: 'Practice', OFF: 'Off' }[g.mode]}</Status>
       </PageHead>
       {running ? null : (
-        <p className="mb-5 border-s-4 border-error ps-3">The sender is not running, so nothing is being sent and finished sessions are not closed.</p>
+        <p className="mb-6 border-s-4 border-error ps-3">The sender is not running, so nothing is being sent and finished sessions are not closed.</p>
       )}
       <Tabs
         label="SMS"
@@ -58,7 +58,7 @@ export default async function Page({ searchParams }: PageProps<'/admin/sms'>) {
             <FilterDate name="from" label="From" value={from} />
             <FilterDate name="to" label="To" value={to} />
           </Filters>
-          <dl className="panel mb-6 grid grid-cols-2 sm:grid-cols-4">
+          <dl className="panel mb-section grid grid-cols-2 sm:grid-cols-4">
             {(
               [
                 ['Sent', sum('sent')],

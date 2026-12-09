@@ -53,7 +53,7 @@ export function MessageList({ rows, open }: { rows: Row[]; open?: boolean }) {
 
 export function Totals({ t }: { t: { total: number; sent: number; practice: number; problems: number; notSent: number; cost: string } }) {
   return (
-    <dl className="panel mb-6 grid grid-cols-2 sm:grid-cols-4">
+    <dl className="panel mb-section grid grid-cols-2 sm:grid-cols-4">
       {(
         [['Sent', t.sent], ['Problems', t.problems], ['Not sent', t.notSent], t.practice && !t.sent ? ['Practice', t.practice] : ['About LKR', t.cost]] as const
       ).map(([k, v]) => (

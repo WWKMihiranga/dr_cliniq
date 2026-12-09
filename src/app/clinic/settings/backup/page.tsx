@@ -16,7 +16,7 @@ export default async function Page() {
     <>
       <PageHead title="Settings" />
       <SettingsTabs at="/clinic/settings/backup" />
-      <section className="panel max-w-2xl p-5 sm:p-6">
+      <section className="panel max-w-2xl p-pad">
         <h2>Download all your data</h2>
         <p className="mt-2 mb-5 text-mute">
           One zip file with everything: patients, bookings, visit notes, prescriptions, bills and payments. Each part opens in Excel. Take a copy whenever you
@@ -34,7 +34,7 @@ export default async function Page() {
         The whole system is also backed up every night for you, so a lost file or computer here does not lose your records.
       </p>
       {history.length ? (
-        <section className="mt-9 max-w-2xl">
+        <section className="mt-section max-w-2xl">
           <h2 className="mb-3">Earlier downloads</h2>
           <ul className="panel rows">
             {history.map((h) => (

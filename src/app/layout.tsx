@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from 'next';
-import { Figtree } from 'next/font/google';
+import { IBM_Plex_Sans } from 'next/font/google';
 import { SplashScript } from '@/components/landing/splash';
 import { ThemeProvider } from '@/components/theme';
 import { brand } from '@/config/brand';
 import './globals.css';
 
-const figtree = Figtree({ subsets: ['latin'], variable: '--font-figtree', display: 'swap' });
+// Clear letters and figures: I, l and 1, or 0 and O, never look alike on a patient number, a dose or a price.
+const plex = IBM_Plex_Sans({ subsets: ['latin', 'latin-ext'], variable: '--font-plex', display: 'swap' });
 
 export const metadata: Metadata = {
   title: { default: `${brand.name}: ${brand.tagline}`, template: `%s | ${brand.name}` },
@@ -15,7 +16,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, view
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={figtree.variable} suppressHydrationWarning>
+    <html lang="en" className={plex.variable} suppressHydrationWarning>
       <head>
         <SplashScript />
       </head>

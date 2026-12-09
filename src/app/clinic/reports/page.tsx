@@ -136,7 +136,7 @@ export default async function Page({ searchParams }: PageProps<'/clinic/reports'
         />
       </div>
       {o.sessions.length ? (
-        <section className="mt-9">
+        <section className="mt-section">
           <h2 className="mb-3">Sessions</h2>
           <ul className="panel rows">
             {o.sessions.slice(-8).map((s) => (

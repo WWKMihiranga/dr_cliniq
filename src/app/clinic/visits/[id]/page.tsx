@@ -103,7 +103,7 @@ export default async function Page({ params, searchParams }: PageProps<'/clinic/
             <summary className="min-h-11 cursor-pointer content-center font-semibold">
               Readings {v.readings[0] ? <span className="num ms-2 font-normal">{readingText(v.readings[0])}</span> : null}
             </summary>
-            <div className="panel mt-2 p-4 sm:p-6">
+            <div className="panel mt-2 p-pad">
               {readings}
               <ReadingsForm id={v.id} />
             </div>
@@ -126,7 +126,7 @@ export default async function Page({ params, searchParams }: PageProps<'/clinic/
         </>
       ) : (
         <div className="grid gap-9">
-          <section className="panel p-5 sm:p-6">
+          <section className="panel p-pad">
             <h2 className="mb-4">Notes</h2>
             <NotesText e={v} />
             {readings ? <div className="mt-4">{readings}</div> : null}
@@ -138,7 +138,7 @@ export default async function Page({ params, searchParams }: PageProps<'/clinic/
             </details>
           </section>
           {v.signedRx ? (
-            <section className="panel p-5 sm:p-6">
+            <section className="panel p-pad">
               <h2 className="mb-4">Prescription</h2>
               <Medicines items={v.signedRx.items} advice={v.signedRx.clinical_instructions} />
               <div className="mt-5 flex flex-wrap gap-3">

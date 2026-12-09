@@ -37,7 +37,7 @@ export default async function Page({ searchParams }: PageProps<'/clinic/bookings
         </Filters>
         {items.length ? (
           <>
-            <h2 className="mb-2">{q ? 'Found' : 'Newest patients'}</h2>
+            <h2 className="mb-3">{q ? 'Found' : 'Newest patients'}</h2>
             <ul className="panel rows">
               {items.map((p) => (
                 <li key={p.id}>
@@ -87,7 +87,7 @@ export default async function Page({ searchParams }: PageProps<'/clinic/bookings
   }
 
   return (
-    <div className="max-w-lg">
+    <div className="max-w-2xl">
       <PageHead title="Book this?" back={{ href: link(PATH, { patient: patient.id }), label: 'Change time' }} />
       <dl className="panel rows">
         <div className="px-5 py-4">

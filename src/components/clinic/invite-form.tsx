@@ -8,7 +8,7 @@ export function InviteForm({ action }: { action: (prev: ActionState, form: FormD
   const [state, run] = useActionState(action, {});
   const [copied, setCopied] = useState('');
   return (
-    <section className="panel p-5">
+    <section className="panel p-pad">
       <h2>Invite someone</h2>
       <form action={run} className="mt-4 grid gap-4" noValidate>
         <div className="grid gap-4 sm:grid-cols-2">

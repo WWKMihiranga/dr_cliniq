@@ -33,3 +33,7 @@ Built for busy, non-technical people, mostly on phones.
 5. Touch targets are at least 44px. Text is at least 13px.
 6. Say what happens next in plain words. Confirm only what is hard to undo.
 7. Motion uses transform or opacity, under 250ms, off when reduced motion is set.
+8. Spacing comes from one scale in `globals.css`: `px-gutter` for page edges, `mt-section` or `mb-section` between blocks of a page, `p-pad` inside a panel. A heading has 12px (`mb-3`) under it; notices, tabs and filters have 24px (`mb-6`).
+9. Rows are `px-5 py-3.5`. A row that holds a button is `py-3`, so it comes out the same height.
+10. Forms are at most `max-w-2xl`. The top bar and the page share one container, so they share one left edge.
+11. The font is IBM Plex Sans: I, l and 1, or 0 and O, never look alike on a patient number, a dose or a price.

@@ -41,7 +41,7 @@ export default async function Page({ searchParams }: PageProps<'/clinic/cashier'
           const first = g[0];
           if (!first) return null;
           return (
-            <section key={first.session_id} className="mb-7">
+            <section key={first.session_id} className="mb-section">
               <h2 className="mb-3">
                 {first.display_name}, {when === 'earlier' ? `${showDay(first.local_date)}, ` : ''}
                 {showTime(first.start_at)}

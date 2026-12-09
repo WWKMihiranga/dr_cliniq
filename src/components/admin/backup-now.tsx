@@ -16,12 +16,12 @@ export function BackupNow({ busy }: { busy: boolean }) {
   }, [busy, router]);
   if (busy)
     return (
-      <p role="status" className="panel flex items-center gap-3 p-5 font-semibold">
+      <p role="status" className="panel flex items-center gap-3 p-pad font-semibold">
         <span className="loading loading-spinner loading-sm" aria-hidden /> Making the backup. Everyone can keep working.
       </p>
     );
   return (
-    <form action={run} className="panel grid gap-4 p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end" noValidate>
+    <form action={run} className="panel grid gap-4 p-pad sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end" noValidate>
       <Field name="note" label="Note (if any)" placeholder="Before the update" autoComplete="off" maxLength={100} state={state} />
       <Submit className="btn btn-primary" pending="Asking">
         <DatabaseBackup className="size-4" aria-hidden /> Back up now

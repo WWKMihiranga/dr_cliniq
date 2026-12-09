@@ -53,19 +53,19 @@ export default async function Page({ params }: PageProps<'/clinic/bills/[id]'>) 
         )}
         {issued && left > 0n ? <PayForm id={b.id} left={plain(left)} methods={methodsOf(b.settings)} /> : null}
       </PageHead>
-      <p className="mb-5">
+      <p className="mb-6">
         <Status tone={tone}>{text}</Status>
       </p>
       {b.settlement === 'EXCESS' ? (
-        <p className="mb-5 border-s-4 border-error ps-3">{rupees(-left)} more was paid than the bill comes to now. Give it back to the patient.</p>
+        <p className="mb-6 border-s-4 border-error ps-3">{rupees(-left)} more was paid than the bill comes to now. Give it back to the patient.</p>
       ) : null}
       {b.status === 'VOIDED' ? (
-        <p className="mb-5 border-s-4 border-error ps-3">
+        <p className="mb-6 border-s-4 border-error ps-3">
           Cancelled by {b.who(b.voided_by)}
           {b.voided_at ? `, ${showStamp(b.voided_at)}` : ''}: {b.void_reason}
         </p>
       ) : null}
-      <section className="panel mb-9" aria-label="Items">
+      <section className="panel mb-section" aria-label="Items">
         <ul className="rows">
           {b.items.map((i) => (
             <li key={i.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 px-5 py-3.5">
@@ -105,7 +105,7 @@ export default async function Page({ params }: PageProps<'/clinic/bills/[id]'>) 
         </dl>
       </section>
       {b.payments.length ? (
-        <section className="mb-9">
+        <section className="mb-section">
           <h2 className="mb-3">Payments</h2>
           <ul className="panel rows">
             {b.payments.map((p) => {
@@ -146,7 +146,7 @@ export default async function Page({ params }: PageProps<'/clinic/bills/[id]'>) 
         </section>
       ) : null}
       {b.credits.length ? (
-        <section className="mb-9">
+        <section className="mb-section">
           <h2 className="mb-3">Credit notes</h2>
           <ul className="panel rows">
             {b.credits.map((c) => (

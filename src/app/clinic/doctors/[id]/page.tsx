@@ -63,7 +63,7 @@ export default async function Page({ params, searchParams }: PageProps<'/clinic/
           The SLMC number changed, so the papers need checking again. Until then {d.display_name} cannot sign, and the number is not printed.
         </p>
       ) : null}
-      <section className="mb-9">
+      <section className="mb-section">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <h2>Weekly schedule</h2>
           {on ? (
@@ -75,7 +75,7 @@ export default async function Page({ params, searchParams }: PageProps<'/clinic/
         {schedules.length ? (
           <ul className="panel rows">
             {schedules.map((s) => (
-              <li key={s.id} className="px-5 py-4">
+              <li key={s.id} className="px-5 py-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                   <div>
                     <p className="font-semibold">
@@ -128,8 +128,8 @@ export default async function Page({ params, searchParams }: PageProps<'/clinic/
         )}
       </section>
 
-      <section className="mb-9 grid gap-6 lg:grid-cols-2">
-        <div className="panel p-5">
+      <section className="mb-section grid gap-6 lg:grid-cols-2">
+        <div className="panel p-pad">
           <h2>Papers</h2>
           <p className="mt-2 mb-4">
             <Status tone={CREDENTIAL[review][0]}>{CREDENTIAL[review][1]}</Status>
@@ -159,7 +159,7 @@ export default async function Page({ params, searchParams }: PageProps<'/clinic/
             ) : null}
           </div>
         </div>
-        <div className="panel p-5">
+        <div className="panel p-pad">
           <h2>Sign in</h2>
           {account.state === 'joined' ? <p className="mt-2 break-all text-mute">Signs in with {account.email}.</p> : null}
           {account.state === 'invited' ? <p className="mt-2 break-all text-mute">Invite sent to {account.email}. Waiting for them to join.</p> : null}

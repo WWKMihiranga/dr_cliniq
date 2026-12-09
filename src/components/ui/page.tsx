@@ -20,7 +20,8 @@ export function PageHead({
           {back.label}
         </Link>
       ) : null}
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+      {/* Buttons line up with the title, not with the middle of the title and the line under it. */}
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
         <div className="min-w-0">
           <h1 className="break-words">{title}</h1>
           {sub ? <p className="mt-1 text-mute">{sub}</p> : null}
@@ -52,7 +53,7 @@ export function Empty({ children }: { children: React.ReactNode }) {
 
 export function Notice({ children }: { children: React.ReactNode }) {
   return (
-    <p role="status" className="mb-5 border-s-4 border-success ps-3">
+    <p role="status" className="mb-6 border-s-4 border-success ps-3">
       {children}
     </p>
   );

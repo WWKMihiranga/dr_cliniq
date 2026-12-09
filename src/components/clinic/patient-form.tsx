@@ -21,7 +21,7 @@ export function PatientForm({ relationships, formKey, book, initial, editing }: 
       ['phone2', 'guardianPhone', 'noPhoneReason'].some((k) => state.errors?.[k]),
   );
   return (
-    <form action={run} className="panel grid max-w-2xl gap-5 p-5 sm:p-6" noValidate>
+    <form action={run} className="panel grid max-w-2xl gap-5 p-pad" noValidate>
       {editing ? (
         <>
           <input type="hidden" name="id" value={initial?.id} />

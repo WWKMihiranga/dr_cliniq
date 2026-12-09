@@ -11,7 +11,7 @@ One Next.js program serves the screens and the server work. A small worker handl
 | -------- | ---------------------------------------------------------------- |
 | App      | Next.js 16 (App Router), React 19, TypeScript (strict)           |
 | Database | PostgreSQL 17, Kysely, plain SQL migrations                      |
-| Screens  | Tailwind CSS 4, FlyonUI (CSS only), Lucide, Figtree              |
+| Screens  | Tailwind CSS 4, FlyonUI (CSS only), Lucide, IBM Plex Sans        |
 | Rules    | Zod for input, argon2id for passwords, TOTP for two-step sign in |
 | Tests    | Vitest, Playwright with axe, Biome                               |
 | Running  | Docker, Caddy (HTTPS)                                            |

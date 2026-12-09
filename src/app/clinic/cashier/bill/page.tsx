@@ -81,7 +81,7 @@ export default async function Page({ searchParams }: PageProps<'/clinic/cashier/
         <ul className="panel rows">
           {choices.map((c) => (
             <li key={c.id}>
-              <Link href={`${PATH}?booking=${c.id}`} className="block px-5 py-4 hover:bg-base-200">
+              <Link href={`${PATH}?booking=${c.id}`} className="block px-5 py-3.5 hover:bg-base-200">
                 <span className="block font-semibold">
                   {c.display_name}, number {c.queue_number}
                 </span>
@@ -90,7 +90,7 @@ export default async function Page({ searchParams }: PageProps<'/clinic/cashier/
             </li>
           ))}
           <li>
-            <Link href={`${PATH}?patient=${patientId}&visit=none`} className="block px-5 py-4 font-semibold hover:bg-base-200">
+            <Link href={`${PATH}?patient=${patientId}&visit=none`} className="block px-5 py-3.5 font-semibold hover:bg-base-200">
               Something else
             </Link>
           </li>

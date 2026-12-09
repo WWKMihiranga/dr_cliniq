@@ -57,14 +57,14 @@ export default async function Page({ params, searchParams }: PageProps<'/clinic/
       </PageHead>
       {fresh ? <Notice>Booked. Give the patient this number.</Notice> : null}
       {b.status === 'RESCHEDULED' && b.movedTo ? (
-        <p className="mb-5 border-s-4 border-accent ps-3">
+        <p className="mb-6 border-s-4 border-accent ps-3">
           This was moved.{' '}
           <Link href={`/clinic/bookings/${b.movedTo}`} className="textlink">
             See the new booking
           </Link>
         </p>
       ) : null}
-      <div className="panel mb-6 grid items-center gap-x-8 gap-y-2 p-6 sm:grid-cols-[auto_minmax(0,1fr)]">
+      <div className="panel mb-section grid items-center gap-x-8 gap-y-2 p-pad sm:grid-cols-[auto_minmax(0,1fr)]">
         <p className={`num text-7xl leading-none font-bold tracking-tight ${live ? '' : 'text-mute line-through'}`}>
           <span className="sr-only">Queue number </span>
           {queueLabel(b.queue_number)}
@@ -108,14 +108,14 @@ export default async function Page({ params, searchParams }: PageProps<'/clinic/
         ]}
       />
       {live ? (
-        <section className="mt-9">
-          <h2 className="mb-2">Patient’s page</h2>
-          <p className="mb-4 text-mute">The patient can follow the queue on their phone.</p>
+        <section className="mt-section">
+          <h2>Patient’s page</h2>
+          <p className="mt-1 mb-4 text-mute">The patient can follow the queue on their phone.</p>
           <CopyLink action={trackingLink} id={b.id} ask="Create link" />
         </section>
       ) : null}
       {messages.length ? (
-        <section className="mt-9">
+        <section className="mt-section">
           <h2 className="mb-3">Messages</h2>
           <MessageList rows={messages} open={user.role === 'MANAGER'} />
         </section>

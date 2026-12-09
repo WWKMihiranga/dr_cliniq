@@ -77,7 +77,7 @@ export default async function Page() {
           <Empty>You have no sessions today.</Empty>
         )}
         {open.length ? (
-          <section className="mt-9">
+          <section className="mt-section">
             <h2 className="mb-3">Not signed yet</h2>
             <ul className="panel rows">
               {open.map((v) => (
@@ -115,7 +115,7 @@ export default async function Page() {
         ) : null}
       </PageHead>
       {setup ? (
-        <section className="mb-9">
+        <section className="mb-section">
           <h2 className="mb-3">Get started</h2>
           <ol className="panel rows">
             {(

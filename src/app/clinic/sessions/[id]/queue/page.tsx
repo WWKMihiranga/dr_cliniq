@@ -35,7 +35,7 @@ export default async function Page({ params }: PageProps<'/clinic/sessions/[id]/
   const unseen = q.waiting.length + q.expected.length + q.aside.length;
 
   const row = (e: (typeof q.waiting)[number], sub: string, action: React.ReactNode) => (
-    <li key={e.id} className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2.5 sm:px-5">
+    <li key={e.id} className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:px-5">
       <span className="num text-lg font-bold">{label(e.queue_number)}</span>
       <span className="min-w-0">
         <Link href={isDoctor ? `/clinic/patients/${e.patient_id}` : `/clinic/bookings/${e.appointment_id}`} className="block font-semibold hover:underline">
@@ -56,7 +56,7 @@ export default async function Page({ params }: PageProps<'/clinic/sessions/[id]/
 
       {over ? null : (
         <section
-          className="mb-7 grid items-center gap-x-8 gap-y-5 rounded-xl bg-rail p-6 text-white sm:grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-[auto_minmax(0,1fr)_auto]"
+          className="mb-section grid items-center gap-x-8 gap-y-5 rounded-xl bg-rail p-6 text-white sm:grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-[auto_minmax(0,1fr)_auto]"
           aria-live="polite"
         >
           <p className="num text-7xl leading-none font-bold tracking-tight sm:text-8xl">{q.now ? label(q.now.queue_number) : '–'}</p>
@@ -113,7 +113,7 @@ export default async function Page({ params }: PageProps<'/clinic/sessions/[id]/
       )}
 
       {over ? null : (
-        <div className="grid items-start gap-7 lg:grid-cols-2">
+        <div className="grid items-start gap-x-6 gap-y-section lg:grid-cols-2">
           <section>
             <h2 className="mb-3">Waiting ({q.waiting.length})</h2>
             {q.waiting.length ? (
@@ -131,7 +131,7 @@ export default async function Page({ params }: PageProps<'/clinic/sessions/[id]/
             )}
             {q.aside.length ? (
               <>
-                <h2 className="mt-7 mb-3">Set aside ({q.aside.length})</h2>
+                <h2 className="mt-section mb-3">Set aside ({q.aside.length})</h2>
                 <ul className="panel rows">
                   {q.aside.map((e) =>
                     row(
@@ -168,7 +168,7 @@ export default async function Page({ params }: PageProps<'/clinic/sessions/[id]/
       )}
 
       {q.done.length ? (
-        <details className="mt-7" open={over || undefined}>
+        <details className="mt-section" open={over || undefined}>
           <summary className="min-h-11 cursor-pointer content-center font-semibold">Finished ({q.done.length})</summary>
           <ul className="panel rows mt-2">
             {q.done.map((e) =>
@@ -189,7 +189,7 @@ export default async function Page({ params }: PageProps<'/clinic/sessions/[id]/
       ) : null}
 
       {over ? null : (
-        <footer className="mt-9 flex flex-wrap gap-3 border-t border-base-300 pt-6">
+        <footer className="mt-section flex flex-wrap gap-3 border-t border-base-300 pt-6">
           {isDoctor ? null : (
             <Link href={`/clinic/bookings/new?session=${s.id}`} className="btn btn-plain">
               Book a patient

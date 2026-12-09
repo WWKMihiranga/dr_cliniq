@@ -17,7 +17,7 @@ export default async function Page() {
     <>
       <PageHead title="Settings" />
       <SettingsTabs at="/clinic/settings/notice" />
-      <section className="panel mb-8 max-w-2xl p-5 sm:p-6">
+      <section className="panel mb-section max-w-2xl p-pad">
         <h2>Tell patients about their information</h2>
         <p className="mt-2 mb-5 text-mute">
           The law asks clinics to tell patients when they take their details. Print this page with your clinic’s name and put it where patients register.
@@ -36,7 +36,7 @@ export default async function Page() {
           </p>
         )}
       </section>
-      <h2 className="mb-4">On your notice</h2>
+      <h2 className="mb-3">On your notice</h2>
       <NoticeForm initial={{ privacyContact: s.privacy_contact, recordsKept: s.records_kept, version: String(s.version) }} />
     </>
   );

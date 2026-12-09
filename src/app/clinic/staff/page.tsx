@@ -15,14 +15,14 @@ export default async function Page() {
   const [staff, invites] = await Promise.all([listStaff(user.tenantId), listInvites(user.tenantId)]);
   return (
     <>
-      <h1 className="mb-5">Staff</h1>
+      <h1 className="mb-6">Staff</h1>
       <InviteForm action={inviteStaff} />
       {invites.length ? (
-        <section className="mt-9">
+        <section className="mt-section">
           <h2 className="mb-3">Waiting to join</h2>
           <ul className="panel rows">
             {invites.map((i) => (
-              <li key={i.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+              <li key={i.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
                 <div className="min-w-0">
                   <p className="font-semibold break-all">{i.email}</p>
                   <p className="text-sm text-mute">{ROLE_LABEL[i.role]}</p>
@@ -41,11 +41,11 @@ export default async function Page() {
           </ul>
         </section>
       ) : null}
-      <section className="mt-9">
+      <section className="mt-section">
         <h2 className="mb-3">People</h2>
         <ul className="panel rows">
           {staff.map((s) => (
-            <li key={s.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-5 py-4 sm:grid-cols-[minmax(0,1fr)_7rem_9rem]">
+            <li key={s.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-5 py-3 sm:grid-cols-[minmax(0,1fr)_7rem_9rem]">
               <div className="min-w-0">
                 <p className="font-semibold">{s.name}</p>
                 <p className="text-sm break-all text-mute">

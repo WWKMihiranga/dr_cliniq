@@ -42,7 +42,7 @@ export function DetailsForm({ initial }: { initial: Values }) {
   const [state, run] = useActionState(storeDetails, { values: initial } as ActionState);
   const shown = state.ok ? { ...state, values: initial } : state;
   return (
-    <form action={run} className="grid max-w-xl gap-5" noValidate>
+    <form action={run} className="grid max-w-2xl gap-5" noValidate>
       <input type="hidden" name="version" value={initial.version} />
       <Field name="displayName" label="Clinic name" state={shown} />
       <TextArea name="address" label="Address" rows={3} state={shown} />
@@ -57,7 +57,7 @@ export function NoticeForm({ initial }: { initial: Values }) {
   const [state, run] = useActionState(storePatientNotice, { values: initial } as ActionState);
   const shown = state.ok ? { ...state, values: initial } : state;
   return (
-    <form action={run} className="grid max-w-xl gap-5" noValidate>
+    <form action={run} className="grid max-w-2xl gap-5" noValidate>
       <input type="hidden" name="version" value={initial.version} />
       <Field
         name="privacyContact"
@@ -83,7 +83,7 @@ export function BillSettingsForm({ initial }: { initial: Values }) {
   const shown = state.ok ? { ...state, values: initial } : state;
   const [tax, setTax] = useState(initial.taxRegistered === 'on');
   return (
-    <form action={run} className="grid max-w-xl gap-7" noValidate>
+    <form action={run} className="grid max-w-2xl gap-section" noValidate>
       <input type="hidden" name="version" value={initial.version} />
       <Choices name="methods" label="Payments you take" options={list(METHOD)} multiple columns="grid-cols-1 sm:grid-cols-3" state={shown} />
       <div className="panel">
@@ -127,7 +127,7 @@ export function ServiceForm({ initial, showTax }: { initial?: Values; showTax: b
     values: initial ?? { category: 'OTHER', tax: 'UNCLASSIFIED' },
   } as ActionState);
   return (
-    <form action={run} className="grid max-w-xl gap-5" noValidate>
+    <form action={run} className="grid max-w-2xl gap-5" noValidate>
       {initial ? <input type="hidden" name="id" value={initial.id} /> : null}
       <Field name="name" label="Name" placeholder="Wound dressing" autoComplete="off" state={state} />
       <Field name="price" label="Price (Rs)" inputMode="decimal" hint="Use 0 if the price is different each time." autoComplete="off" state={state} />

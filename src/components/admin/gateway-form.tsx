@@ -10,7 +10,7 @@ export function GatewayForm({ initial, keyEnd }: { initial: Record<string, strin
   const [test, check] = useActionState(testSmsGateway, {} as ActionState);
   return (
     <div className="grid max-w-2xl gap-5">
-      <form action={run} className="panel grid gap-5 p-5 sm:p-6" noValidate autoComplete="off">
+      <form action={run} className="panel grid gap-5 p-pad" noValidate autoComplete="off">
         <Choices
           name="mode"
           label="SMS is"

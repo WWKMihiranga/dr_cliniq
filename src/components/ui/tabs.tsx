@@ -13,7 +13,7 @@ export function Tabs({ items, label }: { items: { href: string; text: string; ac
       bar.current.scrollLeft = on.offsetLeft - bar.current.offsetLeft - 48;
   }, [at]);
   return (
-    <nav ref={bar} aria-label={label} className="mb-5 flex gap-6 overflow-x-auto border-b border-base-300">
+    <nav ref={bar} aria-label={label} className="mb-6 flex gap-6 overflow-x-auto border-b border-base-300">
       {items.map((i) => (
         <Link
           key={i.href}

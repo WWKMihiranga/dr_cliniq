@@ -16,7 +16,7 @@ export function SessionForm({
 }) {
   const [state, run] = useActionState(editing ? editSession : addSession, { values: initial } as ActionState);
   return (
-    <form action={run} className="panel grid max-w-2xl gap-5 p-5 sm:p-6" noValidate>
+    <form action={run} className="panel grid max-w-2xl gap-5 p-pad" noValidate>
       {editing ? (
         <>
           <input type="hidden" name="id" value={initial.id} />

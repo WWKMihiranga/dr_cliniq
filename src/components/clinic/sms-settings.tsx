@@ -22,7 +22,7 @@ export function SmsSettingsForm({ initial }: { initial: Record<string, string> }
     </label>
   );
   return (
-    <form action={run} className="grid max-w-xl gap-6" noValidate>
+    <form action={run} className="grid max-w-2xl gap-6" noValidate>
       <div className="panel">{box('enabled', 'Send SMS to patients')}</div>
       <fieldset>
         <legend className="mb-3 text-[1.1875rem] font-semibold">Send when</legend>
