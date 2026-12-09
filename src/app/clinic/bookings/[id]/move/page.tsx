@@ -47,12 +47,23 @@ export default async function Page({ params, searchParams }: PageProps<'/clinic/
   }
   const asked = one(query.from);
   const from = isDate(asked) && asked > today() ? asked : today();
+  const until = one(query.to);
+  const to = isDate(until) && until >= from ? until : undefined;
   const doctorId = query.doctor === undefined ? b.doctor_id : uuid.safeParse(one(query.doctor)).data;
-  const [rows, doctors] = await Promise.all([bookableSessions(user, { doctorId, from, except: b.session_id }), listDoctors(user, { active: true })]);
+  const [rows, doctors] = await Promise.all([bookableSessions(user, { doctorId, from, to, except: b.session_id }), listDoctors(user, { active: true })]);
   return (
     <>
       <PageHead title="Move to when?" sub={`${b.full_name}, now ${showDay(b.local_date)}`} back={{ href: `/clinic/bookings/${b.id}`, label: 'Booking' }} />
-      <SessionPicker rows={rows} doctors={doctors} action={path} hidden={{}} doctorId={doctorId} from={from} hrefFor={(s) => link(path, { session: s })} />
+      <SessionPicker
+        rows={rows}
+        doctors={doctors}
+        action={path}
+        hidden={{}}
+        doctorId={doctorId}
+        from={from}
+        to={to}
+        hrefFor={(s) => link(path, { session: s })}
+      />
     </>
   );
 }

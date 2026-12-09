@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { clinicSignIn } from '@/app/auth-actions';
 import { SignInForm } from '@/components/auth/forms';
@@ -19,19 +18,8 @@ export default async function Page({ searchParams }: PageProps<'/sign-in'>) {
         ? 'Your new password is saved. Sign in with it.'
         : 'Use your clinic email and password.';
   return (
-    <AuthFrame title="Sign in" lead={lead} photo>
-      <SignInForm action={clinicSignIn} />
-      <p className="mt-4">
-        <Link href="/forgot" className="textlink inline-block py-2">
-          Forgot your password?
-        </Link>
-      </p>
-      <p className="mt-5 text-mute">
-        New clinic?{' '}
-        <Link href="/register" className="textlink">
-          Register here
-        </Link>
-      </p>
+    <AuthFrame title="Sign in" lead={lead} other={{ ask: 'New clinic?', label: 'Register', href: '/register' }} photo wide>
+      <SignInForm action={clinicSignIn} forgot="/forgot" />
     </AuthFrame>
   );
 }

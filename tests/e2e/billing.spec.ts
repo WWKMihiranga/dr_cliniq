@@ -56,15 +56,16 @@ test('a clinic takes money: prices, cashier, bills, refunds, reports', async ({ 
   await page.goto('/clinic/settings/prices');
   await expect(page.getByText('Doctor’s fee')).toBeVisible();
   await check(page, 'p7-prices');
-  await page.getByRole('link', { name: 'Add price' }).click();
-  await page.getByLabel('Name').fill('ECG');
-  await page.getByLabel('Price (Rs)').fill('abc');
   await page.getByRole('button', { name: 'Add price' }).click();
-  await expect(page.getByText('Enter an amount, such as 1500')).toBeVisible();
-  await page.getByLabel('Price (Rs)').fill('1,250');
-  await page.getByLabel('Kind').selectOption({ label: 'Tests' });
+  const panel = page.getByRole('dialog', { name: 'Add price' });
+  await panel.getByLabel('Name').fill('ECG');
+  await panel.getByLabel('Price (Rs)').fill('abc');
+  await panel.getByRole('button', { name: 'Add price' }).click();
+  await expect(panel.getByText('Enter an amount, such as 1500')).toBeVisible();
+  await panel.getByLabel('Price (Rs)').fill('1,250');
+  await panel.getByLabel('Kind').selectOption({ label: 'Tests' });
   await check(page, 'p7-price-new');
-  await page.getByRole('button', { name: 'Add price' }).click();
+  await panel.getByRole('button', { name: 'Add price' }).click();
   await expect(page.getByRole('link', { name: /ECG/ })).toContainText('Rs 1,250.00');
   await page.goto('/clinic/settings/bills');
   await check(page, 'p7-bill-settings');
@@ -107,7 +108,8 @@ test('a clinic takes money: prices, cashier, bills, refunds, reports', async ({ 
     await page.getByLabel('Phone', { exact: true }).fill(`071 555 04${i}7`);
     await page.getByRole('button', { name: 'Save and book' }).click();
     await page.getByRole('link', { name: /Dr Ruwan Silva/ }).click();
-    await page.getByRole('button', { name: 'Book now' }).click();
+    await page.getByRole('button', { name: 'Review booking' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Book now' }).click();
     await page.getByText('Give the patient this number').waitFor();
   }
   await c.query(

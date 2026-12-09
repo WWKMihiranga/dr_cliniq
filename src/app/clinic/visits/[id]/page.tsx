@@ -10,7 +10,7 @@ import { LaterNotes, Medicines, NotesText, PastVisits, readingText } from '@/com
 import { LaterNoteForm } from '@/components/clinical/small-forms';
 import { Act } from '@/components/ui/act';
 import { Confirm } from '@/components/ui/confirm';
-import { Notice, one, PageHead } from '@/components/ui/page';
+import { Notice, one, PAPERS, PageHead } from '@/components/ui/page';
 import type { Medicine } from '@/lib/clinical-validation';
 import { HISTORY, SEX } from '@/lib/labels';
 import { ageText, showStamp } from '@/lib/time';
@@ -60,6 +60,7 @@ export default async function Page({ params, searchParams }: PageProps<'/clinic/
   return (
     <>
       {!draft && one((await searchParams).signed) === '1' ? <Notice>Signed. You can call the next patient.</Notice> : null}
+      {draft && doctor.credential_review_status !== 'VERIFIED' ? <Notice warn>{PAPERS}</Notice> : null}
       <PageHead
         title={p.full_name}
         sub={[

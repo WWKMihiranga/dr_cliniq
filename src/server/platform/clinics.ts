@@ -7,11 +7,17 @@ import { newClinicSchemaName, quoteClinicSchema, slugify } from '../db/identifie
 import { migrateClinic } from '../db/migrate';
 import type { RegistrationStatus } from '../db/types';
 import { UserError } from '../errors';
+import { mailReady, sendMail } from '../mail';
 
 export { UserError };
 
-export async function listRegistrations(status: RegistrationStatus) {
-  return (
+/** Rows per page on the admin lists. */
+export const ADMIN_PAGE = 25;
+const pageOf = (page: number | undefined) => Math.max(1, Math.floor(page ?? 1) || 1);
+
+export async function listRegistrations(status: RegistrationStatus, asked?: number) {
+  const page = pageOf(asked);
+  const [items, count] = await Promise.all([
     db()
       .selectFrom('registrations as r')
       .select(['r.id', 'r.clinic_name', 'r.owner_name', 'r.email', 'r.mobile', 'r.address', 'r.rejection_reason', 'r.created_at'])
@@ -26,19 +32,30 @@ export async function listRegistrations(status: RegistrationStatus) {
       )
       .where('r.status', '=', status)
       .orderBy('r.created_at', 'desc')
-      .limit(100)
-      .execute()
-  );
+      .orderBy('r.id')
+      .limit(ADMIN_PAGE)
+      .offset((page - 1) * ADMIN_PAGE)
+      .execute(),
+    db().selectFrom('registrations').select(sql<number>`count(*)::int`.as('n')).where('status', '=', status).executeTakeFirstOrThrow(),
+  ]);
+  return { items, total: count.n, page };
 }
 
-export async function listClinics() {
-  return db()
-    .selectFrom('tenants as t')
-    .leftJoin('registrations as r', 'r.tenant_id', 't.id')
-    .select(['t.id', 't.clinic_name', 't.status', 't.failure_reason', 't.created_at', 'r.owner_name', 'r.email', 'r.mobile', 'r.address'])
-    .orderBy('t.created_at', 'desc')
-    .limit(200)
-    .execute();
+export async function listClinics(asked?: number) {
+  const page = pageOf(asked);
+  const [items, count] = await Promise.all([
+    db()
+      .selectFrom('tenants as t')
+      .leftJoin('registrations as r', 'r.tenant_id', 't.id')
+      .select(['t.id', 't.clinic_name', 't.status', 't.failure_reason', 't.created_at', 'r.owner_name', 'r.email', 'r.mobile', 'r.address'])
+      .orderBy('t.created_at', 'desc')
+      .orderBy('t.id')
+      .limit(ADMIN_PAGE)
+      .offset((page - 1) * ADMIN_PAGE)
+      .execute(),
+    db().selectFrom('tenants').select(sql<number>`count(*)::int`.as('n')).executeTakeFirstOrThrow(),
+  ]);
+  return { items, total: count.n, page };
 }
 
 /** Builds the clinic's private schema. Safe to run again after a failure. */
@@ -119,13 +136,27 @@ export async function retryProvisioning(tenantId: string, adminId: string) {
     await audit({ actorId: adminId, tenantId: t.id, action: 'clinic.setup_failed', metadata: { reason } });
     throw new UserError('The clinic was approved but its setup did not finish. Open Clinics and try setup again.');
   }
-  await db()
+  const opened = await db()
     .updateTable('tenants')
     .set({ status: 'ACTIVE', failure_reason: null, updated_at: new Date() })
     .where('id', '=', t.id)
     .where('status', 'in', ['PROVISIONING', 'FAILED'])
-    .execute();
+    .executeTakeFirst();
   await audit({ actorId: adminId, tenantId: t.id, action: 'clinic.approved', targetType: 'tenant', targetId: t.id });
+  if (opened.numUpdatedRows > 0n) await tellOwner(t.id, t.clinic_name);
+}
+
+/** Once, when the clinic opens. Without email set up nothing is sent, as before; the admin tells them. */
+async function tellOwner(tenantId: string, clinicName: string) {
+  if (!mailReady()) return;
+  const owner = await db().selectFrom('registrations').select(['email', 'owner_name']).where('tenant_id', '=', tenantId).executeTakeFirst();
+  if (!owner) return;
+  // Not awaited: a slow mail server must not hold up the admin's page. sendMail logs its own failures.
+  void sendMail(
+    owner.email,
+    `${clinicName} is ready`,
+    `Hello ${owner.owner_name},\n\nYour clinic ${clinicName} is approved. Sign in with the email and password you chose when you registered.\n\n${process.env.APP_URL}/sign-in`,
+  );
 }
 
 export async function rejectRegistration(id: string, adminId: string, reason: string) {

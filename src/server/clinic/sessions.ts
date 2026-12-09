@@ -55,8 +55,14 @@ export async function listSessions(user: ClinicUser, f: SessionFilter) {
 export type SessionRow = Awaited<ReturnType<typeof listSessions>>[number];
 
 /** Sessions that can still take a booking, soonest first. */
-export async function bookableSessions(user: ClinicUser, opts: { doctorId?: string; from: string; except?: string }) {
-  const rows = await listSessions(user, { from: opts.from, doctorId: opts.doctorId, statuses: ['SCHEDULED', 'OPEN', 'PAUSED', 'DELAYED'], limit: 120 });
+export async function bookableSessions(user: ClinicUser, opts: { doctorId?: string; from: string; to?: string; except?: string }) {
+  const rows = await listSessions(user, {
+    from: opts.from,
+    to: opts.to,
+    doctorId: opts.doctorId,
+    statuses: ['SCHEDULED', 'OPEN', 'PAUSED', 'DELAYED'],
+    limit: 120,
+  });
   const now = new Date();
   return rows.filter((r) => r.end_at > now && r.doctor_status === 'ACTIVE' && r.id !== opts.except);
 }

@@ -155,4 +155,11 @@ export interface Platform {
     created_by: ColumnType<string | null, string | null | undefined, string | null>;
     created_at: Created;
   };
+  password_codes: {
+    user_id: string;
+    code_hash: string;
+    tries: ColumnType<number, number | undefined, number>;
+    expires_at: Date;
+    created_at: Created;
+  };
 }

@@ -79,18 +79,20 @@ test('the desk runs from adding a doctor to moving a booking', async ({ browser,
   await desk.getByRole('link', { name: 'New booking' }).click();
   await desk.getByLabel('Name, phone or patient number').fill('Kumari');
   await expect(desk.getByText('Nobody matches that.')).toBeVisible();
-  await desk.getByRole('link', { name: 'New patient' }).click();
-  await expect(desk.getByLabel('Full name')).toHaveValue('Kumari');
-  await desk.getByLabel('Full name').fill('Kumari Jayasinghe');
-  await desk.getByRole('button', { name: 'Save and book' }).click();
-  await expect(desk.getByText('Enter a phone number')).toBeVisible();
-  await expect(desk.getByLabel('Phone', { exact: true })).toBeFocused();
-  await desk.getByLabel('Phone', { exact: true }).fill('071 555 0101');
-  await desk.getByLabel('Or age, if not known').fill('54');
-  await desk.getByText('Female', { exact: true }).click();
+  await desk.getByRole('button', { name: 'New patient' }).click();
+  const panel = desk.getByRole('dialog', { name: 'New patient' });
+  await expect(panel.getByLabel('Full name')).toHaveValue('Kumari');
+  await panel.getByLabel('Full name').fill('Kumari Jayasinghe');
+  await panel.getByRole('button', { name: 'Save and book' }).click();
+  await expect(panel.getByText('Enter a phone number')).toBeVisible();
+  await expect(panel.getByLabel('Phone', { exact: true })).toBeFocused();
+  await panel.getByLabel('Phone', { exact: true }).fill('71 555 0101');
+  await panel.getByLabel('Or age, if not known').fill('54');
+  await panel.getByText('Female', { exact: true }).click();
   await check(desk, 'p4-patient-form');
-  await desk.getByRole('button', { name: 'Save and book' }).click();
-  await expect(desk.getByRole('heading', { name: 'When?' })).toBeVisible();
+  await panel.getByRole('button', { name: 'Save and book' }).click();
+  await expect(desk.getByText('Kumari Jayasinghe')).toBeVisible();
+  await expect(desk.getByText('Choose a time above.')).toBeVisible();
   await check(desk, 'p4-when');
   await desk
     .getByRole('link', { name: /Dr Nimali Perera/ })
@@ -98,7 +100,9 @@ test('the desk runs from adding a doctor to moving a booking', async ({ browser,
     .click();
   await check(desk, 'p4-confirm');
   await desk.getByText('Walked in', { exact: true }).click();
-  await desk.getByRole('button', { name: 'Book now' }).click();
+  await desk.getByRole('button', { name: 'Review booking' }).click();
+  await expect(desk.getByRole('dialog').getByText('Walked in. They are marked as arrived.')).toBeVisible();
+  await desk.getByRole('dialog').getByRole('button', { name: 'Book now' }).click();
   await expect(desk.getByText('Give the patient this number')).toBeVisible();
   await expect(desk.getByText('Queue number 001')).toBeVisible();
   await check(desk, 'p4-booked');

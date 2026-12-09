@@ -4,22 +4,64 @@ import { LegalLinks } from '@/components/legal';
 import { Logo } from '@/components/logo';
 import { ThemeToggle } from '@/components/theme';
 
-export function AuthFrame({ title, lead, photo, children }: { title: string; lead?: string; photo?: boolean; children: React.ReactNode }) {
+export function AuthFrame({
+  title,
+  lead,
+  photo,
+  wide,
+  other,
+  children,
+}: {
+  title: string;
+  lead?: React.ReactNode;
+  photo?: boolean;
+  /** Register and sign in: a wider form area and a narrower picture, so the longer form fits without scrolling. */
+  wide?: boolean;
+  /** The way to the other door, shown at the top: "Already registered? Sign in" or "New clinic? Register". */
+  other?: { ask: string; label: string; href: string };
+  children: React.ReactNode;
+}) {
+  const columns = wide ? 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]' : 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]';
+  // The header, the form and the footer share one column, so the logo, the title and the links start on one edge.
+  // The width counts the side margins, so the column shrinks to fit beside the picture on a small laptop or a tablet held sideways.
+  // Tall enough for the picture above the form (a tablet held upright), but not wide enough for it beside.
+  const tall = '[@media(min-height:56rem)]:sm:block';
+  const box = `mx-auto w-full px-gutter ${wide ? 'max-w-[calc(28rem+2*var(--gutter))] sm:max-w-[calc(40rem+2*var(--gutter))]' : 'max-w-[calc(28rem+2*var(--gutter))]'}`;
   return (
-    <div className={`min-h-dvh bg-base-100 ${photo ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]' : ''}`}>
+    <div className={`min-h-dvh bg-base-100 ${photo ? `lg:grid ${columns}` : ''}`}>
       <div className="flex min-h-dvh flex-col">
-        <header className="flex h-16 items-center justify-between px-gutter">
+        <header className={`${box} flex h-16 items-center justify-between gap-3`}>
           <Link href="/" aria-label="Home">
             <Logo />
           </Link>
-          <ThemeToggle />
+          <div className="flex items-center gap-2">
+            {other ? (
+              <p className="text-mute">
+                <span className="hidden sm:inline">{other.ask} </span>
+                <Link href={other.href} className="textlink inline-block py-3">
+                  {other.label}
+                </Link>
+              </p>
+            ) : null}
+            {/* Pulled out so the icon, not its tap area, lines up with the form's right edge. */}
+            <ThemeToggle className="-me-3" />
+          </div>
         </header>
-        <main className="mx-auto w-full max-w-md flex-1 px-gutter pt-6 pb-14 sm:box-content sm:pt-[8vh]">
+        {photo ? (
+          // A tablet held upright: the picture panel sits above the form instead of beside it, and takes the room the form does not need.
+          <div className={`${tall} relative hidden min-h-56 flex-1 border-y border-base-300 bg-base-200 lg:hidden!`}>
+            <Image src="/img/clinic.webp" alt="" fill sizes="100vw" className="object-contain p-8" />
+          </div>
+        ) : null}
+        {/* Centred beside the picture on larger screens; on a phone it starts at the top, near the keyboard. */}
+        <main
+          className={`${box} flex flex-1 flex-col pt-6 pb-10 sm:justify-center sm:py-8 ${photo ? '[@media(min-height:56rem)]:sm:flex-none lg:flex-1!' : ''}`}
+        >
           <h1>{title}</h1>
-          {lead ? <p className="mt-2 text-mute">{lead}</p> : null}
+          {lead ? <p className="mt-2 text-pretty text-mute">{lead}</p> : null}
           <div className="mt-6">{children}</div>
         </main>
-        <footer className="px-5 pb-6 text-center text-sm text-mute">
+        <footer className={`${box} pb-5 text-sm text-mute`}>
           <LegalLinks />
         </footer>
       </div>
@@ -27,7 +69,7 @@ export function AuthFrame({ title, lead, photo, children }: { title: string; lea
         <div className="sticky top-0 hidden h-dvh border-s border-base-300 bg-base-200 lg:block">
           {/* The picture fills a positioned box; a sticky parent alone is not one. */}
           <div className="relative size-full">
-            <Image src="/img/clinic.webp" alt="" fill sizes="50vw" className="object-contain p-10" />
+            <Image src="/img/clinic.webp" alt="" fill sizes="40vw" className="object-contain p-10" />
           </div>
         </div>
       ) : null}

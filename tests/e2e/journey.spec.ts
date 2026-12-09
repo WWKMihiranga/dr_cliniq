@@ -61,6 +61,10 @@ test('a clinic registers, is approved, and builds its team', async ({ browser, p
   await page.getByLabel('Email').fill(`mgr_${id}@example.com`);
   await page.getByLabel('Password', { exact: true }).fill(PASS);
   await page.getByRole('button', { name: 'Sign in' }).click();
+  // Waiting for approval is said only to someone who knows the password.
+  await expect(page.getByText('still waiting for approval')).toBeVisible();
+  await page.getByLabel('Password', { exact: true }).fill(`${PASS}x`);
+  await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByText('not right')).toBeVisible();
 
   await page.goto('/admin/clinics');

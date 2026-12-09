@@ -149,7 +149,8 @@ export async function dropSession(_: State, form: FormData) {
 // Patients
 const DESK = ['MANAGER', 'RECEPTIONIST'] as const;
 export async function addPatient(_: State, form: FormData): Promise<State> {
-  return clinicAction([...DESK], patient.and(z.object({ key: z.uuid(), after: z.literal('book').optional() })), form, async (user, input) => {
+  const then = z.object({ key: z.uuid(), after: z.literal('book').optional(), session: z.uuid().optional() });
+  return clinicAction([...DESK], patient.and(then), form, async (user, input) => {
     let id: string;
     try {
       id = await createPatient(user, input, input.key);
@@ -158,7 +159,8 @@ export async function addPatient(_: State, form: FormData): Promise<State> {
       throw error;
     }
     refresh();
-    redirect(input.after === 'book' ? `/clinic/bookings/new?patient=${id}` : `/clinic/patients/${id}`);
+    // Back to the booking, with any time already chosen there.
+    redirect(input.after === 'book' ? `/clinic/bookings/new?patient=${id}${input.session ? `&session=${input.session}` : ''}` : `/clinic/patients/${id}`);
   });
 }
 export async function editPatient(_: State, form: FormData) {

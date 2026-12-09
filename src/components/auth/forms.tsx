@@ -1,17 +1,31 @@
 'use client';
 import Link from 'next/link';
-import { useActionState } from 'react';
+import { useActionState, useState } from 'react';
 import { Field, FormMessage, Submit } from '@/components/ui/form';
 import type { ActionState } from '@/lib/action-state';
 
 type Action = (prev: ActionState, form: FormData) => Promise<ActionState>;
 
-export function SignInForm({ action }: { action: Action }) {
+export function SignInForm({ action, forgot }: { action: Action; forgot?: string }) {
   const [state, run] = useActionState(action, {});
   return (
     <form action={run} className="grid gap-5" noValidate>
       <Field name="email" label="Email" type="email" autoComplete="username" inputMode="email" state={state} />
-      <Field name="password" label="Password" type="password" autoComplete="current-password" state={state} />
+      <Field
+        name="password"
+        label="Password"
+        type="password"
+        autoComplete="current-password"
+        state={state}
+        aside={
+          forgot ? (
+            // The padding keeps a full-size tap target without making the label's line taller.
+            <Link href={forgot} className="textlink -my-3 py-3 text-sm">
+              Forgot your password?
+            </Link>
+          ) : null
+        }
+      />
       <FormMessage state={state} />
       <Submit pending="Signing in">Sign in</Submit>
     </form>
@@ -145,13 +159,55 @@ export function ResetForm({ action, token, email }: { action: Action; token: str
   );
 }
 
+/** Two presses: the passwords, then a one-time code. The passwords wait in this page, not on the server. */
 export function ChangePasswordForm({ action }: { action: Action }) {
   const [state, run] = useActionState(action, {});
+  const [draft, setDraft] = useState<{ current: string; password: string } | null>(null);
+  const asking = Boolean(state.codeFrom && draft);
+  const keep = (e: React.FormEvent<HTMLFormElement>) => {
+    if (asking) return;
+    const f = new FormData(e.currentTarget);
+    setDraft({ current: String(f.get('current') ?? ''), password: String(f.get('password') ?? '') });
+  };
+  if (asking && draft) {
+    return (
+      <form action={run} className="mt-4 grid gap-4" noValidate>
+        <input type="hidden" name="current" value={draft.current} />
+        <input type="hidden" name="password" value={draft.password} />
+        {state.message ? (
+          <p role="status" className="border-s-4 border-accent ps-3">
+            {state.message}
+          </p>
+        ) : null}
+        <Field
+          name="code"
+          label={state.codeFrom === 'app' ? 'Code from your app' : 'Code from the email'}
+          inputMode={state.codeFrom === 'app' ? 'text' : 'numeric'}
+          autoComplete="one-time-code"
+          maxLength={19}
+          hint={state.codeFrom === 'app' ? 'Or one of your recovery codes.' : undefined}
+          state={state}
+          autoFocus
+        />
+        <div className="flex flex-wrap gap-3">
+          <Submit className="btn btn-primary">Change password</Submit>
+          {state.codeFrom === 'email' ? (
+            <button type="submit" name="resend" value="1" formNoValidate className="btn btn-plain">
+              Send a new code
+            </button>
+          ) : null}
+          <button type="button" className="btn btn-plain" onClick={() => setDraft(null)}>
+            Start again
+          </button>
+        </div>
+      </form>
+    );
+  }
   return (
-    <form action={run} className="mt-4 grid gap-4" noValidate>
+    <form action={run} onSubmit={keep} className="mt-4 grid gap-4" noValidate>
       <Field name="current" label="Password now" type="password" autoComplete="current-password" state={state} />
       <Field name="password" label="New password" type="password" autoComplete="new-password" hint={RULE} state={state} />
-      <FormMessage state={state} />
+      <FormMessage state={state.codeFrom ? { ...state, message: undefined } : state} />
       <Submit className="btn btn-plain justify-self-start">Change password</Submit>
     </form>
   );

@@ -7,6 +7,8 @@ export type ActionState = {
   values?: Record<string, string>;
   link?: string;
   codes?: string[];
+  /** A password change is waiting for a code from here. */
+  codeFrom?: 'app' | 'email';
   matches?: { id: string; name: string; number: string; phone: string | null; strong: boolean; closed: boolean }[];
 };
 

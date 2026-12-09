@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { FilterDate, FilterSelect, Filters } from '@/components/ui/filters';
+import { FilterDays, FilterSelect, Filters } from '@/components/ui/filters';
 import { Empty } from '@/components/ui/page';
 import { showDay, showRange, today } from '@/lib/time';
 import type { SessionRow } from '@/server/clinic/sessions';
@@ -11,10 +11,11 @@ type Props = {
   hidden: Record<string, string | undefined>;
   doctorId?: string;
   from: string;
+  to?: string;
   hrefFor: (id: string) => string;
 };
 
-export function SessionPicker({ rows, doctors, action, hidden, doctorId, from, hrefFor }: Props) {
+export function SessionPicker({ rows, doctors, action, hidden, doctorId, from, to, hrefFor }: Props) {
   const days = [...new Set(rows.map((r) => r.local_date))];
   return (
     <>
@@ -25,7 +26,7 @@ export function SessionPicker({ rows, doctors, action, hidden, doctorId, from, h
           value={doctorId}
           options={[{ value: '', label: 'Any doctor' }, ...doctors.map((d) => ({ value: d.id, label: d.display_name }))]}
         />
-        <FilterDate name="from" label="From date" value={from} />
+        <FilterDays from={from} to={to ?? ''} />
       </Filters>
       {days.length ? (
         <div className="grid gap-6">
@@ -50,7 +51,7 @@ export function SessionPicker({ rows, doctors, action, hidden, doctorId, from, h
                     return (
                       <li key={r.id}>
                         {left ? (
-                          <Link href={hrefFor(r.id)} className={`${look} hover:bg-base-200`}>
+                          <Link href={hrefFor(r.id)} scroll={false} className={`${look} hover:bg-base-200`}>
                             {body}
                           </Link>
                         ) : (
@@ -64,7 +65,7 @@ export function SessionPicker({ rows, doctors, action, hidden, doctorId, from, h
           ))}
         </div>
       ) : (
-        <Empty>No sessions from this date. Try another doctor or date.</Empty>
+        <Empty>No sessions on these days. Try another doctor or other dates.</Empty>
       )}
     </>
   );

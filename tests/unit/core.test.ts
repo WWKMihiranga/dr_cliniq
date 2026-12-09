@@ -50,7 +50,7 @@ describe('passwords', () => {
 
 describe('contact details', () => {
   it('stores Sri Lankan mobiles one way', () => {
-    for (const v of ['077 123 4567', '+94771234567', '94 77-123-4567']) expect(mobile.parse(v)).toBe('+94771234567');
+    for (const v of ['077 123 4567', '+94771234567', '94 77-123-4567', '77 123 4567', '771234567']) expect(mobile.parse(v)).toBe('+94771234567');
     for (const v of ['0731234567', '0112345678', '123']) expect(mobile.safeParse(v).success).toBe(false);
   });
   it('lowercases email', () => expect(email.parse('  Me@Example.COM ')).toBe('me@example.com'));

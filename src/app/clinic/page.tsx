@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Figures, WaitList } from '@/components/billing/lists';
 import { SessionLine } from '@/components/clinic/session-list';
-import { Empty, PageHead } from '@/components/ui/page';
+import { Empty, Notice, PAPERS, PageHead } from '@/components/ui/page';
 import { Status } from '@/components/ui/status';
 import { dbCents, rupees } from '@/lib/money';
 import { showDay, today } from '@/lib/time';
@@ -63,6 +63,7 @@ export default async function Page() {
     const [rows, open] = await Promise.all([listSessions(user, { from: day, to: day, doctorId: doctor.id }), unsigned(user, doctor)]);
     return (
       <>
+        {doctor.credential_review_status === 'VERIFIED' ? null : <Notice warn>{PAPERS}</Notice>}
         <PageHead title={hello} sub={showDay(day)} />
         <h2 className="mb-3">Your sessions today</h2>
         {rows.length ? (

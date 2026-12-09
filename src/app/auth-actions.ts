@@ -17,8 +17,13 @@ import { accept } from '@/server/platform/staff';
 
 const WRONG = 'The email or password is not right. Please try again.';
 const BUSY = 'Too many tries. Please wait 15 minutes and try again.';
+const WAITING = 'Your clinic is still waiting for approval. We will let you know when you can sign in.';
 
-async function checkPassword(form: FormData): Promise<{ state: ActionState } | { user: { id: string; email: string } }> {
+/**
+ * A clinic still waiting for approval has no account yet, so its owner is told so, but only when the email and the
+ * password both match the request. One password check is made either way, so the reply takes the same time.
+ */
+async function checkPassword(form: FormData, clinic = false): Promise<{ state: ActionState } | { user: { id: string; email: string } }> {
   const parsed = signIn.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { state: { errors: fieldErrors(parsed.error), values: typed(form) } };
   const { email, password } = parsed.data;
@@ -27,13 +32,19 @@ async function checkPassword(form: FormData): Promise<{ state: ActionState } | {
   const perAddress = ip === 'direct' || (await allow('login-ip', ip, 60, 900));
   if (!perPerson || !perAddress) return { state: { message: BUSY, values: typed(form) } };
   const user = await db().selectFrom('users').select(['id', 'email', 'password_hash']).where('email', '=', email).where('active', '=', true).executeTakeFirst();
-  if (!(await verifyPassword(user?.password_hash, password)) || !user) return { state: { message: WRONG, values: typed(form) } };
+  const waiting =
+    clinic && !user
+      ? await db().selectFrom('registrations').select('password_hash').where('email', '=', email).where('status', '=', 'PENDING').executeTakeFirst()
+      : undefined;
+  const right = await verifyPassword(user ? user.password_hash : waiting?.password_hash, password);
+  if (right && !user && waiting) return { state: { message: WAITING, values: typed(form) } };
+  if (!right || !user) return { state: { message: WRONG, values: typed(form) } };
   await clearLimit('login', email);
   return { user };
 }
 
 export async function clinicSignIn(_: ActionState, form: FormData): Promise<ActionState> {
-  const result = await checkPassword(form);
+  const result = await checkPassword(form, true);
   if ('state' in result) return result.state;
   const m = await db()
     .selectFrom('memberships as m')

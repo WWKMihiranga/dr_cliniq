@@ -2,12 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { approve, reactivate, reject, retrySetup, suspend } from '@/app/admin/actions';
 import { Confirm } from '@/components/ui/confirm';
+import { one, Pager } from '@/components/ui/page';
 import { Status } from '@/components/ui/status';
 import { Tabs } from '@/components/ui/tabs';
 import { legalReady } from '@/config/legal';
 import { requireAdmin } from '@/server/auth/session';
 import type { TenantStatus } from '@/server/db/types';
-import { listClinics, listRegistrations } from '@/server/platform/clinics';
+import { ADMIN_PAGE, listClinics, listRegistrations } from '@/server/platform/clinics';
 
 export const metadata: Metadata = { title: 'Clinics' };
 
@@ -35,13 +36,18 @@ function Facts({ owner, email, mobile, address }: { owner: string | null; email:
 
 export default async function Page({ searchParams }: PageProps<'/admin/clinics'>) {
   await requireAdmin();
-  const tab = (await searchParams).show;
+  const query = await searchParams;
+  const tab = one(query.show);
   const view = tab === 'clinics' || tab === 'rejected' ? tab : 'requests';
-  const [requests, clinics, rejected] = await Promise.all([
-    listRegistrations('PENDING'),
-    view === 'clinics' ? listClinics() : [],
-    view === 'rejected' ? listRegistrations('REJECTED') : [],
+  const asked = Number(one(query.page)) || 1;
+  const none = { items: [], total: 0, page: 1 };
+  const [waiting, opened, refused] = await Promise.all([
+    listRegistrations('PENDING', view === 'requests' ? asked : 1),
+    view === 'clinics' ? listClinics(asked) : none,
+    view === 'rejected' ? listRegistrations('REJECTED', asked) : none,
   ]);
+  const [requests, clinics, rejected] = [waiting.items, opened.items, refused.items];
+  const shown = view === 'clinics' ? opened : view === 'rejected' ? refused : waiting;
   return (
     <>
       <h1 className="mb-6">Clinics</h1>
@@ -53,7 +59,7 @@ export default async function Page({ searchParams }: PageProps<'/admin/clinics'>
       <Tabs
         label="Clinic lists"
         items={[
-          { href: '/admin/clinics', text: `New requests (${requests.length})`, active: view === 'requests' },
+          { href: '/admin/clinics', text: `New requests (${waiting.total})`, active: view === 'requests' },
           { href: '/admin/clinics?show=clinics', text: 'Clinics', active: view === 'clinics' },
           { href: '/admin/clinics?show=rejected', text: 'Rejected', active: view === 'rejected' },
         ]}
@@ -161,6 +167,7 @@ export default async function Page({ searchParams }: PageProps<'/admin/clinics'>
           {rejected.length === 0 ? <li className="p-8 text-center text-mute">Nothing has been rejected.</li> : null}
         </ul>
       ) : null}
+      <Pager path="/admin/clinics" query={{ show: view === 'requests' ? undefined : view }} page={shown.page} total={shown.total} size={ADMIN_PAGE} />
     </>
   );
 }

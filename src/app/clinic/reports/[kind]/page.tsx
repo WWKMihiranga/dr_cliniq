@@ -5,7 +5,7 @@ import { Figures } from '@/components/billing/lists';
 import { ReportTable } from '@/components/billing/report-table';
 import { ReportTabs } from '@/components/billing/report-tabs';
 import { FilterDays, FilterSelect, Filters } from '@/components/ui/filters';
-import { Empty, link, one, PageHead } from '@/components/ui/page';
+import { Empty, link, one, PageHead, Pager } from '@/components/ui/page';
 import { METHOD } from '@/lib/labels';
 import { rupees } from '@/lib/money';
 import { isReport, REPORTS, reportsFor } from '@/lib/reports';
@@ -32,6 +32,10 @@ export default async function Page({ params, searchParams }: PageProps<'/clinic/
   const [r, people] = await Promise.all([buildReport(user, kind, { ...range, method, by }, 'screen'), kind === 'money' ? takers(user) : []]);
   const path = `/clinic/reports/${kind}`;
   const keep = { ...range, method, by };
+  // The rows are already loaded for the screen, so a page is only a slice of them.
+  const last = Math.max(1, Math.ceil(r.rows.length / SHOWN));
+  const page = Math.min(last, Math.max(1, Math.floor(Number(one(query.page))) || 1));
+  const slice = { ...r, rows: r.rows.slice((page - 1) * SHOWN, page * SHOWN) };
   return (
     <>
       <PageHead title="Reports" sub={showRangeOfDays(range.from, range.to)} />
@@ -70,12 +74,11 @@ export default async function Page({ params, searchParams }: PageProps<'/clinic/
               <Printer className="size-4" aria-hidden /> Print or PDF
             </a>
           </div>
-          <ReportTable r={r} most={SHOWN} />
-          {r.rows.length > SHOWN ? (
+          <ReportTable r={slice} />
+          <Pager path={path} query={keep} page={page} total={r.rows.length} size={SHOWN} />
+          {r.cut ? (
             <p className="mt-3 text-mute">
-              Showing the first {SHOWN} of {r.cut ? 'more than ' : ''}
-              {r.rows.length.toLocaleString('en')}. The files have them all
-              {r.cut ? `, up to ${r.rows.length.toLocaleString('en')}. Choose fewer days to see the rest` : ''}.
+              There are more than {r.rows.length.toLocaleString('en')} rows. The screen and the files stop there. Choose fewer days to see the rest.
             </p>
           ) : null}
         </>

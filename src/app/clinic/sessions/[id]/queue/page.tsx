@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
@@ -51,7 +52,15 @@ export default async function Page({ params }: PageProps<'/clinic/sessions/[id]/
     <>
       {over ? null : <LiveRefresh url={`/api/live/session/${s.id}`} />}
       <PageHead title={s.display_name} sub={`${showRange(s.start_at, s.end_at)}, ${q.seen} of ${q.total} seen`} back={{ href: '/clinic', label: 'Home' }}>
-        <Status tone={SESSION[s.status][0]}>{SESSION[s.status][1]}</Status>
+        <span className="flex min-h-11 items-center">
+          <Status tone={SESSION[s.status][0]}>{SESSION[s.status][1]}</Status>
+        </span>
+        {/* At the top, so a walk-in can be booked without scrolling past the whole queue. */}
+        {over || isDoctor ? null : (
+          <Link href={`/clinic/bookings/new?session=${s.id}`} className="btn btn-plain">
+            <Plus className="size-4" aria-hidden /> Book a patient
+          </Link>
+        )}
       </PageHead>
 
       {over ? null : (
@@ -190,11 +199,6 @@ export default async function Page({ params }: PageProps<'/clinic/sessions/[id]/
 
       {over ? null : (
         <footer className="mt-section flex flex-wrap gap-3 border-t border-base-300 pt-6">
-          {isDoctor ? null : (
-            <Link href={`/clinic/bookings/new?session=${s.id}`} className="btn btn-plain">
-              Book a patient
-            </Link>
-          )}
           {open ? (
             <Act action={sessionStep} hidden={{ id: s.id, move: 'pause' }}>
               Short break

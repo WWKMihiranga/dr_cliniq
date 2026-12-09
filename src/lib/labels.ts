@@ -21,7 +21,7 @@ export const SESSION: Record<SessionStatus, [Tone, string]> = {
   OPEN: ['good', 'Open'],
   PAUSED: ['wait', 'Paused'],
   DELAYED: ['wait', 'Delayed'],
-  CLOSED: ['off', 'Finished'],
+  CLOSED: ['bad', 'Finished'],
   CANCELLED: ['bad', 'Cancelled'],
 };
 export const BOOKING: Record<BookingStatus, [Tone, string]> = { CONFIRMED: ['good', 'Booked'], CANCELLED: ['bad', 'Cancelled'], RESCHEDULED: ['off', 'Moved'] };

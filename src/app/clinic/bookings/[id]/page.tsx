@@ -37,7 +37,7 @@ export default async function Page({ params, searchParams }: PageProps<'/clinic/
             <Confirm
               trigger="Cancel booking"
               title="Cancel this booking?"
-              body={`${b.full_name}, ${showDay(b.local_date)}. The number ${queueLabel(b.queue_number)} is not given to anyone else.`}
+              body={`Are you sure? ${b.full_name}, ${showDay(b.local_date)}, number ${queueLabel(b.queue_number)}. The number is not given to anyone else.`}
               reason="Why?"
               confirm="Cancel booking"
               danger

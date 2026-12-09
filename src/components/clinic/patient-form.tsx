@@ -6,9 +6,9 @@ import { Field, FormMessage, Submit } from '@/components/ui/form';
 import { Choices, Select, TextArea } from '@/components/ui/inputs';
 import type { ActionState } from '@/lib/action-state';
 
-type Props = { relationships: { name: string }[]; formKey?: string; book?: boolean; initial?: Record<string, string>; editing?: boolean };
+type Props = { relationships: { name: string }[]; formKey?: string; book?: boolean; session?: string; initial?: Record<string, string>; editing?: boolean };
 
-export function PatientForm({ relationships, formKey, book, initial, editing }: Props) {
+export function PatientForm({ relationships, formKey, book, session, initial, editing }: Props) {
   const [state, run] = useActionState(editing ? editPatient : addPatient, { values: initial } as ActionState);
   const v = state.values ?? {};
   const more = Boolean(
@@ -31,10 +31,11 @@ export function PatientForm({ relationships, formKey, book, initial, editing }: 
         <>
           <input type="hidden" name="key" value={formKey} />
           {book ? <input type="hidden" name="after" value="book" /> : null}
+          {book && session ? <input type="hidden" name="session" value={session} /> : null}
         </>
       )}
       <Field name="fullName" label="Full name" state={state} autoComplete="off" />
-      <Field name="phone" label="Phone" type="tel" inputMode="tel" placeholder="077 123 4567" state={state} autoComplete="off" />
+      <Field name="phone" label="Phone" type="tel" inputMode="tel" country="+94" placeholder="77 123 4567" state={state} autoComplete="off" />
       <div className="grid gap-5 sm:grid-cols-2">
         <Field name="dateOfBirth" label="Date of birth" type="date" state={state} />
         <Field name="age" label="Or age, if not known" type="number" inputMode="numeric" min={0} max={130} state={state} />
@@ -55,7 +56,7 @@ export function PatientForm({ relationships, formKey, book, initial, editing }: 
         <div className="grid gap-5 pt-3">
           <div className="grid gap-5 sm:grid-cols-2">
             <Field name="preferredName" label="Called by" state={state} autoComplete="off" />
-            <Field name="phone2" label="Second phone" type="tel" inputMode="tel" state={state} autoComplete="off" />
+            <Field name="phone2" label="Second phone" type="tel" inputMode="tel" country="+94" state={state} autoComplete="off" />
             <Field name="guardianName" label="Guardian’s name" state={state} autoComplete="off" />
             <Select
               name="guardianRelationship"
@@ -64,7 +65,7 @@ export function PatientForm({ relationships, formKey, book, initial, editing }: 
               options={relationships.map((r) => ({ value: r.name, label: r.name }))}
               state={state}
             />
-            <Field name="guardianPhone" label="Guardian’s mobile" type="tel" inputMode="tel" state={state} autoComplete="off" />
+            <Field name="guardianPhone" label="Guardian’s mobile" type="tel" inputMode="tel" country="+94" state={state} autoComplete="off" />
           </div>
           <TextArea name="address" label="Address" state={state} />
           <Field name="noPhoneReason" label="If there is no phone, why?" state={state} autoComplete="off" />
@@ -78,7 +79,10 @@ export function PatientForm({ relationships, formKey, book, initial, editing }: 
           <ul className="grid gap-1">
             {state.matches.map((m) => (
               <li key={m.id}>
-                <Link href={book && !m.closed ? `/clinic/bookings/new?patient=${m.id}` : `/clinic/patients/${m.id}`} className="textlink inline-block py-1.5">
+                <Link
+                  href={book && !m.closed ? `/clinic/bookings/new?patient=${m.id}${session ? `&session=${session}` : ''}` : `/clinic/patients/${m.id}`}
+                  className="textlink inline-block py-1.5"
+                >
                   {m.name}
                 </Link>{' '}
                 <span className="num text-sm text-mute">

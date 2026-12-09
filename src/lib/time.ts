@@ -21,6 +21,8 @@ const utc = (iso: string) => new Date(`${iso}T00:00:00Z`);
 export const isDate = (v: unknown): v is string =>
   typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(utc(v).getTime()) && utc(v).toISOString().startsWith(v);
 export const today = () => isoDay.format(new Date());
+/** The clinic's calendar day of a moment, as 2026-12-09. */
+export const dayOf = (d: Date) => isoDay.format(d);
 export const addDays = (iso: string, n: number) => new Date(utc(iso).getTime() + n * 86_400_000).toISOString().slice(0, 10);
 export const weekday = (iso: string) => utc(iso).getUTCDay();
 /** Monday of the week. */

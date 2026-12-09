@@ -1,13 +1,17 @@
+import { randomUUID } from 'node:crypto';
 import { Plus } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { PatientForm } from '@/components/clinic/patient-form';
 import { Filters, SearchInput } from '@/components/ui/filters';
 import { Empty, one, PageHead, Pager } from '@/components/ui/page';
+import { SidePanel } from '@/components/ui/side-panel';
 import { Tabs } from '@/components/ui/tabs';
 import { SEX } from '@/lib/labels';
 import { showPhone } from '@/lib/phone';
 import { ageText } from '@/lib/time';
 import { requireClinic } from '@/server/auth/session';
+import { catalog } from '@/server/clinic/doctors';
 import { PAGE, searchPatients } from '@/server/clinic/patients';
 
 export const metadata: Metadata = { title: 'Patients' };
@@ -18,15 +22,26 @@ export default async function Page({ searchParams }: PageProps<'/clinic/patients
   const query = await searchParams;
   const q = one(query.q);
   const closed = one(query.show) === 'closed';
-  const { items, total, page } = await searchPatients(user, { q, closed, page: Number(one(query.page)) || 1 });
   const desk = user.role === 'MANAGER' || user.role === 'RECEPTIONIST';
+  const [{ items, total, page }, relationships] = await Promise.all([
+    searchPatients(user, { q, closed, page: Number(one(query.page)) || 1 }),
+    desk ? catalog('relationship') : [],
+  ]);
   return (
     <>
       <PageHead title="Patients">
         {desk ? (
-          <Link href="/clinic/patients/new" className="btn btn-primary">
-            <Plus className="size-4" aria-hidden /> Add patient
-          </Link>
+          <SidePanel
+            title="Add patient"
+            triggerClass="btn btn-primary"
+            trigger={
+              <>
+                <Plus className="size-4" aria-hidden /> Add patient
+              </>
+            }
+          >
+            <PatientForm formKey={randomUUID()} relationships={relationships} />
+          </SidePanel>
         ) : null}
       </PageHead>
       {desk ? (

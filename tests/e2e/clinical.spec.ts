@@ -52,7 +52,8 @@ test('a doctor sees a patient: queue, notes, allergies, prescription, print', as
     await page.getByLabel('Phone', { exact: true }).fill(`071 555 03${i}7`);
     await page.getByRole('button', { name: 'Save and book' }).click();
     await page.getByRole('link', { name: /Dr Ruwan Silva/ }).click();
-    await page.getByRole('button', { name: 'Book now' }).click();
+    await page.getByRole('button', { name: 'Review booking' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Book now' }).click();
     await page.getByText('Give the patient this number').waitFor();
   }
 
@@ -117,7 +118,8 @@ test('a doctor sees a patient: queue, notes, allergies, prescription, print', as
   await expect(tab.getByText('changed somewhere else')).toBeVisible();
   await tab.close({ runBeforeUnload: false });
 
-  // Signing: papers first, then a complete prescription
+  // Signing: papers first, then a complete prescription. The doctor is told before they try.
+  await expect(doc.getByText('has not checked your papers yet')).toBeVisible();
   const sign = async () => {
     await doc.getByRole('button', { name: 'Sign and finish' }).click();
     await doc.getByRole('dialog').getByRole('button', { name: 'Sign', exact: true }).click();

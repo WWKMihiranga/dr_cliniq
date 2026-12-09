@@ -7,6 +7,7 @@ import { audit } from '@/server/audit';
 import { disableMfa, verifyMfa } from '@/server/auth/mfa';
 import { confirmPassword, givePass } from '@/server/auth/pass';
 import { hashPassword, verifyPassword } from '@/server/auth/password';
+import { checkCode, codeSource, emailCode } from '@/server/auth/password-code';
 import { allow } from '@/server/auth/rate-limit';
 import { staffLink, staffTwoStepOff } from '@/server/auth/reset';
 import { requireClinic } from '@/server/auth/session';
@@ -88,6 +89,9 @@ export async function endStaffTwoStep(_: ActionState, form: FormData) {
   return change(form, staffTwoStepOff);
 }
 
+/** k•••@example.com: enough to know which inbox, not enough to read out. */
+const maskEmail = (email: string) => email.replace(/^(.)[^@]*/, '$1•••');
+
 export async function changePassword(_: ActionState, form: FormData): Promise<ActionState> {
   const user = await requireClinic();
   const parsed = newPassword.safeParse(Object.fromEntries(form));
@@ -95,6 +99,19 @@ export async function changePassword(_: ActionState, form: FormData): Promise<Ac
   const check = await confirmPassword(user.userId, parsed.data.current);
   if (check === 'wait') return { message: 'Too many tries. Please wait 15 minutes.' };
   if (check === 'wrong') return { errors: { current: 'That password is not right' } };
+  // A one-time code as well, from the authenticator app or by email. Without either, the password alone is enough, as before.
+  const from = await codeSource(user.userId);
+  if (from) {
+    const code = String(form.get('code') ?? '').trim();
+    if (!code || form.get('resend')) {
+      if (from === 'app') return { codeFrom: from, message: 'Enter the 6-digit code from your authenticator app.' };
+      const sent = await emailCode(user.userId, user.email, user.name);
+      if (sent === 'wait') return { codeFrom: from, message: 'Too many codes asked for. Please wait an hour.' };
+      if (sent === 'failed') return { message: 'We could not send the email. Please try again in a few minutes.' };
+      return { codeFrom: from, message: `We emailed a 6-digit code to ${maskEmail(user.email)}. It works for 10 minutes.` };
+    }
+    if (!(await checkCode(user.userId, from, code))) return { codeFrom: from, errors: { code: 'That code is not right, or it has run out' } };
+  }
   await db()
     .updateTable('users')
     .set({ password_hash: await hashPassword(parsed.data.password), updated_at: new Date() })

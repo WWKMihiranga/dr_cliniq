@@ -44,8 +44,9 @@ export function Confirm({ trigger, triggerLabel, triggerClass = 'btn btn-plain',
           ) : null}
           <FormMessage state={state} />
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            {/* "Cancel" beside "Cancel booking" reads as the same thing, so a cancelling dialog says Go back. */}
             <button type="button" className="btn btn-plain" onClick={() => ref.current?.close()}>
-              Cancel
+              {/^cancel/i.test(confirm) ? 'Go back' : 'Cancel'}
             </button>
             <Submit className={danger ? 'btn btn-danger' : 'btn btn-primary'}>{confirm}</Submit>
           </div>

@@ -1,13 +1,15 @@
 import { Plus } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { DoctorForm } from '@/components/clinic/doctor-forms';
 import { Filters, SearchInput } from '@/components/ui/filters';
 import { Empty, one, PageHead } from '@/components/ui/page';
+import { SidePanel } from '@/components/ui/side-panel';
 import { Status } from '@/components/ui/status';
 import { Tabs } from '@/components/ui/tabs';
 import { CREDENTIAL } from '@/lib/labels';
 import { requireClinic } from '@/server/auth/session';
-import { listDoctors } from '@/server/clinic/doctors';
+import { catalog, listDoctors } from '@/server/clinic/doctors';
 
 export const metadata: Metadata = { title: 'Doctors' };
 
@@ -16,13 +18,25 @@ export default async function Page({ searchParams }: PageProps<'/clinic/doctors'
   const query = await searchParams;
   const off = one(query.show) === 'off';
   const q = one(query.q);
-  const doctors = await listDoctors(user, { active: !off, q });
+  const [doctors, specializations, qualifications] = await Promise.all([
+    listDoctors(user, { active: !off, q }),
+    catalog('specialization'),
+    catalog('qualification'),
+  ]);
   return (
     <>
       <PageHead title="Doctors">
-        <Link href="/clinic/doctors/new" className="btn btn-primary">
-          <Plus className="size-4" aria-hidden /> Add doctor
-        </Link>
+        <SidePanel
+          title="Add doctor"
+          triggerClass="btn btn-primary"
+          trigger={
+            <>
+              <Plus className="size-4" aria-hidden /> Add doctor
+            </>
+          }
+        >
+          <DoctorForm specializations={specializations} qualifications={qualifications} />
+        </SidePanel>
       </PageHead>
       <Tabs
         label="Doctors"

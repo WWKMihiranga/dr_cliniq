@@ -13,7 +13,7 @@ import { Confirm } from '@/components/ui/confirm';
 import { Empty, Facts, PageHead } from '@/components/ui/page';
 import { HISTORY, SEX } from '@/lib/labels';
 import { showPhone } from '@/lib/phone';
-import { ageText, showDay, showStamp } from '@/lib/time';
+import { ageText, dayOf, showDay, showStamp } from '@/lib/time';
 import { uuid } from '@/lib/validation';
 import { requireClinic } from '@/server/auth/session';
 import { listBills } from '@/server/billing/bills';
@@ -180,12 +180,27 @@ export default async function Page({ params }: PageProps<'/clinic/patients/[id]'
             ) : null}
           </div>
           {bills.items.length ? <BillList rows={bills.items} names={false} /> : <Empty>No bills yet.</Empty>}
+          {bills.totals.n > bills.items.length ? (
+            // Bills cannot be older than the record, so the list starts there instead of at the usual last 30 days.
+            <Link href={`/clinic/bills?q=${p.patient_number}&from=${dayOf(p.created_at)}`} className="textlink mt-2 inline-block py-2">
+              See all {bills.totals.n}
+            </Link>
+          ) : null}
         </section>
       ) : null}
       {messages?.items.length ? (
         <section className="mt-section">
           <h2 className="mb-3">Messages</h2>
           <MessageList rows={messages.items.slice(0, 10)} open={user.role === 'MANAGER'} />
+          {messages.totals.total > 10 ? (
+            user.role === 'MANAGER' ? (
+              <Link href={`/clinic/messages?patient=${p.id}&from=${dayOf(p.created_at)}`} className="textlink mt-2 inline-block py-2">
+                See all {messages.totals.total}
+              </Link>
+            ) : (
+              <p className="mt-2 text-sm text-mute">The latest 10 of {messages.totals.total}.</p>
+            )
+          ) : null}
         </section>
       ) : null}
       {history ? (

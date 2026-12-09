@@ -1,10 +1,12 @@
 import { Plus } from 'lucide-react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { MonthGrid, monthFrom } from '@/components/clinic/month-grid';
+import { SessionForm } from '@/components/clinic/session-forms';
 import { SessionDays } from '@/components/clinic/session-list';
 import { Stepper } from '@/components/clinic/stepper';
-import { FilterSelect, Filters, MoreFilters } from '@/components/ui/filters';
+import { DoctorFilter, FilterSelect, Filters, MoreFilters } from '@/components/ui/filters';
 import { Empty, link, one, PageHead } from '@/components/ui/page';
+import { SidePanel } from '@/components/ui/side-panel';
 import { Tabs } from '@/components/ui/tabs';
 import { SESSION } from '@/lib/labels';
 import { addDays, isDate, monthStart, shiftMonth, showDay, showMonth, today, weekStart } from '@/lib/time';
@@ -28,16 +30,38 @@ export default async function Page({ searchParams }: PageProps<'/clinic/sessions
   const askedStatus = one(query.status);
   const status = askedStatus && askedStatus in SESSION ? (askedStatus as SessionStatus) : undefined;
   const keep = { doctor: doctorId, status, view: month ? 'month' : undefined };
-  const from = month ? weekStart(monthStart(day)) : weekStart(day);
+  const from = month ? monthFrom(day) : weekStart(day);
   const to = month ? addDays(from, 41) : addDays(from, 6);
   const [rows, doctors] = await Promise.all([listSessions(user, { from, to, doctorId, statuses: status ? [status] : LIVE, limit: 1500 }), listDoctors(user)]);
+  const working = doctors.filter((d) => d.status === 'ACTIVE');
+  // A new session starts on the day being looked at, or today if that has passed.
+  const firstDay = isDate(day) && day > today() ? day : today();
   return (
     <>
       <PageHead title="Sessions">
         {user.role === 'MANAGER' ? (
-          <Link href={link('/clinic/sessions/new', { date: day >= today() ? day : undefined, doctor: doctorId })} className="btn btn-primary">
-            <Plus className="size-4" aria-hidden /> Add session
-          </Link>
+          <SidePanel
+            title="Add session"
+            sub="For one day only. Regular hours are easier as a weekly schedule on the doctor’s page."
+            triggerClass="btn btn-primary"
+            trigger={
+              <>
+                <Plus className="size-4" aria-hidden /> Add session
+              </>
+            }
+          >
+            <SessionForm
+              doctors={working.map((d) => ({ value: d.id, label: d.display_name }))}
+              initial={{
+                doctorId: doctorId ?? (working.length === 1 ? (working[0]?.id ?? '') : ''),
+                date: firstDay,
+                startTime: '',
+                endTime: '',
+                capacity: '20',
+                minutesEach: '10',
+              }}
+            />
+          </SidePanel>
         ) : null}
       </PageHead>
       <Tabs
@@ -48,13 +72,8 @@ export default async function Page({ searchParams }: PageProps<'/clinic/sessions
         ]}
       />
       <Filters action={PATH} hidden={{ view: keep.view, d: day }}>
-        <MoreFilters active={Boolean(doctorId || status)}>
-          <FilterSelect
-            name="doctor"
-            label="Doctor"
-            value={doctorId}
-            options={[{ value: '', label: 'All doctors' }, ...doctors.map((d) => ({ value: d.id, label: d.display_name }))]}
-          />
+        <DoctorFilter doctors={doctors} value={doctorId} />
+        <MoreFilters active={Boolean(status)}>
           <FilterSelect
             name="status"
             label="Status"
@@ -72,44 +91,7 @@ export default async function Page({ searchParams }: PageProps<'/clinic/sessions
             next={link(PATH, { ...keep, d: shiftMonth(day, 1) })}
             now={monthStart(day) === monthStart(today()) ? undefined : link(PATH, keep)}
           />
-          <div className="panel overflow-hidden">
-            <div className="grid grid-cols-7 border-b border-base-300 text-center text-sm text-mute" aria-hidden>
-              {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((w) => (
-                <span key={w} className="py-2">
-                  {w}
-                </span>
-              ))}
-            </div>
-            <div className="grid grid-cols-7">
-              {Array.from({ length: 42 }, (_, i) => addDays(from, i)).map((d) => {
-                const mine = rows.filter((r) => r.local_date === d);
-                const other = monthStart(d) !== monthStart(day);
-                return (
-                  <Link
-                    key={d}
-                    href={link(PATH, { ...keep, view: undefined, d })}
-                    aria-label={`${showDay(d)}, ${mine.length} session${mine.length === 1 ? '' : 's'}`}
-                    className={`min-h-17 border-e border-b border-base-300 p-1.5 hover:bg-base-200 sm:min-h-26 sm:p-2 [&:nth-child(7n)]:border-e-0 [&:nth-child(n+36)]:border-b-0 ${other ? 'bg-base-200 text-mute' : ''}`}
-                  >
-                    <span
-                      className={`num grid size-7 place-items-center rounded-full text-sm ${d === today() ? 'bg-primary font-bold text-primary-content' : ''}`}
-                    >
-                      {Number(d.slice(8))}
-                    </span>
-                    {mine.length ? <span className="mt-1 block text-center text-sm font-bold sm:hidden">{mine.length}</span> : null}
-                    <span className="mt-1 hidden gap-0.5 text-[0.8125rem] leading-snug sm:grid">
-                      {mine.slice(0, 2).map((m) => (
-                        <span key={m.id} className="truncate">
-                          {m.display_name}
-                        </span>
-                      ))}
-                      {mine.length > 2 ? <span className="text-mute">{mine.length - 2} more</span> : null}
-                    </span>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
+          <MonthGrid day={day} rows={rows} show="doctor" hrefFor={(d) => link(PATH, { ...keep, view: undefined, d })} />
         </>
       ) : (
         <>

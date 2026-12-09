@@ -66,6 +66,7 @@ export async function closeForgotten(): Promise<number> {
 export async function tidy() {
   await db().deleteFrom('rate_limits').where('window_start', '<', sql<Date>`now() - interval '2 days'`).execute();
   await db().deleteFrom('password_resets').where('expires_at', '<', sql<Date>`now() - interval '30 days'`).execute();
+  await db().deleteFrom('password_codes').where('expires_at', '<', sql<Date>`now()`).execute();
   await db().deleteFrom('tracking_tokens').where('expires_at', '<', sql<Date>`now() - interval '30 days'`).execute();
   await db().deleteFrom('sessions').where('expires_at', '<', sql<Date>`now() - interval '30 days'`).execute();
 }

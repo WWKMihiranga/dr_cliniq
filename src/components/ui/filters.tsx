@@ -1,7 +1,7 @@
 'use client';
-import { Search, SlidersHorizontal } from 'lucide-react';
+import { Search, SlidersHorizontal, X } from 'lucide-react';
 import Form from 'next/form';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 /** Filters live in the address, so Back and sharing work. Choices apply at once; typing waits a moment. */
 export function Filters({ action, children, hidden = {} }: { action: string; children: React.ReactNode; hidden?: Record<string, string | undefined> }) {
@@ -89,5 +89,113 @@ export function MoreFilters({ active, children }: { active: boolean; children: R
       </button>
       <div className={open ? 'grid gap-3 sm:contents' : 'hidden sm:contents'}>{children}</div>
     </>
+  );
+}
+
+/** Type part of a doctor's name and pick one. The choice applies at once; clearing it shows every doctor again. */
+export function DoctorFilter({ doctors, value, name = 'doctor' }: { doctors: { id: string; display_name: string }[]; value?: string; name?: string }) {
+  const id = useId();
+  const box = useRef<HTMLInputElement>(null);
+  const picked = doctors.find((d) => d.id === value);
+  const [text, setText] = useState(picked?.display_name ?? '');
+  const [open, setOpen] = useState(false);
+  const [at, setAt] = useState(0);
+  const words = text.trim().toLowerCase();
+  // While the chosen name is shown, the whole list is offered again.
+  const shown = !words || words === picked?.display_name.toLowerCase() ? doctors : doctors.filter((d) => d.display_name.toLowerCase().includes(words));
+  const choose = (doctor?: { id: string; display_name: string }) => {
+    const form = box.current?.form;
+    const hidden = form?.elements.namedItem(name) as HTMLInputElement | null;
+    setText(doctor?.display_name ?? '');
+    setOpen(false);
+    if (hidden && hidden.value !== (doctor?.id ?? '')) {
+      hidden.value = doctor?.id ?? '';
+      form?.requestSubmit();
+    }
+  };
+  return (
+    <div className="relative sm:max-w-60 sm:min-w-48 sm:flex-1">
+      <input type="hidden" name={name} defaultValue={value ?? ''} />
+      <input
+        ref={box}
+        type="text"
+        role="combobox"
+        aria-label="Doctor"
+        aria-expanded={open}
+        aria-controls={`${id}-list`}
+        aria-autocomplete="list"
+        aria-activedescendant={open && shown[at] ? `${id}-${shown[at].id}` : undefined}
+        placeholder="All doctors"
+        autoComplete="off"
+        value={text}
+        className={`input ${text ? 'pe-11' : ''}`}
+        onChange={(e) => {
+          // Typing only narrows the list; the filters change when a doctor is picked.
+          e.stopPropagation();
+          setText(e.target.value);
+          setAt(0);
+          setOpen(true);
+        }}
+        onFocus={() => setOpen(true)}
+        onBlur={() => {
+          setOpen(false);
+          setText(picked?.display_name ?? '');
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            setOpen(true);
+            setAt((i) => (shown.length ? (i + (e.key === 'ArrowDown' ? 1 : -1) + shown.length) % shown.length : 0));
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (open && shown[at]) choose(shown[at]);
+            else if (!text.trim()) choose();
+          } else if (e.key === 'Escape') {
+            setOpen(false);
+            setText(picked?.display_name ?? '');
+          }
+        }}
+      />
+      {text ? (
+        <button
+          type="button"
+          aria-label="Show all doctors"
+          className="absolute inset-y-0 end-0 grid w-11 cursor-pointer place-items-center text-mute hover:text-base-content"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => choose()}
+        >
+          <X className="size-4" aria-hidden />
+        </button>
+      ) : null}
+      {open ? (
+        <div
+          id={`${id}-list`}
+          role="listbox"
+          aria-label="Doctors"
+          className="panel absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-y-auto py-1 shadow-lg"
+        >
+          {shown.length ? (
+            shown.map((d, i) => (
+              <div
+                key={d.id}
+                id={`${id}-${d.id}`}
+                role="option"
+                tabIndex={-1}
+                aria-selected={d.id === value}
+                className={`flex min-h-11 cursor-pointer items-center px-4 ${i === at ? 'bg-base-200' : ''} ${d.id === value ? 'font-semibold' : ''}`}
+                onMouseDown={(e) => e.preventDefault()}
+                onMouseEnter={() => setAt(i)}
+                onClick={() => choose(d)}
+                onKeyDown={(e) => e.key === 'Enter' && choose(d)}
+              >
+                {d.display_name}
+              </div>
+            ))
+          ) : (
+            <p className="px-4 py-2.5 text-mute">No doctor by that name</p>
+          )}
+        </div>
+      ) : null}
+    </div>
   );
 }

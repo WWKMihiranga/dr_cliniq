@@ -44,7 +44,7 @@ export function DoctorForm({
       <div className="grid gap-5 sm:grid-cols-2">
         <Select name="specializationId" label="Specialization" empty="Choose" options={options(specializations)} state={state} />
         <Select name="qualificationId" label="Qualification" empty="Choose" options={options(qualifications)} state={state} />
-        <Field name="contactNumber" label="Mobile number" type="tel" inputMode="tel" placeholder="077 123 4567" state={state} />
+        <Field name="contactNumber" label="Mobile number" type="tel" inputMode="tel" country="+94" placeholder="77 123 4567" state={state} />
         <Field name="email" label="Email (if any)" type="email" inputMode="email" state={state} />
       </div>
       {state.errors?.confirmDuplicate ? <Tick name="confirmDuplicate" label="This is a different person" state={state} /> : null}

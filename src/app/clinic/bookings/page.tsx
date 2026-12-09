@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BookingList } from '@/components/clinic/booking-list';
 import { Stepper } from '@/components/clinic/stepper';
-import { FilterSelect, Filters, MoreFilters, SearchInput } from '@/components/ui/filters';
+import { DoctorFilter, FilterDays, FilterSelect, Filters, MoreFilters, SearchInput } from '@/components/ui/filters';
 import { Empty, link, one, PageHead, Pager } from '@/components/ui/page';
 import { Tabs } from '@/components/ui/tabs';
 import { BOOKING, SOURCE } from '@/lib/labels';
@@ -29,12 +29,17 @@ export default async function Page({ searchParams }: PageProps<'/clinic/bookings
   const sessionId = when === 'day' ? uuid.safeParse(one(query.session)).data : undefined;
   const s = one(query.status);
   const status = s === 'ALL' ? undefined : s && s in BOOKING ? (s as BookingStatus) : 'CONFIRMED';
+  // All days can be narrowed to a stretch of days.
+  const since = one(query.from);
+  const until = one(query.to);
+  const from = when === 'all' && isDate(since) ? since : undefined;
+  const to = when === 'all' && isDate(until) && (!from || until >= from) ? until : undefined;
   const src = one(query.source);
   const source = src && src in SOURCE ? (src as BookingSource) : undefined;
   const [{ items, total, page }, doctors, sessions] = await Promise.all([
     listBookings(user, {
-      from: when === 'day' ? day : undefined,
-      to: when === 'day' ? day : undefined,
+      from: when === 'day' ? day : from,
+      to: when === 'day' ? day : to,
       doctorId,
       sessionId,
       status,
@@ -45,7 +50,7 @@ export default async function Page({ searchParams }: PageProps<'/clinic/bookings
     listDoctors(user),
     when === 'day' ? listSessions(user, { from: day, to: day, doctorId }) : [],
   ]);
-  const keep = { q, doctor: doctorId, status: s, source, when: when === 'all' ? 'all' : undefined };
+  const keep = { q, doctor: doctorId, status: s, source, when: when === 'all' ? 'all' : undefined, from, to };
   return (
     <>
       <PageHead title="Bookings">
@@ -70,14 +75,12 @@ export default async function Page({ searchParams }: PageProps<'/clinic/bookings
         />
       ) : null}
       <Filters action={PATH} hidden={{ when: keep.when, d: when === 'day' ? day : undefined }}>
+        {/* Desks are usually asked for a doctor first, then a number. */}
+        <DoctorFilter doctors={doctors} value={doctorId} />
         <SearchInput label="Patient or booking number" value={q} />
-        <MoreFilters active={Boolean(doctorId || sessionId || s || source)}>
-          <FilterSelect
-            name="doctor"
-            label="Doctor"
-            value={doctorId}
-            options={[{ value: '', label: 'All doctors' }, ...doctors.map((d) => ({ value: d.id, label: d.display_name }))]}
-          />
+        <span className="hidden sm:block sm:basis-full" aria-hidden />
+        <MoreFilters active={Boolean(sessionId || s || source || from || to)}>
+          {when === 'all' ? <FilterDays from={from ?? ''} to={to ?? ''} /> : null}
           {sessions.length > 1 ? (
             <FilterSelect
               name="session"

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { isDate, minutesBetween, today } from './time';
-import { email, mobile, text } from './validation';
+import { email, mobile, text, toE164 } from './validation';
 
 const optional = (max: number) =>
   z
@@ -90,8 +90,8 @@ const phone = (message: string) =>
   z
     .string()
     .transform((v) => v.trim().replace(/[\s\-()]/g, ''))
-    .refine((v) => /^(?:\+94|94|0)[1-9]\d{8}$/.test(v), { message })
-    .transform((v) => `+94${v.replace(/^(?:\+94|94|0)/, '')}`);
+    .refine((v) => /^(?:\+94|94|0)?[1-9]\d{8}$/.test(v), { message })
+    .transform(toE164);
 
 export const patient = z
   .object({
@@ -101,8 +101,8 @@ export const patient = z
     age: optionalOf(whole(0, 130, 'the age')),
     sex: optionalOf(z.enum(['MALE', 'FEMALE', 'OTHER', 'UNKNOWN'])),
     address: optional(2000),
-    phone: optionalOf(phone('Enter a Sri Lankan number, such as 077 123 4567')),
-    phone2: optionalOf(phone('Enter a Sri Lankan number, such as 077 123 4567')),
+    phone: optionalOf(phone('Enter a Sri Lankan number, such as 77 123 4567')),
+    phone2: optionalOf(phone('Enter a Sri Lankan number, such as 77 123 4567')),
     guardianName: optional(120),
     guardianRelationship: optional(80),
     guardianPhone: optionalOf(mobile),

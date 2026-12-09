@@ -67,7 +67,8 @@ test('a morning at the clinic: SMS, arriving, the live queue and the patient’s
     await page.getByLabel('Phone', { exact: true }).fill(`071 555 02${i}7`);
     await page.getByRole('button', { name: 'Save and book' }).click();
     await page.getByRole('link', { name: /Dr Ruwan Silva/ }).click();
-    await page.getByRole('button', { name: 'Book now' }).click();
+    await page.getByRole('button', { name: 'Review booking' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Book now' }).click();
     await page.getByText('Give the patient this number').waitFor();
     bookings.push(new URL(page.url()).pathname);
   }

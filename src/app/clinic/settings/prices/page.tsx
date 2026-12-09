@@ -2,28 +2,38 @@ import { Plus } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { unhideService } from '@/app/clinic/billing-actions';
+import { ServiceForm } from '@/components/billing/settings-forms';
 import { SettingsTabs } from '@/components/billing/settings-tabs';
 import { Act } from '@/components/ui/act';
 import { Empty, PageHead } from '@/components/ui/page';
+import { SidePanel } from '@/components/ui/side-panel';
 import { SERVICE_KIND } from '@/lib/labels';
 import { cents, rupees } from '@/lib/money';
 import { requireClinic } from '@/server/auth/session';
-import { listServices } from '@/server/billing/settings';
+import { listServices, readSettings } from '@/server/billing/settings';
 
 export const metadata: Metadata = { title: 'Prices' };
 const PATH = '/clinic/settings/prices';
 
 export default async function Page() {
   const user = await requireClinic('MANAGER');
-  const all = await listServices(user);
+  const [all, settings] = await Promise.all([listServices(user), readSettings(user)]);
   const shown = all.filter((s) => s.active);
   const hidden = all.filter((s) => !s.active);
   return (
     <>
       <PageHead title="Settings">
-        <Link href={`${PATH}/new`} className="btn btn-primary">
-          <Plus className="size-4" aria-hidden /> Add price
-        </Link>
+        <SidePanel
+          title="Add price"
+          triggerClass="btn btn-primary"
+          trigger={
+            <>
+              <Plus className="size-4" aria-hidden /> Add price
+            </>
+          }
+        >
+          <ServiceForm showTax={settings.tax_registered} />
+        </SidePanel>
       </PageHead>
       <SettingsTabs at={PATH} />
       {shown.length ? (

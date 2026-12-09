@@ -1,6 +1,9 @@
 import { z } from 'zod';
 
-const MOBILE = /^(?:\+94|94|0)7[0124-8]\d{7}$/;
+const MOBILE = /^(?:\+94|94|0)?7[0124-8]\d{7}$/;
+
+/** Any way a Sri Lankan number is written, with or without the country code or the 0, to +94 and nine digits. */
+export const toE164 = (v: string) => `+94${v.length === 9 ? v : v.replace(/^(?:\+94|94|0)/, '')}`;
 
 export const email = z.string().trim().toLowerCase().pipe(z.email('Enter a valid email address').max(254));
 
@@ -14,8 +17,8 @@ export const password = z
 export const mobile = z
   .string()
   .transform((v) => v.trim().replace(/[\s\-()]/g, ''))
-  .refine((v) => MOBILE.test(v), { message: 'Enter a Sri Lankan mobile number, such as 077 123 4567' })
-  .transform((v) => `+94${v.replace(/^(?:\+94|94|0)/, '')}`);
+  .refine((v) => MOBILE.test(v), { message: 'Enter a Sri Lankan mobile number, such as 77 123 4567' })
+  .transform(toE164);
 
 export const text = (min: number, max: number, message: string) =>
   z

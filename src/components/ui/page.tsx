@@ -51,13 +51,17 @@ export function Empty({ children }: { children: React.ReactNode }) {
   return <div className="panel p-8 text-center text-mute">{children}</div>;
 }
 
-export function Notice({ children }: { children: React.ReactNode }) {
+/** Good news after an action, or (warn) something to know before going on. A warning is already there when the page opens, so it is not announced. */
+export function Notice({ children, warn }: { children: React.ReactNode; warn?: boolean }) {
   return (
-    <p role="status" className="mb-6 border-s-4 border-success ps-3">
+    <p role={warn ? undefined : 'status'} className={`mb-6 border-s-4 ps-3 ${warn ? 'border-warning' : 'border-success'}`}>
       {children}
     </p>
   );
 }
+
+/** Doctors only: shown until the manager marks their papers checked, so signing is never a surprise. */
+export const PAPERS = 'Your manager has not checked your papers yet. You can write notes, but you cannot sign them until they do.';
 
 export type Query = Record<string, string | string[] | undefined>;
 export const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || undefined;
