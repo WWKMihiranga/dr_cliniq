@@ -32,7 +32,7 @@ export function SmsSettingsForm({ initial }: { initial: Record<string, string> }
         <Field name="threshold" label="Near means this many people before them" type="number" inputMode="numeric" min={1} max={20} state={state} />
       </div>
       <FormMessage state={state} />
-      <Submit className="btn btn-primary sm:justify-self-start">Save</Submit>
+      <Submit className="btn btn-primary w-full">Save</Submit>
     </form>
   );
 }

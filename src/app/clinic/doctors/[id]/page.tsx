@@ -135,7 +135,7 @@ export default async function Page({ params, searchParams }: PageProps<'/clinic/
             <Status tone={CREDENTIAL[review][0]}>{CREDENTIAL[review][1]}</Status>
           </p>
           <p className="mb-4 text-mute">A doctor can sign notes and prescriptions only after you check their papers.</p>
-          <div className="flex flex-wrap gap-3">
+          <div className="actions">
             {review !== 'VERIFIED' ? (
               <Confirm
                 trigger="Mark as checked"

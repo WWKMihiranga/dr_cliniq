@@ -98,7 +98,7 @@ export function PatientForm({ relationships, formKey, book, session, initial, ed
         </div>
       ) : null}
       <FormMessage state={state} />
-      <Submit className="btn btn-primary sm:justify-self-start">{editing ? 'Save changes' : book ? 'Save and book' : 'Save patient'}</Submit>
+      <Submit className="btn btn-primary w-full">{editing ? 'Save changes' : book ? 'Save and book' : 'Save patient'}</Submit>
     </form>
   );
 }

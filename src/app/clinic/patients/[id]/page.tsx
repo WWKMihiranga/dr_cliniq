@@ -215,7 +215,7 @@ export default async function Page({ params }: PageProps<'/clinic/patients/[id]'
             ))}
           </ul>
           {open ? (
-            <div className="mt-4">
+            <div className="actions mt-4">
               <Confirm
                 trigger="Close this record"
                 title={`Close ${p.full_name}’s record?`}

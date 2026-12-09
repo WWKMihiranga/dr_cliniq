@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { IBM_Plex_Sans } from 'next/font/google';
 import { SplashScript } from '@/components/landing/splash';
 import { ThemeProvider } from '@/components/theme';
+import { SelectMenu } from '@/components/ui/select-menu';
 import { brand } from '@/config/brand';
 import './globals.css';
 
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="font-sans antialiased">
         <ThemeProvider>{children}</ThemeProvider>
+        <SelectMenu />
       </body>
     </html>
   );

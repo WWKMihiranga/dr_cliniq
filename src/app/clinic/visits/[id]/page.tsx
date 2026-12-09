@@ -142,7 +142,7 @@ export default async function Page({ params, searchParams }: PageProps<'/clinic/
             <section className="panel p-pad">
               <h2 className="mb-4">Prescription</h2>
               <Medicines items={v.signedRx.items} advice={v.signedRx.clinical_instructions} />
-              <div className="mt-5 flex flex-wrap gap-3">
+              <div className="actions mt-5">
                 <a href={`/print/prescription/${v.signedRx.id}`} target="_blank" rel="noopener" className="btn btn-plain">
                   Print
                 </a>

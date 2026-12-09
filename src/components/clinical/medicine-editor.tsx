@@ -98,7 +98,7 @@ export function MedicineEditor({ rows, names, onChange }: { rows: MedicineRow[];
           </details>
         </fieldset>
       ))}
-      <button type="button" className="btn btn-plain justify-self-start" onClick={() => onChange([...rows, blank()])}>
+      <button type="button" className="btn btn-plain w-full" onClick={() => onChange([...rows, blank()])}>
         <Plus className="size-4" aria-hidden /> Add medicine
       </button>
     </div>

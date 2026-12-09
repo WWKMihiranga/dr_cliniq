@@ -36,7 +36,7 @@ export function SessionForm({
       <TextArea name="notes" label="Note for staff (if any)" state={state} />
       {state.errors?.told ? <Tick name="told" label="I will tell the booked patients about the new time" state={state} /> : null}
       <FormMessage state={state} />
-      <Submit className="btn btn-primary sm:justify-self-start">{editing ? 'Save changes' : 'Add session'}</Submit>
+      <Submit className="btn btn-primary w-full">{editing ? 'Save changes' : 'Add session'}</Submit>
     </form>
   );
 }

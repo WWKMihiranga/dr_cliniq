@@ -1,9 +1,12 @@
 'use client';
-import { Search, SlidersHorizontal, X } from 'lucide-react';
+import { Check, Search, SlidersHorizontal, X } from 'lucide-react';
 import Form from 'next/form';
 import { useEffect, useId, useRef, useState } from 'react';
 
-/** Filters live in the address, so Back and sharing work. Choices apply at once; typing waits a moment. */
+/**
+ * Filters live in the address, so Back and sharing work. Choices apply at once; typing waits a moment.
+ * The boxes share each row evenly, so a row always reaches the same right edge as the list under it.
+ */
 export function Filters({ action, children, hidden = {} }: { action: string; children: React.ReactNode; hidden?: Record<string, string | undefined> }) {
   const form = useRef<HTMLFormElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -48,7 +51,7 @@ export function FilterSelect({
   options: { value: string; label: string }[];
 }) {
   return (
-    <div className="sm:max-w-60 sm:min-w-48 sm:flex-1">
+    <div className="sm:min-w-56 sm:flex-1">
       <select key={value} name={name} defaultValue={value} aria-label={label} className="select">
         {options.map((o) => (
           <option key={o.value} value={o.value}>
@@ -62,7 +65,7 @@ export function FilterSelect({
 
 export function FilterDate({ name, label, value }: { name: string; label: string; value: string }) {
   return (
-    <label className="grid min-w-0 gap-1 text-sm text-mute sm:w-44">
+    <label className="grid min-w-0 gap-1 text-sm text-mute sm:min-w-56 sm:flex-1">
       {label}
       <input key={value} type="date" name={name} defaultValue={value} className="input min-w-0" />
     </label>
@@ -114,7 +117,7 @@ export function DoctorFilter({ doctors, value, name = 'doctor' }: { doctors: { i
     }
   };
   return (
-    <div className="relative sm:max-w-60 sm:min-w-48 sm:flex-1">
+    <div className="filter-doctor relative sm:min-w-48 sm:flex-1">
       <input type="hidden" name={name} defaultValue={value ?? ''} />
       <input
         ref={box}
@@ -172,7 +175,7 @@ export function DoctorFilter({ doctors, value, name = 'doctor' }: { doctors: { i
           id={`${id}-list`}
           role="listbox"
           aria-label="Doctors"
-          className="panel absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-y-auto py-1 shadow-lg"
+          className="pick panel absolute inset-x-0 top-full z-20 mt-1.5 max-h-72 overflow-y-auto p-1.5 shadow-lg"
         >
           {shown.length ? (
             shown.map((d, i) => (
@@ -182,17 +185,18 @@ export function DoctorFilter({ doctors, value, name = 'doctor' }: { doctors: { i
                 role="option"
                 tabIndex={-1}
                 aria-selected={d.id === value}
-                className={`flex min-h-11 cursor-pointer items-center px-4 ${i === at ? 'bg-base-200' : ''} ${d.id === value ? 'font-semibold' : ''}`}
+                className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 ${i === at ? 'bg-base-200' : ''} ${d.id === value ? 'font-semibold' : ''}`}
                 onMouseDown={(e) => e.preventDefault()}
                 onMouseEnter={() => setAt(i)}
                 onClick={() => choose(d)}
                 onKeyDown={(e) => e.key === 'Enter' && choose(d)}
               >
-                {d.display_name}
+                <span className="min-w-0 flex-1 truncate">{d.display_name}</span>
+                {d.id === value ? <Check className="size-4 shrink-0 text-primary" aria-hidden /> : null}
               </div>
             ))
           ) : (
-            <p className="px-4 py-2.5 text-mute">No doctor by that name</p>
+            <p className="px-3 py-2.5 text-mute">No doctor by that name</p>
           )}
         </div>
       ) : null}

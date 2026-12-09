@@ -90,7 +90,7 @@ export function AllergyBox({ patientId, data, canEdit }: { patientId: string; da
           ) : null}
         </div>
         {canEdit ? (
-          <div className="flex flex-wrap gap-3">
+          <div className="actions">
             {data.status === 'UNKNOWN' && !some ? (
               <Act action={noAllergies} hidden={{ id: patientId }}>
                 None

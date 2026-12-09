@@ -38,7 +38,7 @@ export function BookForm({ patientId, sessionId, formKey, summary }: { patientId
       />
       <TextArea name="notes" label="Note for staff (if any)" state={state} />
       <FormMessage state={state} />
-      <button type="button" className="btn btn-primary sm:justify-self-start" onClick={review}>
+      <button type="button" className="btn btn-primary w-full" onClick={review}>
         Review booking
       </button>
       <dialog ref={dialog} className="sheet" aria-labelledby="book-title">

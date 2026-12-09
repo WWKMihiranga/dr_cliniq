@@ -60,7 +60,7 @@ export function InviteForm({ action }: { action: (prev: ActionState, form: FormD
         ) : (
           <FormMessage state={state} />
         )}
-        <Submit className="btn btn-primary sm:justify-self-start" pending="Creating link">
+        <Submit className="btn btn-primary w-full" pending="Creating link">
           Create invite link
         </Submit>
       </form>

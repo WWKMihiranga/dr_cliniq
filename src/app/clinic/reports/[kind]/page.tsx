@@ -63,14 +63,15 @@ export default async function Page({ params, searchParams }: PageProps<'/clinic/
       <Figures items={r.summary.map((s) => ({ label: s.label, value: s.as === 'money' ? rupees(s.value) : s.value }))} />
       {r.rows.length ? (
         <>
-          <div className="mb-4 flex flex-wrap gap-3">
+          {/* Two short downloads side by side on a phone, printing under them; one row from tablet up. */}
+          <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
             <a href={link(`${path}/file`, { ...keep, as: 'xlsx' })} download className="btn btn-plain">
               <Download className="size-4" aria-hidden /> Excel
             </a>
             <a href={link(`${path}/file`, { ...keep, as: 'csv' })} download className="btn btn-plain">
               <Download className="size-4" aria-hidden /> CSV
             </a>
-            <a href={link(`/print/report/${kind}`, keep)} target="_blank" rel="noreferrer" className="btn btn-plain">
+            <a href={link(`/print/report/${kind}`, keep)} target="_blank" rel="noreferrer" className="btn btn-plain col-span-2 sm:col-span-1">
               <Printer className="size-4" aria-hidden /> Print or PDF
             </a>
           </div>

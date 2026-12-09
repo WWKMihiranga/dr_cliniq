@@ -25,7 +25,7 @@ export default async function Page() {
         <DownloadForm
           action={downloadClinic}
           trigger="Download"
-          triggerClass="btn btn-primary"
+          triggerClass="btn btn-primary w-full"
           title="Download all your data?"
           body="The file holds medical records and is not locked. Keep it somewhere only you can open."
         />

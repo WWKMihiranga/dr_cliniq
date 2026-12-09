@@ -12,7 +12,7 @@ export function TwoStepOn({ action, setup }: { action: Action; setup: { qr: stri
     return (
       <>
         <p className="mt-1 mb-4 text-mute">Off. Turn it on to ask for a code from your phone each time you sign in.</p>
-        <Link href="/clinic/account?setup=1" className="btn btn-plain">
+        <Link href="/clinic/account?setup=1" className="btn btn-plain w-full">
           Set up
         </Link>
       </>
@@ -33,7 +33,7 @@ export function TwoStepOff({ action }: { action: Action }) {
       <Field id="off-password" name="password" label="Password" type="password" autoComplete="current-password" state={state} />
       <Field id="off-code" name="code" label="Code" autoComplete="one-time-code" hint="6 digits from your app, or a recovery code." state={state} />
       <FormMessage state={state} />
-      <Submit className="btn btn-plain justify-self-start">Turn off</Submit>
+      <Submit className="btn btn-plain w-full">Turn off</Submit>
     </form>
   );
 }

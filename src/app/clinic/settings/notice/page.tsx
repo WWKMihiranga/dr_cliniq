@@ -23,7 +23,7 @@ export default async function Page() {
           The law asks clinics to tell patients when they take their details. Print this page with your clinic’s name and put it where patients register.
         </p>
         {ready ? (
-          <a href="/print/patient-notice" target="_blank" rel="noreferrer" className="btn btn-primary">
+          <a href="/print/patient-notice" target="_blank" rel="noreferrer" className="btn btn-primary w-full">
             <Printer className="size-4" aria-hidden /> Print notice
           </a>
         ) : (

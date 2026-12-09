@@ -48,12 +48,12 @@ export function GatewayForm({ initial, keyEnd }: { initial: Record<string, strin
           <Field name="timeout" label="Wait for an answer (seconds)" type="number" inputMode="numeric" min={1} max={50} state={state} />
         </div>
         <FormMessage state={state} />
-        <Submit className="btn btn-primary sm:justify-self-start">Save</Submit>
+        <Submit className="btn btn-primary w-full">Save</Submit>
       </form>
       {keyEnd ? (
-        <form action={check} className="grid justify-items-start gap-3">
+        <form action={check} className="grid gap-3">
           <FormMessage state={test} />
-          <Submit className="btn btn-plain" pending="Checking">
+          <Submit className="btn btn-plain w-full" pending="Checking">
             Check the account
           </Submit>
         </form>

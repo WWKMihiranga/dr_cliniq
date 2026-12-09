@@ -20,7 +20,7 @@ export function ReadingsForm({ id }: { id: string }) {
         <Field name="breathing" label="Breaths/min" {...num} />
       </div>
       <FormMessage state={state} />
-      <Submit className="btn btn-plain justify-self-start">Save readings</Submit>
+      <Submit className="btn btn-plain w-full">Save readings</Submit>
     </form>
   );
 }

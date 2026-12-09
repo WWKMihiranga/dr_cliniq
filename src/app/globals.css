@@ -255,6 +255,29 @@ html:has(dialog.side[open]) {
   }
 }
 
+/* The list a select opens on a computer (select-menu.tsx). It drops from the field, or rises when opening upwards. */
+.pick {
+  right: auto;
+  inset-inline-end: auto;
+  color: var(--color-base-content);
+  animation: pick 0.14s ease-out;
+}
+.pick[data-up="true"] {
+  animation-name: pick-up;
+}
+@keyframes pick {
+  from {
+    transform: translateY(-0.25rem);
+    opacity: 0;
+  }
+}
+@keyframes pick-up {
+  from {
+    transform: translateY(0.25rem);
+    opacity: 0;
+  }
+}
+
 /* Outside any layer on purpose: FlyonUI puts its classes in the utilities layer.
    Solid for the one main action, quiet outline for everything else. */
 .btn {
@@ -304,10 +327,33 @@ html:has(dialog.side[open]) {
   flex: none;
 }
 
+/*
+ * The buttons that end a box or a section share its full width: side by side from tablet up, stacked on a phone.
+ * Only the visible buttons are widened (a confirm button, or one inside a one-button form), never those in their dialogs.
+ */
+.actions {
+  display: grid;
+  gap: 0.75rem;
+}
+@media (min-width: 40rem) {
+  .actions {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+}
+.actions > :where(.btn),
+.actions > :where(form) > :where(.btn) {
+  width: 100%;
+}
+
 /* Search gets a row of its own when a page also has other filters, so neither is squeezed. */
 @media (min-width: 40rem) {
   .filters:has(select, input[type="date"]):not(:has([role="combobox"])) > .filter-search {
     flex-basis: 100%;
+  }
+  /* Beside a search box the doctor box stays narrow; the search needs the room. */
+  .filters:has(> .filter-search) > .filter-doctor {
+    flex: 0 1 15rem;
   }
 }
 

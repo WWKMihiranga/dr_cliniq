@@ -17,7 +17,7 @@ export function RegisterForm({ action, emailed }: { action: (prev: ActionState, 
           We will check the details. You can sign in once your clinic is approved, with the email and password you just chose.
           {emailed ? ' We will email you when it is ready.' : ''}
         </p>
-        <div className="flex flex-wrap gap-3">
+        <div className="actions w-full">
           <Link href="/sign-in" className="btn btn-primary nudge">
             Go to sign in <ArrowRight className="size-4" aria-hidden />
           </Link>

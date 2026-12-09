@@ -13,7 +13,7 @@ export function LaterNoteForm({ id }: { id: string }) {
       <TextArea name="body" label="Note" rows={3} state={state} />
       <Field name="reason" label="Why now?" placeholder="Test result arrived" state={state} autoComplete="off" />
       <FormMessage state={state} />
-      <Submit className="btn btn-plain justify-self-start">Add note</Submit>
+      <Submit className="btn btn-plain w-full">Add note</Submit>
     </form>
   );
 }
@@ -26,7 +26,7 @@ export function HistoryForm({ patientId }: { patientId: string }) {
       <Select name="category" label="Kind" empty="Choose" options={Object.entries(HISTORY).map(([value, label]) => ({ value, label }))} state={state} />
       <TextArea name="summary" label="Note" state={state} />
       <FormMessage state={state} />
-      <Submit className="btn btn-plain justify-self-start">Add</Submit>
+      <Submit className="btn btn-plain w-full">Add</Submit>
     </form>
   );
 }

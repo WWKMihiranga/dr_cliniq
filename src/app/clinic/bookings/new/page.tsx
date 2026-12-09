@@ -76,7 +76,7 @@ export default async function Page({ searchParams }: PageProps<'/clinic/bookings
   const phone = patient?.contacts[0] ? showPhone(patient.contacts[0].normalized_value) : '';
 
   return (
-    <div className="max-w-3xl">
+    <div>
       <PageHead title="New booking" back={{ href: '/clinic/bookings', label: 'Bookings' }} />
 
       <Part

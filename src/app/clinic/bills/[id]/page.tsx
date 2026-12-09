@@ -167,7 +167,7 @@ export default async function Page({ params }: PageProps<'/clinic/bills/[id]'>) 
           ['Issued by', b.issued_at ? `${b.who(b.issued_by)}, ${showStamp(b.issued_at)}` : null],
         ]}
       />
-      <div className="mt-6 flex flex-wrap gap-3">
+      <div className="actions mt-6">
         {b.status === 'DRAFT' ? (
           <>
             <Confirm

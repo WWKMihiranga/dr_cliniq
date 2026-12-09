@@ -49,7 +49,7 @@ export function DoctorForm({
       </div>
       {state.errors?.confirmDuplicate ? <Tick name="confirmDuplicate" label="This is a different person" state={state} /> : null}
       <FormMessage state={state} />
-      <Submit className="btn btn-primary sm:justify-self-start">{initial ? 'Save changes' : 'Add doctor'}</Submit>
+      <Submit className="btn btn-primary w-full">{initial ? 'Save changes' : 'Add doctor'}</Submit>
     </form>
   );
 }
@@ -84,7 +84,7 @@ export function DoctorInvite({ id, email }: { id: string; email?: string }) {
       ) : (
         <FormMessage state={state} />
       )}
-      <Submit className="btn btn-plain justify-self-start" pending="Creating link">
+      <Submit className="btn btn-plain w-full" pending="Creating link">
         Create invite link
       </Submit>
     </form>
@@ -139,7 +139,7 @@ export function ScheduleForm({ doctorId, today }: { doctorId: string; today: str
         state={state}
       />
       <FormMessage state={state} />
-      <Submit className="btn btn-primary sm:justify-self-start" pending="Making sessions">
+      <Submit className="btn btn-primary w-full" pending="Making sessions">
         Save schedule
       </Submit>
     </form>
@@ -156,7 +156,7 @@ export function ResizeForm({ id, capacity, minutes }: { id: string; capacity: nu
         <Field name="minutesEach" id={`minutes-${id}`} label="Minutes each" type="number" inputMode="numeric" min={1} state={state} />
       </div>
       <FormMessage state={state} />
-      <Submit className="btn btn-plain justify-self-start">Change all upcoming</Submit>
+      <Submit className="btn btn-plain w-full">Change all upcoming</Submit>
     </form>
   );
 }
@@ -168,7 +168,7 @@ export function ExtendForm({ id }: { id: string }) {
       <input type="hidden" name="id" value={id} />
       <Field name="horizon" id={`horizon-${id}`} label="Add more days" type="number" inputMode="numeric" min={1} max={180} state={state} />
       <FormMessage state={state} />
-      <Submit className="btn btn-plain justify-self-start">Add sessions</Submit>
+      <Submit className="btn btn-plain w-full">Add sessions</Submit>
     </form>
   );
 }

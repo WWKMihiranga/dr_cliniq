@@ -13,13 +13,18 @@ export function Tabs({ items, label }: { items: { href: string; text: string; ac
       bar.current.scrollLeft = on.offsetLeft - bar.current.offsetLeft - 48;
   }, [at]);
   return (
-    <nav ref={bar} aria-label={label} className="mb-6 flex gap-6 overflow-x-auto border-b border-base-300 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    // One soft track with the open tab raised in it. Phones scroll it sideways, wider screens wrap it.
+    <nav
+      ref={bar}
+      aria-label={label}
+      className="mb-6 flex w-fit max-w-full gap-1 overflow-x-auto rounded-xl border border-base-300 bg-base-200 p-1 [scrollbar-width:none] sm:flex-wrap [&::-webkit-scrollbar]:hidden"
+    >
       {items.map((i) => (
         <Link
           key={i.href}
           href={i.href}
           aria-current={i.active ? 'page' : undefined}
-          className={`-mb-px min-h-11 content-center border-b-3 whitespace-nowrap ${i.active ? 'border-primary font-bold' : 'border-transparent text-mute hover:text-base-content'}`}
+          className={`min-h-11 shrink-0 content-center rounded-lg px-4 whitespace-nowrap ${i.active ? 'bg-base-100 font-semibold text-base-content shadow-sm ring-1 ring-base-300' : 'text-mute hover:bg-base-100/60 hover:text-base-content'}`}
         >
           {i.text}
         </Link>

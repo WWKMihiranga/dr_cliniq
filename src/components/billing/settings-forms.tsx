@@ -48,7 +48,7 @@ export function DetailsForm({ initial }: { initial: Values }) {
       <TextArea name="address" label="Address" rows={3} state={shown} />
       <Field name="contact" label="Phone numbers" placeholder="081 222 3344" state={shown} />
       <FormMessage state={state} />
-      <Submit className="btn btn-primary sm:justify-self-start">Save</Submit>
+      <Submit className="btn btn-primary w-full">Save</Submit>
     </form>
   );
 }
@@ -73,7 +73,7 @@ export function NoticeForm({ initial }: { initial: Values }) {
         state={shown}
       />
       <FormMessage state={state} />
-      <Submit className="btn btn-plain sm:justify-self-start">Save</Submit>
+      <Submit className="btn btn-plain w-full">Save</Submit>
     </form>
   );
 }
@@ -117,7 +117,7 @@ export function BillSettingsForm({ initial }: { initial: Values }) {
         ) : null}
       </fieldset>
       <FormMessage state={state} />
-      <Submit className="btn btn-primary sm:justify-self-start">Save</Submit>
+      <Submit className="btn btn-primary w-full">Save</Submit>
     </form>
   );
 }
@@ -148,7 +148,7 @@ export function ServiceForm({ initial, showTax }: { initial?: Values; showTax: b
         </div>
       </details>
       <FormMessage state={state} />
-      <Submit className="btn btn-primary sm:justify-self-start">{initial ? 'Save' : 'Add price'}</Submit>
+      <Submit className="btn btn-primary w-full">{initial ? 'Save' : 'Add price'}</Submit>
     </form>
   );
 }

@@ -198,7 +198,7 @@ export default async function Page({ params }: PageProps<'/clinic/sessions/[id]/
       ) : null}
 
       {over ? null : (
-        <footer className="mt-section flex flex-wrap gap-3 border-t border-base-300 pt-6">
+        <footer className="actions mt-section border-t border-base-300 pt-6">
           {open ? (
             <Act action={sessionStep} hidden={{ id: s.id, move: 'pause' }}>
               Short break

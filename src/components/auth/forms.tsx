@@ -189,8 +189,9 @@ export function ChangePasswordForm({ action }: { action: Action }) {
           state={state}
           autoFocus
         />
-        <div className="flex flex-wrap gap-3">
-          <Submit className="btn btn-primary">Change password</Submit>
+        <Submit className="btn btn-primary w-full">Change password</Submit>
+        {/* The other ways out share one row under it; stacked on a phone. */}
+        <div className="grid gap-3 sm:auto-cols-fr sm:grid-flow-col">
           {state.codeFrom === 'email' ? (
             <button type="submit" name="resend" value="1" formNoValidate className="btn btn-plain">
               Send a new code
@@ -208,7 +209,7 @@ export function ChangePasswordForm({ action }: { action: Action }) {
       <Field name="current" label="Password now" type="password" autoComplete="current-password" state={state} />
       <Field name="password" label="New password" type="password" autoComplete="new-password" hint={RULE} state={state} />
       <FormMessage state={state.codeFrom ? { ...state, message: undefined } : state} />
-      <Submit className="btn btn-plain justify-self-start">Change password</Submit>
+      <Submit className="btn btn-plain w-full">Change password</Submit>
     </form>
   );
 }
