@@ -21,6 +21,7 @@ It works in a web browser on a phone, tablet or computer. There is nothing to in
 - **Doctors** see who is next, with allergies first, then write notes and sign prescriptions.
 - **Cashiers** find the patient ready to pay, take the money and print the receipt.
 - **Managers** set up doctors, staff and prices, and see how the clinic is doing.
+- **New staff** take Pip's short tour on their first day, and can replay any part of it later.
 
 ## See it
 
@@ -40,6 +41,7 @@ It works in a web browser on a phone, tablet or computer. There is nothing to in
 ## Why clinics will like it
 
 - **Easy to learn.** Plain words, large buttons and one clear next step on every screen.
+- **Help built in.** Pip, the guide, shows each person round their own screens, and a manual written for their job is one tap away: press **Ask Pip**.
 - **Less waiting around.** Patients know when to come in.
 - **Safer care.** Allergies are always in view, and signed notes cannot be changed.
 - **Money you can trust.** Every payment has a receipt, and issued bills cannot be altered.
@@ -58,6 +60,6 @@ Live and in use at clinics. English now; Sinhala and Tamil are planned.
 
 ## For developers
 
-Start with the **[technical guide](docs/TECHNICAL.md)**.
+Start with the **[developer guide](README-DEVELOPERS.md)**.
 
 <p align="center"><sub>© Kallistiq (Pvt) Ltd. All rights reserved.</sub></p>

@@ -11,3 +11,9 @@ playwright-report
 /backups
 /release
 /SAMPLE-LOGINS.md
+
+# Kept on our own computers only, not in the repository
+/docs/*.md
+/docs/images/banner.webp
+/*.docx
+/*.xlsx
