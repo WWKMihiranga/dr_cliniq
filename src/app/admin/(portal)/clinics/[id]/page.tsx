@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { reactivate, suspend, switchClinicSms } from '@/app/admin/actions';
-import { endManagerTwoStep, passwordLinkForManager } from '@/app/admin/backup-actions';
+import { endDoctorTwoStep, endManagerTwoStep, passwordLinkForDoctor, passwordLinkForManager } from '@/app/admin/backup-actions';
 import { MessageList, Totals } from '@/components/clinic/message-list';
 import { Confirm } from '@/components/ui/confirm';
 import { CopyLink } from '@/components/ui/copy-link';
@@ -10,6 +10,7 @@ import { Status } from '@/components/ui/status';
 import { showPhone } from '@/lib/phone';
 import { showStamp } from '@/lib/time';
 import { uuid } from '@/lib/validation';
+import { clinicDoctors } from '@/server/auth/reset';
 import { requireAdmin } from '@/server/auth/session';
 import { db } from '@/server/db';
 import { listMessages, SMS_PAGE } from '@/server/sms/outbox';
@@ -31,7 +32,7 @@ export default async function Page({ params, searchParams }: PageProps<'/admin/c
   if (!c) notFound();
   const ready = c.status === 'ACTIVE' || c.status === 'SUSPENDED';
   const page = Math.max(1, Math.floor(Number(one((await searchParams).page))) || 1);
-  const messages = ready ? await listMessages(c.schema_name, { page }) : null;
+  const [messages, doctors] = ready ? await Promise.all([listMessages(c.schema_name, { page }), clinicDoctors(c.id)]) : [null, []];
   return (
     <>
       <PageHead title={c.clinic_name} back={{ href: '/admin/clinics?show=clinics', label: 'Clinics' }}>
@@ -114,6 +115,38 @@ export default async function Page({ params, searchParams }: PageProps<'/admin/c
                   action={endManagerTwoStep}
                 />
               </div>
+            </section>
+          ) : null}
+          {ready && doctors.length ? (
+            <section>
+              <h2>Doctor cannot sign in?</h2>
+              <p className="mt-1 mb-4 text-mute">Only you can help a doctor, so nobody else can sign notes in their name. Check who they are first.</p>
+              <ul className="panel rows">
+                {doctors.map((d) => (
+                  <li key={d.id}>
+                    <details className="px-5 py-3">
+                      <summary className="min-h-11 cursor-pointer content-center">
+                        <span className="font-semibold">{d.name}</span>
+                        <span className="block text-sm break-all text-mute">{d.email}</span>
+                      </summary>
+                      <div className="flex flex-wrap items-start gap-3 py-2">
+                        <CopyLink action={passwordLinkForDoctor} id={d.id} ask="New password link" />
+                        {d.two_step ? (
+                          <Confirm
+                            trigger="Lost their phone"
+                            title={`Turn off two-step sign in for ${d.name}?`}
+                            body="Do this only after checking who they are. They can set it up again afterwards."
+                            confirm="Turn off"
+                            danger
+                            hidden={{ id: d.id }}
+                            action={endDoctorTwoStep}
+                          />
+                        ) : null}
+                      </div>
+                    </details>
+                  </li>
+                ))}
+              </ul>
             </section>
           ) : null}
         </div>

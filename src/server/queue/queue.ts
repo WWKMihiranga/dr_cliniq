@@ -87,6 +87,13 @@ export async function checkIn(ctx: ClinicContext, appointmentId: string) {
       if (session.status === 'CLOSED' || session.status === 'CANCELLED') throw new UserError('This session has ended.');
       if (session.local_date !== today()) throw new UserError(`This booking is for ${showDay(session.local_date)}.`);
       if (entry.state !== 'RESERVED') throw new UserError('This patient is already in the queue.');
+      const p = await tx
+        .selectFrom('appointments as a')
+        .innerJoin('patients as p', 'p.id', 'a.patient_id')
+        .select('p.status')
+        .where('a.id', '=', appointmentId)
+        .executeTakeFirst();
+      if (p?.status !== 'ACTIVE') throw new UserError('This patient’s record is closed. Open it again first.');
       await change(tx, entry, 'WAITING', { checked_in_at: new Date() });
       await record(tx, ctx, { sessionId: session.id, type: 'CHECKED_IN', entryId: entry.id, appointmentId });
     });

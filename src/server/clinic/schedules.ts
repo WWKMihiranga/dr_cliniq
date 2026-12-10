@@ -39,6 +39,7 @@ async function makeSessions(tx: Kysely<Database>, user: ClinicUser, templateId: 
     if (last?.d && last.d > anchor) anchor = last.d;
   }
   const through = [addDays(anchor, horizon), addDays(today(), MAX_AHEAD), tpl.effective_until ?? '9999-12-31'].sort()[0]!;
+  // biome-ignore lint/complexity/useMathMinMax: these are YYYY-MM-DD strings; Math.max would give NaN.
   const from = tpl.effective_from > today() ? tpl.effective_from : today();
   const wanted = await sql<{ d: string }>`
     SELECT to_char(g.d, 'YYYY-MM-DD') AS d

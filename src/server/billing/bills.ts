@@ -35,6 +35,9 @@ async function priced(tx: Kysely<Database>, user: ClinicUser, s: Settings, items
     if (!sv?.active) throw new UserError('One of the items is no longer offered. Remove it and try again.');
     if (!free && (dbCents(i.discount) > 0n || dbCents(i.unitPrice) < dbCents(sv.price)))
       throw new UserError(`Only a manager can charge less than the price of ${sv.name}.`);
+    // A set price is the price. Only "asked each time" items (price 0) take whatever is typed.
+    if (user.role !== 'MANAGER' && dbCents(sv.price) > 0n && dbCents(i.unitPrice) > dbCents(sv.price))
+      throw new UserError(`Only a manager can charge more than the price of ${sv.name}.`);
     const taxRate = rateFor({ taxRegistered: s.tax_registered, vatRate: s.vat_rate }, sv.tax_classification);
     const line = lineOf({ ...i, taxRate });
     if (!line) throw new UserError(`The discount on ${sv.name} is more than its price.`);

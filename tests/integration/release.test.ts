@@ -13,7 +13,18 @@ import { patient as patientRule } from '@/lib/clinic-validation';
 import { sha256 } from '@/server/auth/crypto';
 import { checkPass, confirmPassword, givePass } from '@/server/auth/pass';
 import { hashPassword, verifyPassword } from '@/server/auth/password';
-import { choosePassword, emailLink, findReset, managerLink, managerTwoStepOff, staffLink, staffTwoStepOff } from '@/server/auth/reset';
+import {
+  choosePassword,
+  clinicDoctors,
+  doctorLink,
+  doctorTwoStepOff,
+  emailLink,
+  findReset,
+  managerLink,
+  managerTwoStepOff,
+  staffLink,
+  staffTwoStepOff,
+} from '@/server/auth/reset';
 import type { AdminUser, ClinicUser } from '@/server/auth/session';
 import { askForBackup, lastGood, listBackups, pathOf, readyBackup, removeBackup } from '@/server/backup/backups';
 import { EXPORT, exportClinic, LEFT_OUT } from '@/server/backup/export';
@@ -71,7 +82,7 @@ const pat = (u: ClinicUser, fullName: string) =>
   createPatient(u, patientRule.parse({ fullName, phone: `077${String(Math.floor(Math.random() * 1e7)).padStart(7, '0')}` }), randomUUID());
 const people = async (u: ClinicUser) =>
   (await clinicDb(u.schema).selectFrom('patients').select('full_name').orderBy('full_name').execute()).map((p) => p.full_name);
-async function staff(u: ClinicUser, role: 'CASHIER' | 'MANAGER' = 'CASHIER') {
+async function staff(u: ClinicUser, role: 'CASHIER' | 'MANAGER' | 'DOCTOR' = 'CASHIER') {
   const user = await db()
     .insertInto('users')
     .values({ name: 'Staff', email: `s_${randomUUID()}@example.com`, password_hash: await hashPassword('Old-Password-1!') })
@@ -452,6 +463,21 @@ describe('new passwords', () => {
       await expect(staffTwoStepOff(a, m)).rejects.toThrow('cannot be changed');
     }
     expect(token(await managerLink(admin, b.tenantId)).length).toBeGreaterThan(30);
+  });
+  it('are never given to a doctor by the manager, only by the platform, so nobody else can sign in their name', async () => {
+    const d = await staff(a, 'DOCTOR');
+    await db().insertInto('user_mfa').values({ user_id: d.user, secret_sealed: 'x', confirmed_at: new Date() }).execute();
+    await expect(staffLink(a, d.membership)).rejects.toThrow('cannot be changed');
+    await expect(staffTwoStepOff(a, d.membership)).rejects.toThrow('cannot be changed');
+    expect((await clinicDoctors(a.tenantId)).find((x) => x.id === d.membership)?.two_step).toBe(true);
+    expect((await findReset(token(await doctorLink(admin, d.membership))))?.id).toBe(d.user);
+    await doctorTwoStepOff(admin, d.membership);
+    expect(await db().selectFrom('user_mfa').select('user_id').where('user_id', '=', d.user).execute()).toEqual([]);
+    const desk = await staff(a);
+    for (const m of [desk.membership, randomUUID()]) {
+      await expect(doctorLink(admin, m)).rejects.toThrow('cannot be changed');
+      await expect(doctorTwoStepOff(admin, m)).rejects.toThrow('cannot be changed');
+    }
   });
   it('can also end two-step sign in for someone who lost their phone', async () => {
     const s = await staff(a);

@@ -53,11 +53,16 @@ export function streamSession(sessionId: string, signal: AbortSignal): Response 
       const beat = setInterval(() => send(': ok\n\n'), 20_000);
       // Closing now and then makes the browser reconnect, which checks access again.
       const limit = setTimeout(() => stop(), 10 * 60_000);
+      let stopped = false;
       stop = () => {
+        // Abort, cancel and the time limit can all call this, sometimes after the browser has already reconnected.
+        // Running once, and removing only our own group, keeps a newer screen for the same session listening.
+        if (stopped) return;
+        stopped = true;
         clearInterval(beat);
         clearTimeout(limit);
         set.delete(wake);
-        if (!set.size) live.listeners.delete(sessionId);
+        if (!set.size && live.listeners.get(sessionId) === set) live.listeners.delete(sessionId);
         try {
           controller.close();
         } catch {}

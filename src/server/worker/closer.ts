@@ -2,14 +2,26 @@ import 'server-only';
 import { sql } from 'kysely';
 import { today } from '@/lib/time';
 import { clinicDb, db } from '../db';
+import type { SessionStatus } from '../db/clinic-types';
 import { endSession } from '../queue/queue';
+
+const RUNNING: SessionStatus[] = ['OPEN', 'PAUSED', 'DELAYED'];
 
 /**
  * Ends sessions staff forgot. After the end time when nobody is left, and after midnight whatever happened.
  * A patient still called or with the doctor is left for staff until the day is over.
+ * A session nobody opened is ended the same way, but only if it ended after this rule was installed:
+ * older history is left exactly as it was.
  */
 export async function closeForgotten(): Promise<number> {
   const clinics = await db().selectFrom('tenants').select(['id', 'schema_name', 'clinic_name']).where('status', '=', 'ACTIVE').execute();
+  // Until migration 008 has run there is no mark: sessions nobody opened are then left alone, as before.
+  const mark = await db()
+    .selectFrom('release_marks')
+    .select('since')
+    .where('name', '=', 'close_unopened_sessions')
+    .executeTakeFirst()
+    .catch(() => undefined);
   let closed = 0;
   for (const c of clinics) {
     const ctx = { tenantId: c.id, schema: c.schema_name, clinicName: c.clinic_name, userId: null };
@@ -17,8 +29,8 @@ export async function closeForgotten(): Promise<number> {
       const due = await clinicDb(c.schema_name)
         .selectFrom('consultation_sessions as s')
         .select(['s.id'])
-        .where('s.status', 'in', ['OPEN', 'PAUSED', 'DELAYED'])
         .where('s.end_at', '<=', new Date())
+        .where((eb) => eb.or([eb('s.status', 'in', RUNNING), ...(mark ? [eb.and([eb('s.status', '=', 'SCHEDULED'), eb('s.end_at', '>', mark.since)])] : [])]))
         .execute();
       for (const { id } of due) {
         closed += await clinicDb(c.schema_name)
@@ -31,7 +43,7 @@ export async function closeForgotten(): Promise<number> {
               .forUpdate()
               .skipLocked()
               .executeTakeFirst();
-            if (!s || !['OPEN', 'PAUSED', 'DELAYED'].includes(s.status)) return 0;
+            if (!s || !(RUNNING.includes(s.status) || s.status === 'SCHEDULED')) return 0;
             const left = await tx
               .selectFrom('queue_entries')
               .select(['state'])
@@ -52,7 +64,7 @@ export async function closeForgotten(): Promise<number> {
               .where('session_id', '=', id)
               .where('state', '=', 'CALLED')
               .execute();
-            await endSession(tx, ctx, id, { automatic: true });
+            await endSession(tx, ctx, id, s.status === 'SCHEDULED' ? { automatic: true, neverOpened: true } : { automatic: true });
             return 1;
           });
       }

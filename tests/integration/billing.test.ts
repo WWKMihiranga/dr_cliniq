@@ -281,6 +281,17 @@ describe('the till', () => {
     await expect(chargeBill(a, chargeOf(p, [line(fee, '1500', 1, '1500')], '0'))).rejects.toThrow('nothing to charge');
   });
 
+  it('never lets a cashier go over a set price; items asked each time take what is typed', async () => {
+    const p = await pat(a);
+    await settings({ cashierMayDiscount: 'on' });
+    await expect(chargeBill(cashier, chargeOf(p, [line(fee, '5000')], '5000'))).rejects.toThrow('more than the price');
+    await settings({});
+    await expect(chargeBill(cashier, chargeOf(p, [line(fee, '1500.01')], '1500.01'))).rejects.toThrow('more than the price');
+    await expect(saveDraft(cashier, billOf(p, [line(fee, '5000')], '5000'))).rejects.toThrow('more than the price');
+    await expect(chargeBill(cashier, chargeOf(p, [line(meds, '4321.50')], '4321.50'))).resolves.toBeTruthy();
+    await expect(chargeBill(a, chargeOf(await pat(a), [line(fee, '5000')], '5000'))).resolves.toBeTruthy();
+  });
+
   it('adds VAT only for a registered clinic and a taxable item', async () => {
     const id = await addService(a, service.parse({ name: `Scan ${randomUUID().slice(0, 4)}`, price: '999.99', category: 'LAB', tax: 'TAXABLE' }));
     const p = await pat(a);

@@ -176,10 +176,9 @@ test('a clinic takes money: prices, cashier, bills, refunds, reports', async ({ 
   await till.getByLabel('Price of Medicines').fill('45.50');
   for (let i = 0; i < 9; i++) await till.getByRole('button', { name: 'More Medicines' }).click();
   await expect(till.getByTestId('total')).toHaveText('Rs 2,455.00');
-  await till.getByLabel('Price of Doctor’s fee').fill('1000');
-  await till.getByRole('button', { name: /^Take/ }).click();
-  await expect(till.getByText('Only a manager can charge less')).toBeVisible();
-  await till.getByLabel('Price of Doctor’s fee').fill('1500');
+  // A set price is shown, not typed: only a manager can change it
+  await expect(till.getByRole('textbox', { name: 'Price of Doctor’s fee' })).toHaveCount(0);
+  await expect(till.getByText('Price of Doctor’s fee:')).toHaveCount(1);
   await till.getByLabel('Cash they gave').fill('2000');
   await expect(till.getByText('This is less than the total.')).toBeVisible();
   await till.getByRole('button', { name: 'Rs 5,000' }).click();

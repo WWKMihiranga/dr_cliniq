@@ -298,7 +298,7 @@ const team: Section = {
     },
     {
       title: 'Your people',
-      text: 'Remove someone who left, make a new password link, or turn off two-step sign in when they lose their phone.',
+      text: 'Remove someone who left, make a new password link, or turn off two-step sign in when they lose their phone. Support helps doctors with these.',
       target: 'people',
     },
   ],
@@ -459,7 +459,7 @@ const clinics: Section = {
       text: 'Approving gives the clinic its own private space, and its manager can sign in straight away.',
       target: 'requests',
     },
-    { title: 'Running clinics', text: 'Under Clinics you can suspend a clinic, or help a manager who lost their phone.', target: 'clinic-tabs' },
+    { title: 'Running clinics', text: 'Under Clinics you can suspend a clinic, or help a manager or doctor who cannot sign in.', target: 'clinic-tabs' },
   ],
 };
 

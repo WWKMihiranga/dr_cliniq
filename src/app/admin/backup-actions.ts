@@ -4,7 +4,7 @@ import { z } from 'zod';
 import type { ActionState } from '@/lib/action-state';
 import { uuid } from '@/lib/validation';
 import { confirmPassword, givePass } from '@/server/auth/pass';
-import { managerLink, managerTwoStepOff } from '@/server/auth/reset';
+import { doctorLink, doctorTwoStepOff, managerLink, managerTwoStepOff } from '@/server/auth/reset';
 import { type AdminUser, requireAdmin } from '@/server/auth/session';
 import { askForBackup, readyBackup, removeBackup } from '@/server/backup/backups';
 import { UserError } from '@/server/errors';
@@ -62,6 +62,18 @@ export async function passwordLinkForManager(_: ActionState, form: FormData) {
 export async function endManagerTwoStep(_: ActionState, form: FormData) {
   return run(form, async (admin, id) => {
     await managerTwoStepOff(admin, id);
+    return undefined;
+  });
+}
+
+/** The id is the doctor's membership. Managers cannot do this for doctors. */
+export async function passwordLinkForDoctor(_: ActionState, form: FormData) {
+  return run(form, async (admin, id) => ({ ok: true, link: await doctorLink(admin, id) }));
+}
+
+export async function endDoctorTwoStep(_: ActionState, form: FormData) {
+  return run(form, async (admin, id) => {
+    await doctorTwoStepOff(admin, id);
     return undefined;
   });
 }

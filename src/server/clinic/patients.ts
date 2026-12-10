@@ -199,10 +199,20 @@ async function findMatches(tx: Kysely<Database>, input: Input): Promise<Match[]>
     .map(({ shared: _s, ...m }) => m);
 }
 
+class SentTwice extends Error {
+  constructor(readonly patientId: string) {
+    super('sent twice');
+  }
+}
+
 export async function createPatient(user: ClinicUser, input: Input, key: string): Promise<string> {
   return clinicDb(user.schema)
     .transaction()
     .execute(async (tx) => {
+      // A form sent twice gets the first patient back, without using up a number.
+      const sent = () => tx.selectFrom('patient_idempotency').select('patient_id').where('idempotency_key', '=', key).executeTakeFirst();
+      const early = await sent();
+      if (early) return early.patient_id;
       // Waiting for the number here means two desks registering the same person are checked one after the other.
       const seq = await tx
         .updateTable('patient_reg_seq')
@@ -210,8 +220,9 @@ export async function createPatient(user: ClinicUser, input: Input, key: string)
         .where('name', '=', 'patient')
         .returning('value')
         .executeTakeFirstOrThrow();
-      const seen = await tx.selectFrom('patient_idempotency').select('patient_id').where('idempotency_key', '=', key).executeTakeFirst();
-      if (seen) return seen.patient_id;
+      // The same form may have been saved while this one waited for the number. Throwing undoes the number.
+      const seen = await sent();
+      if (seen) throw new SentTwice(seen.patient_id);
       if (!input.confirmDifferent) {
         const matches = await findMatches(tx, input);
         if (matches.length) throw new PossibleDuplicate(matches);
@@ -251,6 +262,10 @@ export async function createPatient(user: ClinicUser, input: Input, key: string)
         tx,
       );
       return id;
+    })
+    .catch((error) => {
+      if (error instanceof SentTwice) return error.patientId;
+      throw error;
     });
 }
 
@@ -308,22 +323,40 @@ export async function updatePatient(user: ClinicUser, id: string, version: numbe
     });
 }
 
+/** A record with bookings still to come stays open: the desk cancels them first, so nobody arrives to a closed record. */
 export async function closePatient(user: ClinicUser, id: string, reason: string) {
   await clinicDb(user.schema)
-    .updateTable('patients')
-    .set({
-      status: 'INACTIVE',
-      deactivated_at: new Date(),
-      deactivated_by: user.userId,
-      deactivation_reason: reason,
-      updated_by: user.userId,
-      updated_at: new Date(),
-      version: sql`version + 1`,
-    })
-    .where('id', '=', id)
-    .where('status', '=', 'ACTIVE')
-    .execute();
-  await audit({ actorId: user.userId, tenantId: user.tenantId, action: 'patient.closed', targetType: 'patient', targetId: id, metadata: { reason } });
+    .transaction()
+    .execute(async (tx) => {
+      const p = await tx.selectFrom('patients').select('status').where('id', '=', id).forUpdate().executeTakeFirst();
+      if (p?.status !== 'ACTIVE') return;
+      const { n } = await tx
+        .selectFrom('appointments as a')
+        .innerJoin('consultation_sessions as s', 's.id', 'a.session_id')
+        .leftJoin('queue_entries as q', 'q.appointment_id', 'a.id')
+        .select(sql<number>`count(*)::int`.as('n'))
+        .where('a.patient_id', '=', id)
+        .where('a.status', '=', 'CONFIRMED')
+        .where('s.status', 'in', ['SCHEDULED', 'OPEN', 'PAUSED', 'DELAYED'])
+        .where('s.end_at', '>', new Date())
+        .where((eb) => eb.or([eb('q.state', 'is', null), eb('q.state', 'not in', ['COMPLETED', 'NO_SHOW', 'INVALIDATED'])]))
+        .executeTakeFirstOrThrow();
+      if (n > 0) throw new UserError(`They have ${n} upcoming booking${n === 1 ? '' : 's'}. Cancel ${n === 1 ? 'it' : 'them'} first, then close the record.`);
+      await tx
+        .updateTable('patients')
+        .set({
+          status: 'INACTIVE',
+          deactivated_at: new Date(),
+          deactivated_by: user.userId,
+          deactivation_reason: reason,
+          updated_by: user.userId,
+          updated_at: new Date(),
+          version: sql`version + 1`,
+        })
+        .where('id', '=', id)
+        .execute();
+      await audit({ actorId: user.userId, tenantId: user.tenantId, action: 'patient.closed', targetType: 'patient', targetId: id, metadata: { reason } }, tx);
+    });
 }
 
 export async function reopenPatient(user: ClinicUser, id: string) {

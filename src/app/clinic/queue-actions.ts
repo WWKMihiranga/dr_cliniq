@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { type ActionState, typed } from '@/lib/action-state';
 import { delay, smsSettings } from '@/lib/sms-validation';
 import { clinicAction } from '@/server/action';
+import { getSession } from '@/server/clinic/sessions';
 import { assertMayRun } from '@/server/queue/access';
 import { makeLink } from '@/server/queue/links';
 import { callNext, checkIn, closeSession, moveEntry, moveSession } from '@/server/queue/queue';
@@ -53,7 +54,8 @@ export async function sessionStep(_: State, form: FormData) {
 export async function startQueue(_: State, form: FormData) {
   return clinicAction([...QUEUE], idOnly, form, async (user, { id }) => {
     await assertMayRun(user, { sessionId: id });
-    await moveSession(user, id, 'open');
+    // Someone else may have started it a moment ago: then there is nothing to do but go to the queue.
+    if ((await getSession(user, id))?.status !== 'OPEN') await moveSession(user, id, 'open');
     refresh();
     redirect(`/clinic/sessions/${id}/queue`);
   });

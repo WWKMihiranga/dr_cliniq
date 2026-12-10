@@ -15,6 +15,7 @@ import { clinicDb, db } from '@/server/db';
 import { UserError } from '@/server/errors';
 import { approveRegistration } from '@/server/platform/clinics';
 import { accept } from '@/server/platform/staff';
+import { checkIn } from '@/server/queue/queue';
 
 const run = randomUUID().slice(0, 8);
 const PASS = 'Synthetic-Pass-1!';
@@ -267,6 +268,10 @@ describe('patients', () => {
     const input = form();
     const r = await Promise.all([createPatient(a, input, key), createPatient(a, input, key)]);
     expect(r[0]).toBe(r[1]);
+    // A repeat does not use up a number: the next patient gets the very next one.
+    expect(await createPatient(a, input, key)).toBe(r[0]);
+    const number = async (id: string) => Number((await getPatient(a, id))!.patient_number.slice(4));
+    expect((await number(await pat(a))) - (await number(r[0]!))).toBe(1);
   });
   it('is found by name, number, and phone written either way', async () => {
     const input = form({ fullName: `Find Me 100% ${run}`, phone: '0719876543' });
@@ -370,6 +375,22 @@ describe('bookings', () => {
     const id = await bk(a, await pat(a), await ses(a, await doc(a)));
     await clinicDb(a.schema).updateTable('queue_entries').set({ state: 'WAITING', checked_in_at: new Date() }).where('appointment_id', '=', id).execute();
     await expect(cancelBooking(a, id, 'too late')).rejects.toThrow('arrived');
+  });
+  it('stops a record being closed while bookings are still to come, and a closed record being checked in', async () => {
+    const d = await doc(a);
+    const p = await pat(a);
+    const id = await bk(a, p, await ses(a, d));
+    await expect(closePatient(a, p, 'moved away')).rejects.toThrow('1 upcoming booking');
+    expect((await getPatient(a, p))?.status).toBe('ACTIVE');
+    await cancelBooking(a, id, 'moving away');
+    await closePatient(a, p, 'moved away');
+    expect((await getPatient(a, p))?.status).toBe('INACTIVE');
+    // Closed before this rule: the booking is still there, but the patient cannot be marked as arrived.
+    const q = await pat(a);
+    const now = await createSession(a, sessionRule.parse({ doctorId: d, date: today(), startTime: '00:00', endTime: '23:59', capacity: 10, minutesEach: 10 }));
+    const booked = await bk(a, q, now);
+    await clinicDb(a.schema).updateTable('patients').set({ status: 'INACTIVE' }).where('id', '=', q).execute();
+    await expect(checkIn(a, booked)).rejects.toThrow('closed');
   });
   it('is refused for closed patients, and across clinics', async () => {
     const p = await pat(a);

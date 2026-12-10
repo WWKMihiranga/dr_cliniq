@@ -28,9 +28,14 @@ async function checkPassword(form: FormData, clinic = false): Promise<{ state: A
   if (!parsed.success) return { state: { errors: fieldErrors(parsed.error), values: typed(form) } };
   const { email, password } = parsed.data;
   const ip = await clientIp();
-  const perPerson = await allow('login', email, 10, 900);
+  // Behind the proxy, wrong passwords count per email and address, so a stranger cannot lock someone out of their own
+  // account; a higher count per email still slows guessing from many addresses. Without the proxy every request looks
+  // the same, so the count is per email, as before.
+  const here = ip === 'direct' ? email : `${email}|${ip}`;
+  const perPerson = await allow('login', here, 10, 900);
+  const perEmail = ip === 'direct' || (await allow('login-all', email, 50, 900));
   const perAddress = ip === 'direct' || (await allow('login-ip', ip, 60, 900));
-  if (!perPerson || !perAddress) return { state: { message: BUSY, values: typed(form) } };
+  if (!perPerson || !perEmail || !perAddress) return { state: { message: BUSY, values: typed(form) } };
   const user = await db().selectFrom('users').select(['id', 'email', 'password_hash']).where('email', '=', email).where('active', '=', true).executeTakeFirst();
   const waiting =
     clinic && !user
@@ -39,7 +44,8 @@ async function checkPassword(form: FormData, clinic = false): Promise<{ state: A
   const right = await verifyPassword(user ? user.password_hash : waiting?.password_hash, password);
   if (right && !user && waiting) return { state: { message: WAITING, values: typed(form) } };
   if (!right || !user) return { state: { message: WRONG, values: typed(form) } };
-  await clearLimit('login', email);
+  await clearLimit('login', here);
+  if (ip !== 'direct') await clearLimit('login-all', email);
   return { user };
 }
 

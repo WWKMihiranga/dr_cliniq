@@ -206,6 +206,8 @@ test('a doctor sees a patient: queue, notes, allergies, prescription, print', as
     else expect(printed?.status()).toBe(200);
     expect((await p.goto(href))?.status() === 200 && !p.url().endsWith('/clinic')).toBe(false);
     await p.goto(doc.url());
+    // Let any redirect home finish before the next address, or the two navigations collide.
+    await p.waitForLoadState('networkidle');
     await p.goto(`/clinic/visits/${randomUUID()}`);
     await expect(p).toHaveURL(/\/clinic$/);
   }

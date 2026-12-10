@@ -39,7 +39,7 @@ export const ARTICLES: Article[] = [
       ],
       ['Keep your recovery codes', 'somewhere safe. Each one works once, in place of the code from your phone.'],
     ],
-    notes: ['Forgot your password? Ask your manager for a new password link. They make it on their Staff page.'],
+    notes: ['Forgot your password? Ask your manager for a new password link. They make it on their Staff page. Doctors and managers: please contact support.'],
     tour: 'account',
   },
   {
@@ -261,8 +261,11 @@ export const ARTICLES: Article[] = [
     lead: 'Staff lists everyone who can sign in, and invitations still waiting.',
     steps: [
       ['Invite someone:', 'type their email and pick their job. Send them the link: it works once, for 48 hours.'],
-      ['Someone forgot their password?', 'Make a new password link for them.'],
-      ['Someone lost their phone?', 'Turn off their two-step sign in, so they can set it up again.'],
+      [
+        'Someone forgot their password?',
+        'Make a new password link for them. For a doctor, contact support: only support can help doctors, so nobody else can sign notes in their name.',
+      ],
+      ['Someone lost their phone?', 'Turn off their two-step sign in, so they can set it up again. For a doctor, contact support.'],
       ['Someone left?', 'Remove them. You can bring them back later.'],
     ],
     tour: 'team',
@@ -318,7 +321,7 @@ export const ARTICLES: Article[] = [
     steps: [
       ['Check the details,', 'then approve or reject.'],
       ['Approve', 'gives the clinic its own private space. Its manager can sign in straight away.'],
-      ['Under Clinics,', 'suspend a clinic and turn it back on, or help a manager who lost their phone.'],
+      ['Under Clinics,', 'suspend a clinic and turn it back on, or help a manager or doctor who cannot sign in.'],
     ],
     tour: 'clinics',
   },
@@ -362,8 +365,11 @@ export const ARTICLES: Article[] = [
     for: CLINIC,
     lead: 'Quick answers to what people ask most.',
     steps: [
-      ['I forgot my password.', 'Ask your manager for a new password link. Managers: please contact support.'],
-      ['I lost the phone with my code app.', 'Use a recovery code, or ask your manager to turn off your two-step sign in.'],
+      ['I forgot my password.', 'Ask your manager for a new password link. Doctors and managers: please contact support.'],
+      [
+        'I lost the phone with my code app.',
+        'Use a recovery code, or ask your manager to turn off your two-step sign in. Doctors and managers: please contact support.',
+      ],
       ['I was signed out.', 'Everyone is signed out after 12 hours. Sign in again: nothing you saved is lost.'],
       ['The screen looks out of date.', 'Queues and lists update by themselves. If the connection dropped, it catches up when it comes back.'],
       ['I cannot see a page someone mentioned.', 'You see only what your job needs. Ask your manager.'],

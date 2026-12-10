@@ -14,6 +14,7 @@ import { clinicDb, db } from '@/server/db';
 import { UserError } from '@/server/errors';
 import { approveRegistration } from '@/server/platform/clinics';
 import { followLink, makeLink } from '@/server/queue/links';
+import { streamSession } from '@/server/queue/live';
 import { board, callNext, checkIn, closeSession, moveEntry, moveSession, track } from '@/server/queue/queue';
 import { readGateway, saveGateway, setClinicSms } from '@/server/sms/gateway';
 import { getMessage, listMessages, retryMessage, saveSettings } from '@/server/sms/outbox';
@@ -244,6 +245,64 @@ describe('forgotten sessions', () => {
     const status = async (id: string) => (await getSession(a, id))!.status;
     expect([await status(empty), await status(busy), await status(old)]).toEqual(['CLOSED', 'OPEN', 'CLOSED']);
     expect([(await entryOf(a, p1!)).state, (await entryOf(a, p3!)).state, (await entryOf(a, p4!)).state]).toEqual(['NO_SHOW', 'COMPLETED', 'NO_SHOW']);
+  });
+});
+
+describe('sessions nobody opened', () => {
+  it('end like forgotten ones, but only those that ended after the rule was installed', async () => {
+    const c = clinicDb(a.schema);
+    await db()
+      .updateTable('release_marks')
+      .set({ since: sql`now() - interval '2 hours'` as never })
+      .where('name', '=', 'close_unopened_sessions')
+      .execute();
+    const [recent, waiting, older] = [await ses(a), await ses(a), await ses(a)];
+    const [p1] = await people(a, recent, 1);
+    const [p2] = await people(a, waiting, 1);
+    const [p3] = await people(a, older, 1);
+    await checkIn(a, p2!);
+    await c
+      .updateTable('consultation_sessions')
+      .set({ start_at: sql`now() - interval '3 hours'` as never, end_at: sql`now() - interval '1 hour'` as never })
+      .where('id', 'in', [recent, waiting])
+      .execute();
+    await c
+      .updateTable('consultation_sessions')
+      .set({ start_at: sql`now() - interval '5 hours'` as never, end_at: sql`now() - interval '3 hours'` as never })
+      .where('id', '=', older)
+      .execute();
+    await closeForgotten();
+    const status = async (id: string) => (await getSession(a, id))!.status;
+    expect([await status(recent), await status(waiting), await status(older)]).toEqual(['CLOSED', 'SCHEDULED', 'SCHEDULED']);
+    expect([(await entryOf(a, p1!)).state, (await entryOf(a, p2!)).state, (await entryOf(a, p3!)).state]).toEqual(['NO_SHOW', 'WAITING', 'RESERVED']);
+    const event = await c
+      .selectFrom('queue_events')
+      .select('payload')
+      .where('session_id', '=', recent)
+      .where('event_type', '=', 'SESSION_CLOSED')
+      .executeTakeFirstOrThrow();
+    expect(event.payload).toMatchObject({ automatic: true, neverOpened: true });
+  });
+});
+
+describe('live screens', () => {
+  it('keep listening when an older stream for the same session ends late', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'setInterval', 'clearTimeout', 'clearInterval'] });
+    try {
+      const live = (globalThis as { __live?: { listeners: Map<string, Set<unknown>> } }).__live;
+      const id = randomUUID();
+      const first = new AbortController();
+      streamSession(id, first.signal);
+      vi.advanceTimersByTime(10 * 60_000 + 10); // closes itself so the browser checks access again
+      const second = new AbortController();
+      streamSession(id, second.signal); // the browser comes back
+      first.abort(); // the old request is torn down afterwards
+      expect(live?.listeners.get(id)?.size).toBe(1);
+      second.abort();
+      expect(live?.listeners.has(id)).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

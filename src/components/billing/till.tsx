@@ -18,6 +18,8 @@ type Props = {
   services: Service[];
   methods: PayMethod[];
   mayDiscount: boolean;
+  /** Only a manager may change a set price. Others see it as text. */
+  mayReprice: boolean;
   vat: { taxRegistered: boolean; vatRate: string | null };
   formKey: string;
   children?: React.ReactNode;
@@ -27,7 +29,7 @@ type Done = { id: string; paymentId: string; number: string; receipt: string; to
 /** A price of zero means "ask each time", so the box starts empty and must be filled. */
 const ask = (price: string) => (cents(price) === 0n ? '' : price.replace(/\.00$/, ''));
 
-export function Till({ patient, bookingId, draft, start, services, methods, mayDiscount, vat, formKey, children }: Props) {
+export function Till({ patient, bookingId, draft, start, services, methods, mayDiscount, mayReprice, vat, formKey, children }: Props) {
   const byId = new Map(services.map((s) => [s.id, s]));
   const [items, setItems] = useState(start.filter((i) => byId.has(i.serviceId)));
   const [method, setMethod] = useState<PayMethod>(methods[0] ?? 'CASH');
@@ -184,19 +186,26 @@ export function Till({ patient, bookingId, draft, start, services, methods, mayD
                           </button>
                         </span>
                       )}
-                      <label className="flex items-center gap-2">
-                        <span className="text-mute">Rs</span>
-                        <input
-                          className="input num w-28!"
-                          inputMode="decimal"
-                          autoComplete="off"
-                          aria-label={`Price of ${s.name}`}
-                          aria-invalid={Boolean(problem) && bad}
-                          placeholder="Price"
-                          value={i.unitPrice}
-                          onChange={(e) => set(i.serviceId, { unitPrice: e.target.value })}
-                        />
-                      </label>
+                      {!mayReprice && cents(s.price) !== 0n ? (
+                        <span className="num flex min-h-11 items-center">
+                          <span className="sr-only">Price of {s.name}: </span>
+                          {rupees(cents(i.unitPrice) ?? 0n)}
+                        </span>
+                      ) : (
+                        <label className="flex items-center gap-2">
+                          <span className="text-mute">Rs</span>
+                          <input
+                            className="input num w-28!"
+                            inputMode="decimal"
+                            autoComplete="off"
+                            aria-label={`Price of ${s.name}`}
+                            aria-invalid={Boolean(problem) && bad}
+                            placeholder="Price"
+                            value={i.unitPrice}
+                            onChange={(e) => set(i.serviceId, { unitPrice: e.target.value })}
+                          />
+                        </label>
+                      )}
                       {mayDiscount ? (
                         less.includes(i.serviceId) ? (
                           <label className="flex items-center gap-2">

@@ -129,6 +129,7 @@ export interface Platform {
     updated_at: Stamp;
   };
   workers: { name: string; seen_at: Stamp };
+  release_marks: { name: string; since: Created };
   backups: {
     id: Generated<string>;
     kind: 'MANUAL' | 'DAILY';

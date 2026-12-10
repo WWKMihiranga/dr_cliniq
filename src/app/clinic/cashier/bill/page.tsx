@@ -128,6 +128,7 @@ export default async function Page({ searchParams }: PageProps<'/clinic/cashier/
         services={services}
         methods={methodsOf(settings)}
         mayDiscount={mayDiscount(user, settings)}
+        mayReprice={user.role === 'MANAGER'}
         vat={{ taxRegistered: settings.tax_registered, vatRate: settings.vat_rate }}
         formKey={randomUUID()}
       >

@@ -79,7 +79,10 @@ export async function choosePassword(token: string, password: string): Promise<'
     });
 }
 
-/** A manager helps their own staff. Managers are helped by the platform. */
+/**
+ * A manager helps their own desk staff. Managers and doctors are helped by the platform: a manager who could choose a
+ * doctor's password could sign medical notes in the doctor's name.
+ */
 async function staffMember(user: ClinicUser, membershipId: string) {
   const m = await db()
     .selectFrom('memberships as m')
@@ -88,7 +91,7 @@ async function staffMember(user: ClinicUser, membershipId: string) {
     .where('m.id', '=', membershipId)
     .where('m.tenant_id', '=', user.tenantId)
     .where('m.active', '=', true)
-    .where('m.role', '<>', 'MANAGER')
+    .where('m.role', 'in', ['CASHIER', 'RECEPTIONIST'])
     .executeTakeFirst();
   if (!m) throw new UserError('This person cannot be changed here.');
   return m;
@@ -136,4 +139,45 @@ export async function managerTwoStepOff(admin: AdminUser, tenantId: string) {
   const id = await manager(tenantId);
   await endTwoStep(id);
   await audit({ actorId: admin.userId, tenantId, action: 'two_step.reset', targetType: 'user', targetId: id });
+}
+
+/** A clinic's doctors who can sign in, for the platform admin to help. */
+export async function clinicDoctors(tenantId: string) {
+  return db()
+    .selectFrom('memberships as m')
+    .innerJoin('users as u', 'u.id', 'm.user_id')
+    .select(['m.id', 'u.name', 'u.email'])
+    .select((eb) =>
+      eb.exists(eb.selectFrom('user_mfa as f').select('f.user_id').whereRef('f.user_id', '=', 'u.id').where('f.confirmed_at', 'is not', null)).as('two_step'),
+    )
+    .where('m.tenant_id', '=', tenantId)
+    .where('m.role', '=', 'DOCTOR')
+    .where('m.active', '=', true)
+    .orderBy('u.name')
+    .execute();
+}
+
+async function doctorMember(membershipId: string) {
+  const m = await db()
+    .selectFrom('memberships')
+    .select(['user_id', 'tenant_id'])
+    .where('id', '=', membershipId)
+    .where('role', '=', 'DOCTOR')
+    .where('active', '=', true)
+    .executeTakeFirst();
+  if (!m) throw new UserError('This doctor cannot be changed here.');
+  return m;
+}
+
+export async function doctorLink(admin: AdminUser, membershipId: string): Promise<string> {
+  const m = await doctorMember(membershipId);
+  const link = await makeLink(m.user_id, admin.userId);
+  await audit({ actorId: admin.userId, tenantId: m.tenant_id, action: 'password.link_made', targetType: 'user', targetId: m.user_id });
+  return link;
+}
+
+export async function doctorTwoStepOff(admin: AdminUser, membershipId: string) {
+  const m = await doctorMember(membershipId);
+  await endTwoStep(m.user_id);
+  await audit({ actorId: admin.userId, tenantId: m.tenant_id, action: 'two_step.reset', targetType: 'user', targetId: m.user_id });
 }

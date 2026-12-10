@@ -42,7 +42,8 @@ Database changes run before the new version starts. To go back, check out the ea
 
 ## Someone cannot get in
 
-- Staff: their manager, Staff, **Cannot sign in?**
+- Receptionists and cashiers: their manager, Staff, **Cannot sign in?**
+- Doctors: Admin, the clinic, **Doctor cannot sign in?** Check who they are first. Managers cannot do this, so they cannot sign notes in a doctor's name.
 - Manager: Admin, the clinic, **New password link**. Check who they are first.
 - Platform admin: `docker compose ... exec worker npx tsx scripts/reset-admin.ts`
 
