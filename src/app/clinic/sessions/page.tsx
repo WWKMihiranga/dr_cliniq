@@ -65,6 +65,7 @@ export default async function Page({ searchParams }: PageProps<'/clinic/sessions
         ) : null}
       </PageHead>
       <Tabs
+        tour="sessions-view"
         label="View"
         items={[
           { href: link(PATH, { ...keep, view: undefined, d: day }), text: 'Week', active: !month },
@@ -102,7 +103,9 @@ export default async function Page({ searchParams }: PageProps<'/clinic/sessions
             next={link(PATH, { ...keep, d: addDays(from, 7) })}
             now={from === weekStart(today()) ? undefined : link(PATH, keep)}
           />
-          {rows.length ? <SessionDays rows={rows} hrefFor={(id) => `${PATH}/${id}`} /> : <Empty>No sessions this week.</Empty>}
+          <div data-tour="sessions-list">
+            {rows.length ? <SessionDays rows={rows} hrefFor={(id) => `${PATH}/${id}`} /> : <Empty>No sessions this week.</Empty>}
+          </div>
         </>
       )}
     </>

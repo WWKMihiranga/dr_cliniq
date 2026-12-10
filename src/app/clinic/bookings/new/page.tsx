@@ -18,11 +18,12 @@ import { bookableSessions, getSession } from '@/server/clinic/sessions';
 
 export const metadata: Metadata = { title: 'New booking' };
 const PATH = '/clinic/bookings/new';
+const PARTS = ['booking-patient', 'booking-time', 'booking-details'];
 
 /** One heading per part, with a quiet number before it. No badges or icon tiles. */
 function Part({ n, title, action, children }: { n: number; title: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section className="mb-section" aria-labelledby={`part-${n}`}>
+    <section className="mb-section" aria-labelledby={`part-${n}`} data-tour={PARTS[n - 1]}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <h2 id={`part-${n}`}>
           <span className="num me-2 font-normal text-mute">{n}.</span>

@@ -3,6 +3,7 @@ import type { NavItem } from '@/components/shell/nav';
 import { Shell } from '@/components/shell/shell';
 import { type ClinicRole, ROLE_LABEL } from '@/lib/roles';
 import { requireClinic } from '@/server/auth/session';
+import { guideFor } from '@/server/guide';
 
 const home: NavItem = { href: '/clinic', label: 'Home', icon: 'home', exact: true };
 const account: NavItem = { href: '/clinic/account', label: 'My account', icon: 'account' };
@@ -36,8 +37,9 @@ const NAV: Record<ClinicRole, NavItem[]> = {
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const user = await requireClinic();
   const items = NAV[user.role];
+  const guide = await guideFor(user.userId, user.role);
   return (
-    <Shell place={user.clinicName} person={user.name} job={ROLE_LABEL[user.role]} signOut={clinicSignOut} items={items}>
+    <Shell place={user.clinicName} person={user.name} job={ROLE_LABEL[user.role]} signOut={clinicSignOut} items={items} guide={{ portal: 'clinic', ...guide }}>
       {children}
     </Shell>
   );

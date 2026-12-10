@@ -57,7 +57,7 @@ export default async function Page({ params }: PageProps<'/clinic/sessions/[id]/
         </span>
         {/* At the top, so a walk-in can be booked without scrolling past the whole queue. */}
         {over || isDoctor ? null : (
-          <Link href={`/clinic/bookings/new?session=${s.id}`} className="btn btn-plain">
+          <Link href={`/clinic/bookings/new?session=${s.id}`} className="btn btn-plain" data-tour="queue-book">
             <Plus className="size-4" aria-hidden /> Book a patient
           </Link>
         )}
@@ -65,6 +65,7 @@ export default async function Page({ params }: PageProps<'/clinic/sessions/[id]/
 
       {over ? null : (
         <section
+          data-tour="queue-now"
           className="mb-section grid items-center gap-x-8 gap-y-5 rounded-xl bg-rail p-6 text-white sm:grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-[auto_minmax(0,1fr)_auto]"
           aria-live="polite"
         >
@@ -75,7 +76,7 @@ export default async function Page({ params }: PageProps<'/clinic/sessions/[id]/
             </p>
             <p>{q.now ? QUEUE[q.now.state][1] : `${q.waiting.length} waiting`}</p>
           </div>
-          <div className="grid gap-3 text-base-content sm:col-span-2 lg:col-span-1 lg:min-w-56">
+          <div className="grid gap-3 text-base-content sm:col-span-2 lg:col-span-1 lg:min-w-56" data-tour="queue-actions">
             {!open && !q.now ? (
               <Act action={sessionStep} hidden={{ id: s.id, move: 'open' }} className="btn w-full border-0 bg-accent text-accent-content">
                 {s.status === 'PAUSED' ? 'Continue' : 'Start now'}
@@ -123,7 +124,7 @@ export default async function Page({ params }: PageProps<'/clinic/sessions/[id]/
 
       {over ? null : (
         <div className="grid items-start gap-x-6 gap-y-section lg:grid-cols-2">
-          <section>
+          <section data-tour="queue-waiting">
             <h2 className="mb-3">Waiting ({q.waiting.length})</h2>
             {q.waiting.length ? (
               <ul className="panel rows">
@@ -155,7 +156,7 @@ export default async function Page({ params }: PageProps<'/clinic/sessions/[id]/
               </>
             ) : null}
           </section>
-          <section>
+          <section data-tour="queue-expected">
             <h2 className="mb-3">Not arrived ({q.expected.length})</h2>
             {q.expected.length ? (
               <ul className="panel rows">

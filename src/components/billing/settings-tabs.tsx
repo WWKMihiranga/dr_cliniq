@@ -8,5 +8,5 @@ const ITEMS = [
   ['/clinic/settings/backup', 'Your data'],
 ] as const;
 export const SettingsTabs = ({ at }: { at: (typeof ITEMS)[number][0] }) => (
-  <Tabs label="Settings" items={ITEMS.map(([href, text]) => ({ href, text, active: href === at }))} />
+  <Tabs tour="settings-tabs" label="Settings" items={ITEMS.map(([href, text]) => ({ href, text, active: href === at }))} />
 );

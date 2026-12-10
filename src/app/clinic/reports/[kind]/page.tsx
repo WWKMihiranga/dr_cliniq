@@ -40,7 +40,7 @@ export default async function Page({ params, searchParams }: PageProps<'/clinic/
     <>
       <PageHead title="Reports" sub={showRangeOfDays(range.from, range.to)} />
       <ReportTabs role={user.role} at={kind} />
-      <Filters action={path}>
+      <Filters tour="report-days" action={path}>
         <FilterDays from={range.from} to={range.to} />
         {kind === 'money' ? (
           <>
@@ -64,7 +64,7 @@ export default async function Page({ params, searchParams }: PageProps<'/clinic/
       {r.rows.length ? (
         <>
           {/* Two short downloads side by side on a phone, printing under them; one row from tablet up. */}
-          <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3" data-tour="report-download">
             <a href={link(`${path}/file`, { ...keep, as: 'xlsx' })} download className="btn btn-plain">
               <Download className="size-4" aria-hidden /> Excel
             </a>

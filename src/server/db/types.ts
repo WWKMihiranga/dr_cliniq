@@ -9,6 +9,8 @@ export type TenantStatus = 'PROVISIONING' | 'ACTIVE' | 'SUSPENDED' | 'FAILED';
 export type RegistrationStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 export type CatalogKind = 'specialization' | 'qualification' | 'relationship';
 export type MfaState = 'ENROLL' | 'VERIFY' | 'DONE';
+/** Whose guide: the platform admin, or one job in a clinic. */
+export type GuideScope = 'ADMIN' | ClinicRole;
 
 export type BackupStatus = 'WAITING' | 'RUNNING' | 'READY' | 'FAILED' | 'REMOVED';
 export type SmsMode = 'OFF' | 'PRACTICE' | 'LIVE';
@@ -161,5 +163,12 @@ export interface Platform {
     tries: ColumnType<number, number | undefined, number>;
     expires_at: Date;
     created_at: Created;
+  };
+  guide_progress: {
+    user_id: string;
+    scope: GuideScope;
+    welcomed_at: NullableStamp;
+    done: ColumnType<string[], string[] | undefined, string[]>;
+    updated_at: Stamp;
   };
 }

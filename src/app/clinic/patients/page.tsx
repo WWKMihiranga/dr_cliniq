@@ -32,6 +32,7 @@ export default async function Page({ searchParams }: PageProps<'/clinic/patients
       <PageHead title="Patients">
         {desk ? (
           <SidePanel
+            tour="add-patient"
             title="Add patient"
             triggerClass="btn btn-primary"
             trigger={
@@ -46,6 +47,7 @@ export default async function Page({ searchParams }: PageProps<'/clinic/patients
       </PageHead>
       {desk ? (
         <Tabs
+          tour="patients-tabs"
           label="Patients"
           items={[
             { href: PATH, text: 'Open', active: !closed },
@@ -53,11 +55,11 @@ export default async function Page({ searchParams }: PageProps<'/clinic/patients
           ]}
         />
       ) : null}
-      <Filters action={PATH} hidden={{ show: closed ? 'closed' : undefined }}>
+      <Filters tour="patient-search" action={PATH} hidden={{ show: closed ? 'closed' : undefined }}>
         <SearchInput label="Name, phone or patient number" value={q} />
       </Filters>
       {items.length ? (
-        <ul className="panel rows">
+        <ul className="panel rows" data-tour="patients-list">
           {items.map((p) => (
             <li key={p.id}>
               <Link href={`${PATH}/${p.id}`} className="grid gap-x-4 px-5 py-3.5 hover:bg-base-200 sm:grid-cols-[minmax(0,1fr)_9rem] sm:items-center">

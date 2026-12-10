@@ -1,4 +1,5 @@
 'use client';
+import { Lock, Mail } from 'lucide-react';
 import Link from 'next/link';
 import { useActionState, useState } from 'react';
 import { Field, FormMessage, Submit } from '@/components/ui/form';
@@ -92,15 +93,27 @@ export function EnrolForm({ action, qr, secret, next }: { action: Action; qr: st
   );
 }
 
+/** The email a link was made for: shaped like the fields around it, but grey and locked, so it reads as fixed. */
+function LockedEmail({ email }: { email: string }) {
+  return (
+    <div>
+      <p className="mb-1.5 font-semibold">Email</p>
+      <p className="flex min-h-[2.875rem] items-center gap-3 rounded-[var(--radius-field)] border border-base-300 bg-base-200 px-3.5 py-2">
+        <Mail className="size-4 shrink-0 text-mute" aria-hidden />
+        <span className="min-w-0 flex-1 break-all">{email}</span>
+        <Lock className="size-4 shrink-0 text-mute" aria-hidden />
+        <span className="sr-only">(cannot be changed)</span>
+      </p>
+    </div>
+  );
+}
+
 export function JoinForm({ action, token, email }: { action: Action; token: string; email: string }) {
   const [state, run] = useActionState(action, {});
   return (
     <form action={run} className="grid gap-5" noValidate>
       <input type="hidden" name="token" value={token} />
-      <div>
-        <p className="font-semibold">Email</p>
-        <p className="break-all">{email}</p>
-      </div>
+      <LockedEmail email={email} />
       <Field name="name" label="Your full name" autoComplete="name" state={state} />
       <Field
         name="password"
@@ -111,24 +124,21 @@ export function JoinForm({ action, token, email }: { action: Action; token: stri
         state={state}
       />
       <FormMessage state={state} />
-      <Submit pending="Creating">Create my account</Submit>
-      <p className="text-sm text-mute">
-        By creating your account you agree to the{' '}
-        <Link href="/terms" target="_blank" className="textlink">
-          terms
-        </Link>
-        . See the{' '}
-        <Link href="/privacy" target="_blank" className="textlink">
-          privacy notice
-        </Link>
-        .
-      </p>
-      <p className="text-sm text-mute">
-        Already joined?{' '}
-        <Link href="/sign-in" className="textlink">
-          Sign in
-        </Link>
-      </p>
+      {/* The button and what it agrees to read as one group. */}
+      <div className="grid gap-3">
+        <Submit pending="Creating">Create my account</Submit>
+        <p className="text-sm text-pretty text-mute">
+          By creating your account you agree to the{' '}
+          <Link href="/terms" target="_blank" className="textlink">
+            terms
+          </Link>
+          . See the{' '}
+          <Link href="/privacy" target="_blank" className="textlink">
+            privacy notice
+          </Link>
+          .
+        </p>
+      </div>
     </form>
   );
 }
@@ -152,6 +162,7 @@ export function ResetForm({ action, token, email }: { action: Action; token: str
     <form action={run} className="grid gap-5" noValidate>
       <input type="hidden" name="token" value={token} />
       <input type="hidden" name="username" autoComplete="username" value={email} readOnly />
+      <LockedEmail email={email} />
       <Field name="password" label="New password" type="password" autoComplete="new-password" hint={RULE} state={state} />
       <FormMessage state={state} />
       <Submit pending="Saving">Save password</Submit>

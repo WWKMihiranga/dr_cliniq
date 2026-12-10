@@ -53,6 +53,7 @@ export function AllergyBox({ patientId, data, canEdit }: { patientId: string; da
   const some = data.items.length > 0;
   return (
     <section
+      data-tour="allergies"
       aria-label="Allergies"
       className={`panel mb-6 border-s-4 p-4 sm:p-5 ${some ? 'border-s-error' : data.status === 'UNKNOWN' ? 'border-s-accent' : 'border-s-success'}`}
     >

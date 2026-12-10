@@ -331,6 +331,13 @@ html:has(dialog.side[open]) {
  * The buttons that end a box or a section share its full width: side by side from tablet up, stacked on a phone.
  * Only the visible buttons are widened (a confirm button, or one inside a one-button form), never those in their dialogs.
  */
+/* Something small beside a page title sits on the title's line, not above its middle. */
+.h1-line {
+  display: flex;
+  align-items: center;
+  min-height: calc(clamp(1.625rem, 1.3rem + 1.4vw, 2.125rem) * 1.2);
+}
+
 .actions {
   display: grid;
   gap: 0.75rem;
@@ -408,6 +415,277 @@ html:has(dialog.side[open]) {
 .tilt:hover svg,
 .tilt:focus-visible svg {
   transform: rotate(-14deg);
+}
+
+/* Pip, the guide. A blink now and then, a wave hello, a small hop in. Transform only. */
+.pip-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pip-blink 4.2s infinite;
+}
+.pip-wave {
+  transform-box: view-box;
+  transform-origin: 63px 47px;
+  animation: pip-wave 1.4s 0.3s ease-in-out 2;
+}
+.pip-in {
+  animation: pip-in 0.45s cubic-bezier(0.3, 1.45, 0.6, 1) both;
+}
+@keyframes pip-blink {
+  0%,
+  92%,
+  100% {
+    transform: none;
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes pip-wave {
+  25%,
+  75% {
+    transform: rotate(-18deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+}
+@keyframes pip-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.85);
+  }
+}
+
+/* Pip's tour: one layer over the whole page. The page shows through only where the ring is. */
+dialog.tour {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+  color: var(--color-base-content);
+}
+dialog.tour::backdrop {
+  background: transparent;
+}
+.tour-dim {
+  position: absolute;
+  inset: 0;
+  background: rgb(8 18 26 / 0.55);
+  animation: tour-fade 0.2s ease-out both;
+}
+.tour-spot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: var(--radius-box);
+  box-shadow: 0 0 0 200vmax rgb(8 18 26 / 0.55);
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  pointer-events: none;
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.tour-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 1.1rem 1.25rem 1rem;
+  border-radius: var(--radius-box);
+  background: var(--color-base-100);
+  box-shadow: 0 16px 40px rgb(8 18 26 / 0.3);
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.2s;
+}
+/* Finding the next thing, perhaps on another page. */
+.tour-card[data-busy] {
+  opacity: 0.55;
+}
+.tour-arrow {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin-inline-start: -7px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+.tour-arrow[data-side="top"] {
+  top: -7px;
+}
+.tour-arrow[data-side="bottom"] {
+  bottom: -7px;
+}
+@keyframes tour-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Sidebar: fades over the ends of the list when it scrolls, and a "More" button while there is more below. */
+.rail-fade {
+  position: absolute;
+  inset-inline: 0;
+  height: 2.5rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.rail-fade[data-on] {
+  opacity: 1;
+}
+.rail-fade-up {
+  top: 0;
+  background: linear-gradient(var(--color-rail), #0000);
+}
+.rail-fade-down {
+  bottom: 0;
+  height: 3.5rem;
+  background: linear-gradient(#0000, var(--color-rail) 70%);
+}
+.rail-more {
+  position: absolute;
+  bottom: 0.375rem;
+  left: 50%;
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  gap: 0.25rem;
+  padding-inline: 0.75rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transform: translateX(-50%);
+  animation: tour-fade 0.2s;
+}
+.rail-more:hover {
+  background: rgb(255 255 255 / 0.24);
+}
+/* Short screens (most laptops): a little tighter, so every place fits without scrolling. */
+@media (min-width: 48rem) and (max-height: 53.75rem) {
+  .rail {
+    padding-block: 0.5rem;
+  }
+  .rail a {
+    min-height: 2.5rem;
+  }
+  .side-head {
+    padding-top: 1.125rem;
+    padding-bottom: 0.5rem;
+  }
+  .side-foot {
+    padding-block: 0.625rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail-fade {
+    transition: none;
+  }
+  .rail-more {
+    animation: none;
+  }
+}
+
+/* The Guide list: wider from a tablet up, so its sections sit in two columns. */
+@media (min-width: 40rem) {
+  dialog.sheet.guide-menu {
+    width: min(46rem, calc(100vw - 2rem));
+  }
+}
+.guide-progress {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-base-200);
+}
+.guide-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-success);
+  transform-origin: left;
+  transition: transform 0.25s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .guide-progress > span {
+    transition: none;
+  }
+}
+
+/* The manual: numbered steps with the number in a soft disc, and a quiet "good to know" box. */
+.guide-steps {
+  display: grid;
+  gap: 0.875rem;
+  counter-reset: step;
+}
+.guide-steps > li {
+  position: relative;
+  min-height: 1.75rem;
+  padding-inline-start: 2.75rem;
+  counter-increment: step;
+}
+.guide-steps > li::before {
+  content: counter(step);
+  position: absolute;
+  inset-inline-start: 0;
+  top: -0.0625rem;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-base-300);
+  background: var(--color-base-100);
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.guide-notes {
+  margin-top: 1.5rem;
+  border-inline-start: 4px solid var(--color-accent);
+  padding-inline-start: 0.875rem;
+}
+.guide-notes h3 {
+  margin-bottom: 0.375rem;
+  font-size: 1rem;
+}
+.guide-notes ul {
+  display: grid;
+  gap: 0.375rem;
+  list-style: disc;
+  padding-inline-start: 1.125rem;
+}
+/* On paper (and the page before printing): black and white only. */
+.sheet-a4 .guide-steps > li::before {
+  border-color: #000;
+  background: none;
+}
+.sheet-a4 .guide-notes {
+  border-color: #000;
+}
+@media print {
+  .guide-steps {
+    gap: 0.375rem;
+  }
+  .guide-notes {
+    margin-top: 0.75rem;
+  }
+  .booklet-part {
+    break-inside: avoid;
+  }
 }
 
 /* Opening animation: first page of a visit, home page only. Transform and opacity only, apart from drawing one short line,

@@ -45,7 +45,10 @@ export function GatewayForm({ initial, keyEnd }: { initial: Record<string, strin
             state={state}
           />
           <Field name="unitCost" label="Cost of one SMS (LKR)" type="number" inputMode="decimal" step="0.01" min={0} state={state} />
-          <Field name="timeout" label="Wait for an answer (seconds)" type="number" inputMode="numeric" min={1} max={50} state={state} />
+          {/* The last of an odd number of fields takes the whole row rather than leaving half of it empty. */}
+          <div className="sm:col-span-2">
+            <Field name="timeout" label="Wait for an answer (seconds)" type="number" inputMode="numeric" min={1} max={50} state={state} />
+          </div>
         </div>
         <FormMessage state={state} />
         <Submit className="btn btn-primary w-full">Save</Submit>

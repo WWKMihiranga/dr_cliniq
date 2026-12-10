@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import pg from 'pg';
 import { today } from '../../src/lib/time';
-import { check, newPage, openClinic, PASS, signIn, watch } from './helpers';
+import { check, newPage, openClinic, PASS, signIn, skipPip, test, watch } from './helpers';
 
 /** A session around now, whatever the hour, and a doctor to hold it. */
 async function sessionNow(clinic: string): Promise<string> {
@@ -99,6 +99,7 @@ test('a morning at the clinic: SMS, arriving, the live queue and the patient’s
   await page.getByRole('button', { name: 'Start session' }).click();
   await expect(page).toHaveURL(/queue$/);
   const desk2 = await (await browser.newContext({ ...test.info().project.use, storageState: await page.context().storageState() })).newPage();
+  await skipPip(desk2);
   watch(desk2, errors);
   await desk2.goto(`/clinic/sessions/${session}/queue`);
   await expect(desk2.getByText('Not arrived (3)')).toBeVisible();

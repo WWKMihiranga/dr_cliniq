@@ -71,6 +71,8 @@ Try every "empty" cell by typing the address. You should land on Home or sign in
 
 **Backups.** Back up now; download with a wrong and a right password; stop the worker and read the warning; the manager's own download; restore with BACKUP.md.
 
+**Guide.** Pip's welcome appears once per person and job, and "Not now" is remembered on another device; take each section from Guide; Skip, Escape and the browser's Back button end the tour; a tour carries on across pages and a reload; steps whose screen is empty today are explained in words; "Show me with Pip" from a manual page; search; the printed booklet; reduced motion.
+
 **Every screen.** Phone, tablet and desktop; light and dark; keyboard only; screen reader; 200% zoom; slow phone; Sinhala and Tamil names; long names; empty lists.
 
 ## Known and expected

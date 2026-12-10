@@ -133,7 +133,7 @@ export function Till({ patient, bookingId, draft, start, services, methods, mayD
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="grid min-w-0 gap-6">
         {children}
-        <section aria-labelledby="on-bill">
+        <section aria-labelledby="on-bill" data-tour="till-lines">
           <h2 id="on-bill" className="mb-3">
             On this bill
           </h2>
@@ -228,7 +228,7 @@ export function Till({ patient, bookingId, draft, start, services, methods, mayD
             <div className="panel p-6 text-center text-mute">Choose items below.</div>
           )}
         </section>
-        <section aria-labelledby="add-items">
+        <section aria-labelledby="add-items" data-tour="till-services">
           <h2 id="add-items" className="mb-3">
             Add
           </h2>
@@ -274,7 +274,7 @@ export function Till({ patient, bookingId, draft, start, services, methods, mayD
           </div>
         </section>
       </div>
-      <section aria-label="Payment" className="panel grid gap-5 p-pad lg:sticky lg:top-20">
+      <section aria-label="Payment" data-tour="till-pay" className="panel grid gap-5 p-pad lg:sticky lg:top-20">
         <dl className="grid gap-1.5">
           {t.discount > 0n || t.tax > 0n ? (
             <div className="num flex justify-between text-mute">

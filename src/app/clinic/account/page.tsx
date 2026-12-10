@@ -17,20 +17,22 @@ export default async function Page({ searchParams }: PageProps<'/clinic/account'
   return (
     <>
       <h1 className="mb-6">My account</h1>
-      <Facts
-        items={[
-          ['Name', user.name],
-          ['Email', user.email],
-          ['Job', ROLE_LABEL[user.role]],
-          ['Clinic', user.clinicName],
-        ]}
-      />
+      <div data-tour="account-facts">
+        <Facts
+          items={[
+            ['Name', user.name],
+            ['Email', user.email],
+            ['Job', ROLE_LABEL[user.role]],
+            ['Clinic', user.clinicName],
+          ]}
+        />
+      </div>
       <div className="mt-section grid items-start gap-6 lg:grid-cols-2">
-        <section className="panel p-pad">
+        <section className="panel p-pad" data-tour="password">
           <h2>Password</h2>
           <ChangePasswordForm action={changePassword} />
         </section>
-        <section className="panel p-pad">
+        <section className="panel p-pad" data-tour="two-step">
           <h2>Two-step sign in</h2>
           {on ? <TwoStepOff action={turnOffTwoStep} /> : <TwoStepOn action={enrolClinic} setup={setup} />}
         </section>

@@ -14,6 +14,7 @@ export function SignOut({ action, compact }: { action: () => Promise<void>; comp
         <button
           type="button"
           aria-label="Sign out"
+          data-tour="sign-out"
           className="nudge grid size-11 cursor-pointer place-items-center rounded-lg"
           onClick={() => ref.current?.showModal()}
         >
@@ -22,6 +23,7 @@ export function SignOut({ action, compact }: { action: () => Promise<void>; comp
       ) : (
         <button
           type="button"
+          data-tour="sign-out"
           className="nudge -ms-2 mt-2 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 font-semibold hover:bg-white/12"
           onClick={() => ref.current?.showModal()}
         >

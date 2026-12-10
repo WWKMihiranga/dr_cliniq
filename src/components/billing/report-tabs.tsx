@@ -5,6 +5,7 @@ import type { ClinicRole } from '@/lib/roles';
 export function ReportTabs({ role, at }: { role: ClinicRole; at: ReportKind | 'overview' }) {
   return (
     <Tabs
+      tour="report-tabs"
       label="Reports"
       items={[
         ...(role === 'MANAGER' ? [{ href: '/clinic/reports', text: 'Overview', active: at === 'overview' }] : []),

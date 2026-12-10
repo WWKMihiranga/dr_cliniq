@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { GatewayForm } from '@/components/admin/gateway-form';
+import { Help } from '@/components/guide/manual';
 import { FilterDate, Filters, SearchInput } from '@/components/ui/filters';
-import { Empty, one, PageHead } from '@/components/ui/page';
+import { Empty, FormLayout, one, PageHead, Pager, pageOf } from '@/components/ui/page';
 import { Status } from '@/components/ui/status';
 import { Tabs } from '@/components/ui/tabs';
 import { addDays, isDate, today } from '@/lib/time';
@@ -12,6 +13,7 @@ import { readGateway, senderSeen, usage } from '@/server/sms/gateway';
 
 export const metadata: Metadata = { title: 'SMS' };
 const PATH = '/admin/sms';
+const SIZE = 25;
 
 export default async function Page({ searchParams }: PageProps<'/admin/sms'>) {
   await requireAdmin();
@@ -22,16 +24,22 @@ export default async function Page({ searchParams }: PageProps<'/admin/sms'>) {
   const to = isDate(one(query.to)) ? (one(query.to) as string) : today();
   const q = one(query.q);
   const rows = setup ? [] : await usage({ from, to, q });
+  const shown = pageOf(rows, one(query.page), SIZE);
   const sum = (k: 'sent' | 'failed' | 'practice' | 'cost') => rows.reduce((n, r) => n + r[k], 0);
   return (
     <>
       <PageHead title="SMS">
-        <Status tone={g.mode === 'LIVE' ? 'good' : g.mode === 'PRACTICE' ? 'wait' : 'off'}>{{ LIVE: 'Live', PRACTICE: 'Practice', OFF: 'Off' }[g.mode]}</Status>
+        <span className="h1-line">
+          <Status tone={g.mode === 'LIVE' ? 'good' : g.mode === 'PRACTICE' ? 'wait' : 'off'}>
+            {{ LIVE: 'Live', PRACTICE: 'Practice', OFF: 'Off' }[g.mode]}
+          </Status>
+        </span>
       </PageHead>
       {running ? null : (
         <p className="mb-6 border-s-4 border-error ps-3">The sender is not running, so nothing is being sent and finished sessions are not closed.</p>
       )}
       <Tabs
+        tour="sms-tabs"
         label="SMS"
         items={[
           { href: PATH, text: 'Use', active: !setup },
@@ -39,18 +47,20 @@ export default async function Page({ searchParams }: PageProps<'/admin/sms'>) {
         ]}
       />
       {setup ? (
-        <GatewayForm
-          keyEnd={g.api_key_sealed ? open(g.api_key_sealed).slice(-4) : null}
-          initial={{
-            mode: g.mode,
-            provider: g.provider,
-            baseUrl: g.base_url,
-            userId: g.user_id,
-            senderId: g.sender_id,
-            unitCost: Number(g.unit_cost).toFixed(2),
-            timeout: String(g.timeout_seconds),
-          }}
-        />
+        <FormLayout aside={<Help scope="ADMIN" slug="platform-sms" />}>
+          <GatewayForm
+            keyEnd={g.api_key_sealed ? open(g.api_key_sealed).slice(-4) : null}
+            initial={{
+              mode: g.mode,
+              provider: g.provider,
+              baseUrl: g.base_url,
+              userId: g.user_id,
+              senderId: g.sender_id,
+              unitCost: Number(g.unit_cost).toFixed(2),
+              timeout: String(g.timeout_seconds),
+            }}
+          />
+        </FormLayout>
       ) : (
         <>
           <Filters action={PATH}>
@@ -75,7 +85,7 @@ export default async function Page({ searchParams }: PageProps<'/admin/sms'>) {
           </dl>
           {rows.length ? (
             <ul className="panel rows">
-              {rows.map((r) => (
+              {shown.items.map((r) => (
                 <li key={r.id}>
                   <Link
                     href={`/admin/clinics/${r.id}`}
@@ -93,6 +103,7 @@ export default async function Page({ searchParams }: PageProps<'/admin/sms'>) {
           ) : (
             <Empty>No clinic matches that.</Empty>
           )}
+          <Pager path={PATH} query={{ from, to, q }} page={shown.page} total={shown.total} size={SIZE} />
         </>
       )}
     </>

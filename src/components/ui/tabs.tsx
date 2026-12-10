@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 
-export function Tabs({ items, label }: { items: { href: string; text: string; active: boolean }[]; label: string }) {
+export function Tabs({ items, label, tour }: { items: { href: string; text: string; active: boolean }[]; label: string; tour?: string }) {
   const bar = useRef<HTMLElement>(null);
   const at = items.find((i) => i.active)?.href;
   // On a phone the chosen tab may be past the edge.
@@ -17,6 +17,7 @@ export function Tabs({ items, label }: { items: { href: string; text: string; ac
     <nav
       ref={bar}
       aria-label={label}
+      data-tour={tour}
       className="mb-6 flex w-fit max-w-full gap-1 overflow-x-auto rounded-xl border border-base-300 bg-base-200 p-1 [scrollbar-width:none] sm:flex-wrap [&::-webkit-scrollbar]:hidden"
     >
       {items.map((i) => (

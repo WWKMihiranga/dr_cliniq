@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { ServiceForm } from '@/components/billing/settings-forms';
-import { PageHead } from '@/components/ui/page';
+import { Help } from '@/components/guide/manual';
+import { FormLayout, PageHead } from '@/components/ui/page';
 import { requireClinic } from '@/server/auth/session';
 import { readSettings } from '@/server/billing/settings';
 
@@ -12,7 +13,9 @@ export default async function Page() {
   return (
     <>
       <PageHead title="Add price" back={{ href: '/clinic/settings/prices', label: 'Prices' }} />
-      <ServiceForm showTax={s.tax_registered} />
+      <FormLayout aside={<Help scope="MANAGER" slug="settings" />}>
+        <ServiceForm showTax={s.tax_registered} />
+      </FormLayout>
     </>
   );
 }

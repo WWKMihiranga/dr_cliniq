@@ -11,12 +11,14 @@ export function SidePanel({
   triggerClass = 'btn btn-plain',
   title,
   sub,
+  tour,
   children,
 }: {
   trigger: React.ReactNode;
   triggerClass?: string;
   title: string;
   sub?: string;
+  tour?: string;
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -26,6 +28,7 @@ export function SidePanel({
     <>
       <button
         type="button"
+        data-tour={tour}
         className={triggerClass}
         onClick={() => {
           setOpened(true);

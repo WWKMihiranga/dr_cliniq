@@ -100,7 +100,7 @@ export default async function Page({ params, searchParams }: PageProps<'/clinic/
 
       {draft ? (
         <>
-          <details className="mb-6">
+          <details className="mb-6" data-tour="readings">
             <summary className="min-h-11 cursor-pointer content-center font-semibold">
               Readings {v.readings[0] ? <span className="num ms-2 font-normal">{readingText(v.readings[0])}</span> : null}
             </summary>

@@ -45,7 +45,7 @@ export default async function Page({ searchParams }: PageProps<'/clinic/reports'
     <>
       <PageHead title="Reports" sub={showRangeOfDays(from, to)} />
       <ReportTabs role={user.role} at="overview" />
-      <Filters action={PATH}>
+      <Filters tour="report-days" action={PATH}>
         <FilterSelect name="period" label="When" value={period} options={Object.entries(PERIODS).map(([value, label]) => ({ value, label }))} />
         {period === 'custom' ? <FilterDays from={from} to={to} /> : null}
         <FilterSelect

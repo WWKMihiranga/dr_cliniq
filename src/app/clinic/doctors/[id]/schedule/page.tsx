@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ScheduleForm } from '@/components/clinic/doctor-forms';
-import { PageHead } from '@/components/ui/page';
+import { Help } from '@/components/guide/manual';
+import { FormLayout, PageHead } from '@/components/ui/page';
 import { today } from '@/lib/time';
 import { uuid } from '@/lib/validation';
 import { requireClinic } from '@/server/auth/session';
@@ -21,7 +22,9 @@ export default async function Page({ params }: PageProps<'/clinic/doctors/[id]/s
         sub="Choose the days that share the same hours. You can add another schedule for other hours."
         back={{ href: `/clinic/doctors/${d.id}`, label: d.display_name }}
       />
-      <ScheduleForm doctorId={d.id} today={today()} />
+      <FormLayout aside={<Help scope="MANAGER" slug="doctors" />}>
+        <ScheduleForm doctorId={d.id} today={today()} />
+      </FormLayout>
     </>
   );
 }

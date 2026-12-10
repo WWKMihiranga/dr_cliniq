@@ -27,6 +27,7 @@ export default async function Page({ searchParams }: PageProps<'/clinic/doctors'
     <>
       <PageHead title="Doctors">
         <SidePanel
+          tour="add-doctor"
           title="Add doctor"
           triggerClass="btn btn-primary"
           trigger={
@@ -49,7 +50,7 @@ export default async function Page({ searchParams }: PageProps<'/clinic/doctors'
         <SearchInput label="Find a doctor" value={q} />
       </Filters>
       {doctors.length ? (
-        <ul className="panel rows">
+        <ul className="panel rows" data-tour="doctors-list">
           {doctors.map((d) => (
             <li key={d.id}>
               <Link

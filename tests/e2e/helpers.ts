@@ -1,9 +1,29 @@
 import { execFileSync } from 'node:child_process';
 import AxeBuilder from '@axe-core/playwright';
-import { type Browser, expect, type Page, test } from '@playwright/test';
+import { type Browser, type BrowserContext, test as base, expect, type Page } from '@playwright/test';
 import { totp } from '../../src/server/auth/crypto';
 
 export const PASS = 'Synthetic-Pass-1!';
+
+/**
+ * Pip greets everyone new to a portal. These flows are not about Pip, so whenever the welcome is in the way it is
+ * answered "Not now", as a busy person would. The guide's own test uses Playwright's plain test and sees Pip.
+ */
+export const skipPip = (page: Page) =>
+  page.addLocatorHandler(page.getByRole('dialog', { name: /Hi, I’m Pip/ }), (d) => d.getByRole('button', { name: 'Not now' }).click());
+const quiet = (context: BrowserContext) => context.on('page', skipPip);
+export const test = base.extend({
+  context: async ({ context }, use) => {
+    quiet(context);
+    await use(context);
+  },
+});
+/** A second person, in their own browser window. */
+export async function newContext(browser: Browser) {
+  const context = await browser.newContext(test.info().project.use);
+  quiet(context);
+  return context;
+}
 
 /** No sideways scroll, no accessibility problems; keeps a picture when SHOTS is set. */
 export async function check(page: Page, name: string) {
@@ -42,7 +62,7 @@ export async function signIn(page: Page, email: string, path = '/sign-in') {
   await page.getByRole('button', { name: 'Sign in' }).click();
 }
 
-export const newPage = async (browser: Browser) => (await browser.newContext(test.info().project.use)).newPage();
+export const newPage = async (browser: Browser) => (await newContext(browser)).newPage();
 
 /** Registers and approves a clinic through the real screens. */
 export async function openClinic(browser: Browser, id: string) {

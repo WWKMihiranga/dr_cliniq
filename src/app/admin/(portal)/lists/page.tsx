@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { addCatalogItem, toggleCatalogItem } from '@/app/admin/actions';
 import { AddItem } from '@/components/admin/add-item';
 import { RenameItem } from '@/components/admin/rename-item';
+import { PageHead } from '@/components/ui/page';
 import { Tabs } from '@/components/ui/tabs';
 import { requireAdmin } from '@/server/auth/session';
 import { db } from '@/server/db';
@@ -17,11 +18,10 @@ export default async function Page({ searchParams }: PageProps<'/admin/lists'>) 
   const items = await db().selectFrom('catalog_items').select(['id', 'name', 'active']).where('kind', '=', kind).orderBy('name').execute();
   return (
     <>
-      <h1>Lists</h1>
-      <p className="mt-1 mb-6 text-mute">Choices that every clinic sees in its forms.</p>
+      <PageHead title="Lists" sub="Choices that every clinic sees in its forms." />
       <Tabs label="Lists" items={Object.entries(KINDS).map(([k, text]) => ({ href: `/admin/lists?kind=${k}`, text, active: k === kind }))} />
       <AddItem key={kind} kind={kind} action={addCatalogItem} />
-      <ul className="panel rows">
+      <ul className="panel rows" data-tour="lists">
         {items.map((i) => (
           <li key={i.id} className="flex min-h-14 items-center justify-between gap-4 px-5 py-1.5">
             <span className={i.active ? '' : 'text-mute line-through'}>{i.name}</span>

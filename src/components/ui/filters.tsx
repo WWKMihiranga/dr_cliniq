@@ -7,7 +7,17 @@ import { useEffect, useId, useRef, useState } from 'react';
  * Filters live in the address, so Back and sharing work. Choices apply at once; typing waits a moment.
  * The boxes share each row evenly, so a row always reaches the same right edge as the list under it.
  */
-export function Filters({ action, children, hidden = {} }: { action: string; children: React.ReactNode; hidden?: Record<string, string | undefined> }) {
+export function Filters({
+  action,
+  children,
+  hidden = {},
+  tour,
+}: {
+  action: string;
+  children: React.ReactNode;
+  hidden?: Record<string, string | undefined>;
+  tour?: string;
+}) {
   const form = useRef<HTMLFormElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -17,6 +27,7 @@ export function Filters({ action, children, hidden = {} }: { action: string; chi
       action={action}
       replace
       scroll={false}
+      data-tour={tour}
       className="filters mb-6 grid gap-3 sm:flex sm:flex-wrap sm:items-end"
       onChange={(e) => {
         clearTimeout(timer.current);

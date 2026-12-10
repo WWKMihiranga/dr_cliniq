@@ -4,6 +4,7 @@ import {
   Building2,
   CalendarDays,
   ChartColumn,
+  ChevronDown,
   ClipboardList,
   Contact,
   DatabaseBackup,
@@ -19,7 +20,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const ICONS = {
   backups: DatabaseBackup,
@@ -52,6 +53,7 @@ function Item({ item, bar }: { item: NavItem; bar?: boolean }) {
     <Link
       href={item.href}
       aria-current={active ? 'page' : undefined}
+      data-tour={`nav-${item.href.split('/').pop()}`}
       className={
         bar
           ? `grid min-h-14 flex-1 justify-items-center content-center gap-0.5 text-[0.8125rem] ${active ? 'font-bold' : 'text-mute'}`
@@ -64,13 +66,72 @@ function Item({ item, bar }: { item: NavItem; bar?: boolean }) {
   );
 }
 
+/**
+ * The sidebar's places. When they do not all fit (a short laptop, a zoomed page), the list scrolls: a soft fade and a
+ * "More" button show there is more below, and a fade at the top once scrolled. The open page is always brought into view.
+ */
 export function Rail({ items }: { items: NavItem[] }) {
+  const path = usePathname();
+  const list = useRef<HTMLElement>(null);
+  const start = useRef<HTMLSpanElement>(null);
+  const end = useRef<HTMLSpanElement>(null);
+  const [edge, setEdge] = useState({ up: false, down: false });
+
+  // Two markers, one at each end, say whether that end is out of sight. No scroll listener.
+  useEffect(() => {
+    const root = list.current;
+    if (!root || !start.current || !end.current) return;
+    const watch = new IntersectionObserver(
+      (seen) =>
+        setEdge((e) => {
+          const next = { ...e };
+          for (const s of seen) {
+            if (s.target === start.current) next.up = !s.isIntersecting;
+            if (s.target === end.current) next.down = !s.isIntersecting;
+          }
+          return next;
+        }),
+      { root },
+    );
+    watch.observe(start.current);
+    watch.observe(end.current);
+    return () => watch.disconnect();
+  }, []);
+
+  // Only the list moves, never the page.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the page changes
+  useEffect(() => {
+    const root = list.current;
+    const here = root?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!root || !here) return;
+    const top = here.offsetTop - root.offsetTop;
+    if (top < root.scrollTop) root.scrollTop = top - 8;
+    else if (top + here.offsetHeight > root.scrollTop + root.clientHeight) root.scrollTop = top + here.offsetHeight - root.clientHeight + 24;
+  }, [path]);
+
   return (
-    <nav className="rail grid min-h-0 gap-0.5 overflow-y-auto py-4" aria-label="Main">
-      {items.map((i) => (
-        <Item key={i.href} item={i} />
-      ))}
-    </nav>
+    <div className="relative flex min-h-0 flex-1 flex-col">
+      <nav ref={list} className="rail flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain py-4" aria-label="Main" data-tour="nav">
+        <span ref={start} className="block h-px flex-none" aria-hidden />
+        {items.map((i) => (
+          <Item key={i.href} item={i} />
+        ))}
+        <span ref={end} className="block h-px flex-none" aria-hidden />
+      </nav>
+      <div className="rail-fade rail-fade-up" data-on={edge.up || undefined} aria-hidden />
+      <div className="rail-fade rail-fade-down" data-on={edge.down || undefined} aria-hidden />
+      {edge.down ? (
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden
+          className="rail-more"
+          onClick={() => list.current?.scrollBy({ top: list.current.clientHeight * 0.7, behavior: 'smooth' })}
+        >
+          More <ChevronDown className="size-4" aria-hidden />
+        </button>
+      ) : null}
+    </div>
   );
 }
 
@@ -85,13 +146,18 @@ export function BottomBar({ items }: { items: NavItem[] }) {
   useEffect(() => more.current?.close(), [path]);
   return (
     <>
-      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 flex border-t border-base-300 bg-base-100 pb-[env(safe-area-inset-bottom)] md:hidden">
+      <nav
+        aria-label="Main"
+        data-tour="nav"
+        className="fixed inset-x-0 bottom-0 z-20 flex border-t border-base-300 bg-base-100 pb-[env(safe-area-inset-bottom)] md:hidden"
+      >
         {shown.map((i) => (
           <Item key={i.href} item={i} bar />
         ))}
         {rest.length ? (
           <button
             type="button"
+            data-tour="nav-more"
             onClick={() => more.current?.showModal()}
             className={`grid min-h-14 flex-1 cursor-pointer content-center justify-items-center gap-0.5 text-[0.8125rem] ${rest.some((r) => path.startsWith(r.href)) ? 'font-bold' : 'text-mute'}`}
           >

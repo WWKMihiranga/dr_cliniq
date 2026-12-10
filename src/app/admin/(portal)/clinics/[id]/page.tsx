@@ -5,18 +5,18 @@ import { endManagerTwoStep, passwordLinkForManager } from '@/app/admin/backup-ac
 import { MessageList, Totals } from '@/components/clinic/message-list';
 import { Confirm } from '@/components/ui/confirm';
 import { CopyLink } from '@/components/ui/copy-link';
-import { Empty, Facts, PageHead } from '@/components/ui/page';
+import { Empty, Facts, one, PageHead, Pager } from '@/components/ui/page';
 import { Status } from '@/components/ui/status';
 import { showPhone } from '@/lib/phone';
 import { showStamp } from '@/lib/time';
 import { uuid } from '@/lib/validation';
 import { requireAdmin } from '@/server/auth/session';
 import { db } from '@/server/db';
-import { listMessages } from '@/server/sms/outbox';
+import { listMessages, SMS_PAGE } from '@/server/sms/outbox';
 
 export const metadata: Metadata = { title: 'Clinic' };
 
-export default async function Page({ params }: PageProps<'/admin/clinics/[id]'>) {
+export default async function Page({ params, searchParams }: PageProps<'/admin/clinics/[id]'>) {
   await requireAdmin();
   const id = uuid.safeParse((await params).id);
   const c = id.success
@@ -30,7 +30,8 @@ export default async function Page({ params }: PageProps<'/admin/clinics/[id]'>)
     : undefined;
   if (!c) notFound();
   const ready = c.status === 'ACTIVE' || c.status === 'SUSPENDED';
-  const messages = ready ? await listMessages(c.schema_name, {}) : null;
+  const page = Math.max(1, Math.floor(Number(one((await searchParams).page))) || 1);
+  const messages = ready ? await listMessages(c.schema_name, { page }) : null;
   return (
     <>
       <PageHead title={c.clinic_name} back={{ href: '/admin/clinics?show=clinics', label: 'Clinics' }}>
@@ -56,46 +57,15 @@ export default async function Page({ params }: PageProps<'/admin/clinics/[id]'>)
           />
         ) : null}
       </PageHead>
-      <Facts
-        items={[
-          ['Owner', c.owner_name],
-          ['Email', c.email],
-          [
-            'Mobile',
-            c.mobile ? (
-              <span key="m" className="num">
-                {showPhone(c.mobile)}
-              </span>
-            ) : null,
-          ],
-          ['Address', c.address],
-          ['Opened', showStamp(c.created_at)],
-        ]}
-      />
-      {ready ? (
-        <section className="mt-section max-w-xl">
-          <h2>Manager cannot sign in?</h2>
-          <p className="mt-1 mb-4 text-mute">Check who they are first. The link works once, for 2 hours.</p>
-          <div className="grid justify-items-start gap-4">
-            <CopyLink action={passwordLinkForManager} id={c.id} ask="New password link" />
-            <Confirm
-              trigger="Lost their phone"
-              title="Turn off two-step sign in for the manager?"
-              body="Do this only after checking who they are. They can set it up again afterwards."
-              confirm="Turn off"
-              danger
-              hidden={{ id: c.id }}
-              action={endManagerTwoStep}
-            />
-          </div>
-        </section>
-      ) : null}
-      {messages ? (
-        <section className="mt-section">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2>SMS</h2>
-            <div className="flex items-center gap-4">
-              <Status tone={c.sms_enabled ? 'good' : 'off'}>{c.sms_enabled ? 'On' : 'Off'}</Status>
+      {/* SMS is the thing looked up most, so it comes first: beside the details on a laptop, straight under the name below that. */}
+      <div className="grid gap-section lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+        {messages ? (
+          <section className="panel p-pad lg:order-2" aria-labelledby="sms-title">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
+              <div className="flex items-center gap-3">
+                <h2 id="sms-title">SMS</h2>
+                <Status tone={c.sms_enabled ? 'good' : 'off'}>{c.sms_enabled ? 'On' : 'Off'}</Status>
+              </div>
               <Confirm
                 trigger={c.sms_enabled ? 'Turn off' : 'Turn on'}
                 title={c.sms_enabled ? 'Turn SMS off for this clinic?' : 'Turn SMS on for this clinic?'}
@@ -108,9 +78,53 @@ export default async function Page({ params }: PageProps<'/admin/clinics/[id]'>)
                 action={switchClinicSms}
               />
             </div>
-          </div>
-          <Totals t={messages.totals} />
+            <Totals t={messages.totals} inside />
+          </section>
+        ) : null}
+        <div className="grid min-w-0 gap-section">
+          <Facts
+            items={[
+              ['Owner', c.owner_name],
+              ['Email', c.email],
+              [
+                'Mobile',
+                c.mobile ? (
+                  <span key="m" className="num">
+                    {showPhone(c.mobile)}
+                  </span>
+                ) : null,
+              ],
+              ['Address', c.address],
+              ['Opened', showStamp(c.created_at)],
+            ]}
+          />
+          {ready ? (
+            <section>
+              <h2>Manager cannot sign in?</h2>
+              <p className="mt-1 mb-4 text-mute">Check who they are first. The link works once, for 2 hours.</p>
+              <div className="flex flex-wrap items-start gap-3">
+                <CopyLink action={passwordLinkForManager} id={c.id} ask="New password link" />
+                <Confirm
+                  trigger="Lost their phone"
+                  title="Turn off two-step sign in for the manager?"
+                  body="Do this only after checking who they are. They can set it up again afterwards."
+                  confirm="Turn off"
+                  danger
+                  hidden={{ id: c.id }}
+                  action={endManagerTwoStep}
+                />
+              </div>
+            </section>
+          ) : null}
+        </div>
+      </div>
+      {messages ? (
+        <section className="mt-section" aria-labelledby="messages-title">
+          <h2 id="messages-title" className="mb-4">
+            Messages
+          </h2>
           {messages.items.length ? <MessageList rows={messages.items} /> : <Empty>No messages yet.</Empty>}
+          <Pager path={`/admin/clinics/${c.id}`} query={{}} page={page} total={messages.totals.total} size={SMS_PAGE} />
         </section>
       ) : null}
     </>

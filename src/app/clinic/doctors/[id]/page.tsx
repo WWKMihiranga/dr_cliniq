@@ -63,7 +63,7 @@ export default async function Page({ params, searchParams }: PageProps<'/clinic/
           The SLMC number changed, so the papers need checking again. Until then {d.display_name} cannot sign, and the number is not printed.
         </p>
       ) : null}
-      <section className="mb-section">
+      <section className="mb-section" data-tour="doctor-schedule">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <h2>Weekly schedule</h2>
           {on ? (
@@ -129,7 +129,7 @@ export default async function Page({ params, searchParams }: PageProps<'/clinic/
       </section>
 
       <section className="mb-section grid gap-6 lg:grid-cols-2">
-        <div className="panel p-pad">
+        <div className="panel p-pad" data-tour="doctor-papers">
           <h2>Papers</h2>
           <p className="mt-2 mb-4">
             <Status tone={CREDENTIAL[review][0]}>{CREDENTIAL[review][1]}</Status>
@@ -159,7 +159,7 @@ export default async function Page({ params, searchParams }: PageProps<'/clinic/
             ) : null}
           </div>
         </div>
-        <div className="panel p-pad">
+        <div className="panel p-pad" data-tour="doctor-sign-in">
           <h2>Sign in</h2>
           {account.state === 'joined' ? <p className="mt-2 break-all text-mute">Signs in with {account.email}.</p> : null}
           {account.state === 'invited' ? <p className="mt-2 break-all text-mute">Invite sent to {account.email}. Waiting for them to join.</p> : null}

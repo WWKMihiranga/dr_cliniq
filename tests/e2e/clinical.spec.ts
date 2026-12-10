@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import pg from 'pg';
 import { today } from '../../src/lib/time';
-import { check, newPage, openClinic, PASS, signIn, watch } from './helpers';
+import { check, newPage, openClinic, PASS, signIn, test, watch } from './helpers';
 
 test('a doctor sees a patient: queue, notes, allergies, prescription, print', async ({ browser, page }) => {
   test.setTimeout(180_000);

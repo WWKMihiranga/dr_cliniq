@@ -47,6 +47,19 @@ export function Facts({ items }: { items: [string, React.ReactNode][] }) {
   );
 }
 
+/**
+ * A form page: the form, and beside it on a laptop or larger a help card, so the page reaches the same right edge as
+ * every list. Below that size the help card follows the form. Forms here drop their own reading-width limit.
+ */
+export function FormLayout({ aside, children }: { aside?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div className="grid gap-section lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+      <div className="min-w-0 [&_.max-w-2xl]:max-w-none">{children}</div>
+      {aside ? <aside className="lg:sticky lg:top-24">{aside}</aside> : null}
+    </div>
+  );
+}
+
 export function Empty({ children }: { children: React.ReactNode }) {
   return <div className="panel p-8 text-center text-mute">{children}</div>;
 }
@@ -68,6 +81,13 @@ export const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0
 export function link(path: string, query: Record<string, string | number | undefined>) {
   const q = new URLSearchParams(Object.entries(query).flatMap(([k, v]) => (v === undefined || v === '' ? [] : [[k, String(v)]])));
   return q.size ? `${path}?${q}` : path;
+}
+
+/** One page of a list already in hand, so totals and checks still see every row. Out-of-range pages land on the nearest real one. */
+export function pageOf<T>(rows: T[], asked: string | undefined, size: number) {
+  const last = Math.max(1, Math.ceil(rows.length / size));
+  const page = Math.min(last, Math.max(1, Math.floor(Number(asked)) || 1));
+  return { items: rows.slice((page - 1) * size, page * size), page, total: rows.length };
 }
 
 export function Pager({

@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { hideService } from '@/app/clinic/billing-actions';
 import { ServiceForm } from '@/components/billing/settings-forms';
+import { Help } from '@/components/guide/manual';
 import { Confirm } from '@/components/ui/confirm';
-import { PageHead } from '@/components/ui/page';
+import { FormLayout, PageHead } from '@/components/ui/page';
 import { requireClinic } from '@/server/auth/session';
 import { listServices, readSettings } from '@/server/billing/settings';
 
@@ -28,19 +29,21 @@ export default async function Page({ params }: PageProps<'/clinic/settings/price
           action={hideService}
         />
       </PageHead>
-      <ServiceForm
-        showTax={settings.tax_registered}
-        initial={{
-          id: s.id,
-          name: s.name,
-          description: s.description ?? '',
-          price: s.price.replace(/\.00$/, ''),
-          category: s.category,
-          tax: s.tax_classification,
-          onEveryVisit: s.on_every_visit ? 'on' : '',
-          code: s.code,
-        }}
-      />
+      <FormLayout aside={<Help scope="MANAGER" slug="settings" />}>
+        <ServiceForm
+          showTax={settings.tax_registered}
+          initial={{
+            id: s.id,
+            name: s.name,
+            description: s.description ?? '',
+            price: s.price.replace(/\.00$/, ''),
+            category: s.category,
+            tax: s.tax_classification,
+            onEveryVisit: s.on_every_visit ? 'on' : '',
+            code: s.code,
+          }}
+        />
+      </FormLayout>
     </>
   );
 }

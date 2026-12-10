@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { approve, reactivate, reject, retrySetup, suspend } from '@/app/admin/actions';
 import { Confirm } from '@/components/ui/confirm';
-import { one, Pager } from '@/components/ui/page';
+import { one, PageHead, Pager } from '@/components/ui/page';
 import { Status } from '@/components/ui/status';
 import { Tabs } from '@/components/ui/tabs';
 import { legalReady } from '@/config/legal';
@@ -50,13 +50,14 @@ export default async function Page({ searchParams }: PageProps<'/admin/clinics'>
   const shown = view === 'clinics' ? opened : view === 'rejected' ? refused : waiting;
   return (
     <>
-      <h1 className="mb-6">Clinics</h1>
+      <PageHead title="Clinics" sub="Requests to join, and every clinic on the system" />
       {legalReady() ? null : (
         <p className="mb-6 border-s-4 border-accent ps-3">
           The privacy notice and terms are still drafts. Have a lawyer approve them and fill in the company details before real clinics join.
         </p>
       )}
       <Tabs
+        tour="clinic-tabs"
         label="Clinic lists"
         items={[
           { href: '/admin/clinics', text: `New requests (${waiting.total})`, active: view === 'requests' },
@@ -65,7 +66,7 @@ export default async function Page({ searchParams }: PageProps<'/admin/clinics'>
         ]}
       />
       {view === 'requests' ? (
-        <ul className="panel rows">
+        <ul className="panel rows" data-tour="requests">
           {requests.map((r) => (
             <li key={r.id} className="grid gap-4 p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
               <div>

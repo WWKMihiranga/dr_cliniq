@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { DoctorForm } from '@/components/clinic/doctor-forms';
-import { PageHead } from '@/components/ui/page';
+import { Help } from '@/components/guide/manual';
+import { FormLayout, PageHead } from '@/components/ui/page';
 import { requireClinic } from '@/server/auth/session';
 import { catalog } from '@/server/clinic/doctors';
 
@@ -12,7 +13,9 @@ export default async function Page() {
   return (
     <>
       <PageHead title="Add doctor" back={{ href: '/clinic/doctors', label: 'Doctors' }} />
-      <DoctorForm specializations={specializations} qualifications={qualifications} />
+      <FormLayout aside={<Help scope="MANAGER" slug="doctors" />}>
+        <DoctorForm specializations={specializations} qualifications={qualifications} />
+      </FormLayout>
     </>
   );
 }

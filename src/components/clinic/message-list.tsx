@@ -51,13 +51,20 @@ export function MessageList({ rows, open }: { rows: Row[]; open?: boolean }) {
   );
 }
 
-export function Totals({ t }: { t: { total: number; sent: number; practice: number; problems: number; notSent: number; cost: string } }) {
+export function Totals({
+  t,
+  inside,
+}: {
+  t: { total: number; sent: number; practice: number; problems: number; notSent: number; cost: string };
+  /** Inside a card of its own: two by two, no panel of its own. */
+  inside?: boolean;
+}) {
   return (
-    <dl className="panel mb-section grid grid-cols-2 sm:grid-cols-4">
+    <dl className={inside ? 'grid grid-cols-2 border-t border-base-300' : 'panel mb-section grid grid-cols-2 sm:grid-cols-4'}>
       {(
         [['Sent', t.sent], ['Problems', t.problems], ['Not sent', t.notSent], t.practice && !t.sent ? ['Practice', t.practice] : ['About LKR', t.cost]] as const
       ).map(([k, v]) => (
-        <div key={k} className="px-5 py-4">
+        <div key={k} className={inside ? 'py-3' : 'px-5 py-4'}>
           <dt className="text-sm text-mute">{k}</dt>
           <dd className="num text-2xl font-bold">{v}</dd>
         </div>

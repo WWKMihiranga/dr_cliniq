@@ -16,7 +16,9 @@ export default async function Page() {
   return (
     <>
       <h1 className="mb-6">Staff</h1>
-      <InviteForm action={inviteStaff} />
+      <div data-tour="invite">
+        <InviteForm action={inviteStaff} />
+      </div>
       {invites.length ? (
         <section className="mt-section">
           <h2 className="mb-3">Waiting to join</h2>
@@ -41,7 +43,7 @@ export default async function Page() {
           </ul>
         </section>
       ) : null}
-      <section className="mt-section">
+      <section className="mt-section" data-tour="people">
         <h2 className="mb-3">People</h2>
         <ul className="panel rows">
           {staff.map((s) => (

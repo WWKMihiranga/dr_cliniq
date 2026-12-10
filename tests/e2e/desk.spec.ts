@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { addDays, showDay, today } from '../../src/lib/time';
-import { check, newPage, openClinic, PASS, signIn, watch } from './helpers';
+import { check, newPage, openClinic, PASS, signIn, test, watch } from './helpers';
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const weekday = (iso: string) => DAY_NAMES[new Date(`${iso}T00:00:00Z`).getUTCDay()] as string;

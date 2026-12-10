@@ -3,7 +3,7 @@ import { deleteBackup, downloadBackup } from '@/app/admin/backup-actions';
 import { BackupNow } from '@/components/admin/backup-now';
 import { Confirm } from '@/components/ui/confirm';
 import { DownloadForm } from '@/components/ui/download-form';
-import { Empty, PageHead } from '@/components/ui/page';
+import { Empty, one, PageHead, Pager, pageOf } from '@/components/ui/page';
 import { Status } from '@/components/ui/status';
 import { showStamp } from '@/lib/time';
 import { requireAdmin } from '@/server/auth/session';
@@ -16,24 +16,28 @@ const size = (b: string | null) => {
   return n >= 1_048_576 ? `${(n / 1_048_576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
 };
 
-export default async function Page() {
+const SIZE = 25;
+
+export default async function Page({ searchParams }: PageProps<'/admin/backups'>) {
   await requireAdmin();
+  const asked = one((await searchParams).page);
   const [rows, running] = await Promise.all([listBackups(), senderSeen()]);
   const busy = rows.some((r) => r.kind === 'MANUAL' && (r.status === 'RUNNING' || (r.status === 'WAITING' && r.attempts === 0)));
   const good = rows.find((r) => r.status === 'READY' && r.there);
   const late = !good?.finished_at || Date.now() - good.finished_at.getTime() > 26 * 3_600_000;
+  const shown = pageOf(rows, asked, SIZE);
   return (
     <>
       <PageHead title="Backups" sub="Every clinic and every account, in one locked file" />
       {running ? null : <p className="mb-6 border-s-4 border-error ps-3">The worker is not running, so no backups can be made.</p>}
       {rows.length && late ? <p className="mb-6 border-s-4 border-error ps-3">There is no good backup from the last day. Make one now.</p> : null}
       <BackupNow busy={busy && running} />
-      <p className="mb-6 text-mute">
+      <p className="mt-4 mb-section text-mute">
         One is also made every night. Each backup is read back before it is called good. Download a copy now and then, and keep it away from this server.
       </p>
       {rows.length ? (
-        <ul className="panel rows">
-          {rows.map((r) => {
+        <ul className="panel rows" data-tour="backups-list">
+          {shown.items.map((r) => {
             const lost = r.status === 'READY' && !r.there;
             const [tone, text] = lost
               ? (['bad', 'File missing'] as const)
@@ -94,8 +98,11 @@ export default async function Page() {
           })}
         </ul>
       ) : (
-        <Empty>No backups yet.</Empty>
+        <div data-tour="backups-list">
+          <Empty>No backups yet.</Empty>
+        </div>
       )}
+      <Pager path="/admin/backups" query={{}} page={shown.page} total={shown.total} size={SIZE} />
     </>
   );
 }

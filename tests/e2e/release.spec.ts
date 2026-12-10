@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { unzipSync } from 'fflate';
 import { totp } from '../../src/server/auth/crypto';
-import { check, newPage, openClinic, PASS, signIn, watch } from './helpers';
+import { check, newPage, openClinic, PASS, signIn, test, watch } from './helpers';
 
 test('backups, the clinic’s own data, and getting back in', async ({ browser, page }) => {
   test.setTimeout(180_000);

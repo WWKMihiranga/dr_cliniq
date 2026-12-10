@@ -87,6 +87,14 @@ The full table is in the [QA guide](QA-GUIDE.md#who-may-do-what).
 8. Times are Sri Lanka time (`src/lib/time.ts`). Private pages are never cached.
 9. Product and company names live only in `src/config/brand.ts`.
 
+## Guide and Pip's tour
+
+- The manual's words are in `src/lib/guide/manual.ts`, the tour's in `src/lib/guide/tours.ts`. Each job sees only its own articles and sections.
+- The tour points at screens through `data-tour="name"` marks (shared controls take a `tour` prop). Renaming or removing a mark breaks a step, and `tests/unit/guide.test.ts` fails.
+- A step only looks and explains: it may open a page or follow a link, but never presses a button or changes data.
+- Progress (welcome answered, sections finished) is kept per person and per job in `platform.guide_progress` (`db/platform/007_guide.sql`). The running tour lives in the tab's `sessionStorage` (`kq-tour`).
+- The tour's code loads only when someone starts it.
+
 ## Security
 
 Schema per clinic, two database roles, argon2id, TOTP with recovery codes, rate limits, hashed tokens, sealed secrets, strict headers, encrypted backups, and a history that the app cannot edit. A live site refuses to start with unsafe settings.

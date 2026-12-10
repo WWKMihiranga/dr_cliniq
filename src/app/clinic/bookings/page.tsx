@@ -54,7 +54,7 @@ export default async function Page({ searchParams }: PageProps<'/clinic/bookings
   return (
     <>
       <PageHead title="Bookings">
-        <Link href="/clinic/bookings/new" className="btn btn-primary">
+        <Link href="/clinic/bookings/new" className="btn btn-primary" data-tour="new-booking">
           <Plus className="size-4" aria-hidden /> New booking
         </Link>
       </PageHead>
@@ -74,7 +74,7 @@ export default async function Page({ searchParams }: PageProps<'/clinic/bookings
           now={day === today() ? undefined : link(PATH, keep)}
         />
       ) : null}
-      <Filters action={PATH} hidden={{ when: keep.when, d: when === 'day' ? day : undefined }}>
+      <Filters tour="bookings-filters" action={PATH} hidden={{ when: keep.when, d: when === 'day' ? day : undefined }}>
         {/* Desks are usually asked for a doctor first, then a number. */}
         <DoctorFilter doctors={doctors} value={doctorId} />
         <SearchInput label="Patient or booking number" value={q} />
@@ -108,7 +108,9 @@ export default async function Page({ searchParams }: PageProps<'/clinic/bookings
           />
         </MoreFilters>
       </Filters>
-      {items.length ? <BookingList rows={items} show={when === 'day' ? 'day' : 'both'} /> : <Empty>No bookings here.</Empty>}
+      <div data-tour="bookings-list">
+        {items.length ? <BookingList rows={items} show={when === 'day' ? 'day' : 'both'} /> : <Empty>No bookings here.</Empty>}
+      </div>
       <Pager path={PATH} query={{ ...keep, d: when === 'day' ? day : undefined, session: sessionId }} page={page} total={total} size={PAGE} />
     </>
   );

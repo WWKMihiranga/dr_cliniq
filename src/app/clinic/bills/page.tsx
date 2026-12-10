@@ -25,13 +25,14 @@ export default async function Page({ searchParams }: PageProps<'/clinic/bills'>)
     <>
       <PageHead title="Bills" />
       <Tabs
+        tour="bills-tabs"
         label="Bills"
         items={[
           { href: PATH, text: 'Bills', active: true },
           { href: `${PATH}/payments`, text: 'Payments', active: false },
         ]}
       />
-      <Filters action={PATH}>
+      <Filters tour="bills-filters" action={PATH}>
         <SearchInput label="Patient or bill number" value={q} />
         <MoreFilters active={Boolean(state || one(query.from) || one(query.to))}>
           <FilterSelect
@@ -54,7 +55,7 @@ export default async function Page({ searchParams }: PageProps<'/clinic/bills'>)
           { label: 'Left to pay', value: rupees(totals.owed) },
         ]}
       />
-      {items.length ? <BillList rows={items} /> : <Empty>No bills match.</Empty>}
+      <div data-tour="bills-list">{items.length ? <BillList rows={items} /> : <Empty>No bills match.</Empty>}</div>
       <Pager path={PATH} query={{ q, from, to, state }} page={page} total={totals.n} size={PAGE} />
     </>
   );

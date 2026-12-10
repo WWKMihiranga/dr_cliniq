@@ -24,6 +24,7 @@ export default async function Page({ searchParams }: PageProps<'/clinic/calendar
     <>
       <PageHead title="Calendar" />
       <Tabs
+        tour="calendar-view"
         label="View"
         items={[
           { href: link(PATH, { d: day }), text: 'Week', active: !month },
@@ -50,7 +51,7 @@ export default async function Page({ searchParams }: PageProps<'/clinic/calendar
             next={link(PATH, { d: addDays(from, 7) })}
             now={from === weekStart(today()) ? undefined : PATH}
           />
-          {rows.length ? <SessionDays rows={rows} hideDoctor /> : <Empty>You have no sessions this week.</Empty>}
+          <div data-tour="calendar-list">{rows.length ? <SessionDays rows={rows} hideDoctor /> : <Empty>You have no sessions this week.</Empty>}</div>
         </>
       )}
     </>

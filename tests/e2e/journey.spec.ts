@@ -1,8 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { totp } from '../../src/server/auth/crypto';
-import { check, PASS } from './helpers';
+import { check, newContext, PASS, test } from './helpers';
 
 test('a clinic registers, is approved, and builds its team', async ({ browser, page }) => {
   test.setTimeout(120_000);
@@ -116,7 +116,7 @@ test('a clinic registers, is approved, and builds its team', async ({ browser, p
   const link = ((await page.getByTestId('invite-link').textContent()) ?? '').trim();
   await check(page, 'staff-invite');
 
-  const other = await (await browser.newContext(test.info().project.use)).newPage();
+  const other = await (await newContext(browser)).newPage();
   await other.goto(new URL(link).pathname);
   await check(other, 'join');
   await other.getByLabel('Your full name').fill('Nimal Silva');

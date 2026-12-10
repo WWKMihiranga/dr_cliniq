@@ -82,7 +82,7 @@ export function NotesForm({ id, version, notes, medicines, names }: { id: string
 
   return (
     <div>
-      <section className="panel grid gap-5 p-pad">
+      <section className="panel grid gap-5 p-pad" data-tour="notes">
         <h2>Notes</h2>
         {FIELDS.map(([name, label, size]) => (
           <div key={name}>
@@ -100,7 +100,7 @@ export function NotesForm({ id, version, notes, medicines, names }: { id: string
           </div>
         ))}
       </section>
-      <section className="mt-section grid gap-4">
+      <section className="mt-section grid gap-4" data-tour="medicines">
         <h2>Medicines</h2>
         <MedicineEditor rows={rows} names={names} onChange={setRows} />
         {rows.length ? (
@@ -127,7 +127,13 @@ export function NotesForm({ id, version, notes, medicines, names }: { id: string
         <p role="status" className="text-sm text-mute">
           {SAVE_TEXT[auto.state]}
         </p>
-        <button type="button" className="btn btn-primary" disabled={signing || auto.state === 'stopped'} onClick={() => dialog.current?.showModal()}>
+        <button
+          type="button"
+          data-tour="sign"
+          className="btn btn-primary"
+          disabled={signing || auto.state === 'stopped'}
+          onClick={() => dialog.current?.showModal()}
+        >
           Sign and finish
         </button>
       </div>

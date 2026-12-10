@@ -47,6 +47,7 @@ export default async function Page({ searchParams }: PageProps<'/clinic/messages
         back={patient ? { href: `/clinic/patients/${patient.id}`, label: patient.full_name } : undefined}
       />
       <Tabs
+        tour="messages-tabs"
         label="Messages"
         items={[
           { href: PATH, text: 'History', active: true },
@@ -74,7 +75,7 @@ export default async function Page({ searchParams }: PageProps<'/clinic/messages
         </MoreFilters>
       </Filters>
       <Totals t={totals} />
-      {items.length ? <MessageList rows={items} open /> : <Empty>No messages in these days.</Empty>}
+      <div data-tour="messages-list">{items.length ? <MessageList rows={items} open /> : <Empty>No messages in these days.</Empty>}</div>
       <Pager path={PATH} query={{ from, to, event, status, patient: patient?.id }} page={page} total={totals.total} size={SMS_PAGE} />
     </>
   );

@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { DetailsForm } from '@/components/billing/settings-forms';
 import { SettingsTabs } from '@/components/billing/settings-tabs';
-import { PageHead } from '@/components/ui/page';
+import { Help } from '@/components/guide/manual';
+import { FormLayout, PageHead } from '@/components/ui/page';
 import { requireClinic } from '@/server/auth/session';
 import { readSettings } from '@/server/billing/settings';
 
@@ -14,7 +15,11 @@ export default async function Page() {
     <>
       <PageHead title="Settings" sub="Printed on prescriptions, bills and receipts" />
       <SettingsTabs at="/clinic/settings" />
-      <DetailsForm initial={{ displayName: s.display_name || user.clinicName, address: s.address, contact: s.contact, version: String(s.version) }} />
+      <FormLayout aside={<Help scope="MANAGER" slug="settings" />}>
+        <div data-tour="clinic-details">
+          <DetailsForm initial={{ displayName: s.display_name || user.clinicName, address: s.address, contact: s.contact, version: String(s.version) }} />
+        </div>
+      </FormLayout>
     </>
   );
 }

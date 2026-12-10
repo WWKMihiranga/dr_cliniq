@@ -67,7 +67,7 @@ export default async function Page() {
         <PageHead title={hello} sub={showDay(day)} />
         <h2 className="mb-3">Your sessions today</h2>
         {rows.length ? (
-          <ul className="panel rows">
+          <ul className="panel rows" data-tour="my-sessions">
             {rows.map((r) => (
               <li key={r.id}>
                 <SessionLine s={r} hideDoctor href={r.status === 'CANCELLED' ? undefined : `/clinic/sessions/${r.id}/queue`} />
@@ -78,7 +78,7 @@ export default async function Page() {
           <Empty>You have no sessions today.</Empty>
         )}
         {open.length ? (
-          <section className="mt-section">
+          <section className="mt-section" data-tour="unsigned">
             <h2 className="mb-3">Not signed yet</h2>
             <ul className="panel rows">
               {open.map((v) => (
@@ -139,10 +139,14 @@ export default async function Page() {
           </ol>
         </section>
       ) : null}
-      {money && !setup ? <Money money={money} /> : null}
+      {money && !setup ? (
+        <div data-tour="money">
+          <Money money={money} />
+        </div>
+      ) : null}
       <h2 className="mb-3">Today</h2>
       {sessions.length ? (
-        <ul className="panel rows">
+        <ul className="panel rows" data-tour="today">
           {sessions.map((s) => (
             <li key={s.id}>
               <SessionLine s={s} href={['OPEN', 'PAUSED', 'DELAYED'].includes(s.status) ? `/clinic/sessions/${s.id}/queue` : `/clinic/sessions/${s.id}`} />

@@ -24,6 +24,7 @@ export default async function Page() {
     <>
       <PageHead title="Settings">
         <SidePanel
+          tour="add-price"
           title="Add price"
           triggerClass="btn btn-primary"
           trigger={
@@ -37,7 +38,7 @@ export default async function Page() {
       </PageHead>
       <SettingsTabs at={PATH} />
       {shown.length ? (
-        <ul className="panel rows">
+        <ul className="panel rows" data-tour="prices-list">
           {shown.map((s) => (
             <li key={s.id}>
               <Link href={`${PATH}/${s.id}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-5 py-3.5 hover:bg-base-200">
