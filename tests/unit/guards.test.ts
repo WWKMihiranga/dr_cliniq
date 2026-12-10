@@ -54,7 +54,7 @@ describe('every private door is locked', () => {
   it('only known places write raw HTML', () => {
     expect(walk('src').filter((f) => /\.tsx$/.test(f) && text(f).includes('dangerouslySetInnerHTML'))).toEqual([
       'src/components/auth/forms.tsx',
-      'src/components/landing/splash.tsx',
+      'src/components/landing/splash-script.tsx',
     ]);
   });
 

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { IBM_Plex_Sans } from 'next/font/google';
-import { SplashScript } from '@/components/landing/splash';
+import { SplashScript } from '@/components/landing/splash-script';
 import { ThemeProvider } from '@/components/theme';
 import { SelectMenu } from '@/components/ui/select-menu';
 import { brand } from '@/config/brand';

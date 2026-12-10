@@ -65,15 +65,15 @@ Each clinic has its own database schema. `clinic_owner` migrates and backs up; `
 
 ## Commands
 
-| Command                                         | Does                                            |
-| ----------------------------------------------- | ----------------------------------------------- |
-| `npm run typecheck`, `npm run lint`, `npm test` | Quick checks                                    |
-| `npm run test:integration`                      | Real database tests, on the `_test` database    |
-| `npm run build && npm run test:e2e`             | Browser tests on phone, tablet and desktop      |
-| `npm run check:brand`                           | Looks for retired names                         |
-| `npm run backup`                                | Backup now; `-- drill` proves it restores       |
-| `npm run admin:reset`                           | Lets a locked-out admin back in                 |
-| `npm run seed`                                  | Sample clinics; `-- --fresh` replaces them      |
+| Command                                         | Does                                         |
+| ----------------------------------------------- | -------------------------------------------- |
+| `npm run typecheck`, `npm run lint`, `npm test` | Quick checks                                 |
+| `npm run test:integration`                      | Real database tests, on the `_test` database |
+| `npm run build && npm run test:e2e`             | Browser tests on phone, tablet and desktop   |
+| `npm run check:brand`                           | Looks for retired names                      |
+| `npm run backup`                                | Backup now; `-- drill` proves it restores    |
+| `npm run admin:reset`                           | Lets a locked-out admin back in              |
+| `npm run seed`                                  | Sample clinics; `-- --fresh` replaces them   |
 
 ## Updating the live site
 

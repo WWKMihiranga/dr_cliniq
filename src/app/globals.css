@@ -915,3 +915,42 @@ dialog.tour::backdrop {
     transition: none !important;
   }
 }
+
+/* Two-step codes: even, easy-to-check digits. */
+.code-input {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 1.25rem;
+  letter-spacing: 0.25em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Recovery codes: the numbers are drawn, so each item's text is just the code. */
+.codes-list {
+  counter-reset: code;
+}
+.code-no::before {
+  counter-increment: code;
+  content: counter(code) ".";
+  display: inline-block;
+  width: 1.25rem;
+  margin-inline-end: 0.625rem;
+  text-align: end;
+  font-size: 0.75rem;
+  color: var(--color-mute, currentColor);
+}
+
+/* Printing recovery codes: only the codes go on paper. */
+@media print {
+  body:has(.codes-sheet) {
+    visibility: hidden;
+  }
+  .codes-sheet,
+  .codes-sheet * {
+    visibility: visible;
+  }
+  .codes-sheet {
+    position: absolute;
+    inset: 0 auto auto 0;
+    border: 0;
+  }
+}

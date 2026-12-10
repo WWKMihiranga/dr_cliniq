@@ -16,11 +16,12 @@ export default async function Page() {
   return (
     <AuthFrame
       title={setup ? 'Set up two-step sign in' : 'Enter your code'}
-      lead={setup ? 'Platform accounts need a second step on every sign in.' : undefined}
+      lead={setup ? 'Platform accounts need a second step on every sign in.' : 'Open your authenticator app and type the 6 digits it shows.'}
     >
       {setup ? <EnrolForm action={enrolAdmin} qr={setup.qr} secret={setup.secret} next="/admin/clinics" /> : <CodeForm action={verifyAdmin} />}
-      <form action={adminSignOut} className="mt-6">
-        <button type="submit" className="textlink cursor-pointer">
+      <form action={adminSignOut} className="mt-4 text-center text-mute">
+        Not you?{' '}
+        <button type="submit" className="textlink inline-block cursor-pointer py-2">
           Use a different account
         </button>
       </form>
