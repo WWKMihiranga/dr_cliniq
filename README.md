@@ -1,5 +1,6 @@
 <p align="center">
-  <img src="docs/images/banner.webp" alt="Nirostiq: every visit, in good order. The live queue on a computer and a patient's number on a phone." width="100%">
+  <img src="src/app/icon.svg" alt="" width="72"><br>
+  <b><big>Dr Cliniq</big></b>
 </p>
 
 <p align="center">
@@ -7,9 +8,9 @@
   Made for clinics and dispensaries in Sri Lanka, by Kallistiq (Pvt) Ltd.
 </p>
 
-## What is Nirostiq?
+## What is Dr Cliniq?
 
-Nirostiq runs a clinic's day. Reception books the patient, the doctor calls the next number and writes the prescription, and the cashier takes the payment. Everyone works in the same place, so nothing is written twice and nobody has to ask "who is next?"
+Dr Cliniq runs a clinic's day. Reception books the patient, the doctor calls the next number and writes the prescription, and the cashier takes the payment. Everyone works in the same place, so nothing is written twice and nobody has to ask "who is next?"
 
 It works in a web browser on a phone, tablet or computer. There is nothing to install.
 
@@ -53,7 +54,7 @@ It works in a web browser on a phone, tablet or computer. There is nothing to in
 
 ## Where it is now
 
-Built and in testing. It has not been used with real patients yet. English now; Sinhala and Tamil are planned.
+Live and in use at clinics. English now; Sinhala and Tamil are planned.
 
 ## For developers
 

@@ -1,6 +1,5 @@
-import { Mark } from '@/components/logo';
+import { Mark, Wordmark } from '@/components/logo';
 import { ThemeToggle } from '@/components/theme';
-import { brand } from '@/config/brand';
 import { BottomBar, type NavItem, Rail } from './nav';
 import { SignOut } from './sign-out';
 
@@ -15,7 +14,7 @@ export function Shell({ items, place, person, job, signOut, children }: Props) {
       <aside className="sticky top-0 hidden h-dvh flex-col bg-rail py-6 text-white md:flex">
         <div className="flex items-center gap-3 px-7 pb-4 [--mark-line:#0b6a8f]">
           <Mark className="size-9 text-white" />
-          <span className="text-lg font-bold">{brand.name}</span>
+          <Wordmark className="text-lg font-bold" />
         </div>
         <Rail items={items} />
         <div className="mx-4 mt-auto flex-none border-t border-white/15 px-3 pt-4">

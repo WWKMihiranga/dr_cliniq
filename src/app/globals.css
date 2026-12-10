@@ -410,7 +410,8 @@ html:has(dialog.side[open]) {
   transform: rotate(-14deg);
 }
 
-/* Opening animation: first page of a visit, home page only. Opacity, transform and a small clip only, so it stays smooth on slow phones. */
+/* Opening animation: first page of a visit, home page only. Transform and opacity only, apart from drawing one short line,
+   so it stays smooth on slow phones. */
 .splash {
   display: none;
 }
@@ -422,14 +423,16 @@ html:has(dialog.side[open]) {
   --splash-beat: #0b6a8f;
   display: grid;
   position: fixed;
-  inset: 0;
+  /* Taller than the screen: the curved lower edge stays out of sight until the panel lifts away. */
+  inset: 0 0 -5rem;
   z-index: 50;
   place-content: center;
   justify-items: center;
-  gap: 1.1rem;
-  padding: 1.5rem;
+  gap: 1rem;
+  padding: 1.5rem 1.5rem 6.5rem;
   background: radial-gradient(60rem 40rem at 50% 42%, var(--splash-glow), var(--splash-bg) 70%);
   color: var(--splash-ink);
+  border-radius: 0 0 50% 50% / 0 0 5rem 5rem;
 }
 [data-theme="dark"] .splash {
   --splash-bg: #0d161e;
@@ -441,19 +444,11 @@ html:has(dialog.side[open]) {
 .splash-lockup {
   display: flex;
   align-items: center;
-  gap: clamp(0.75rem, 2.5vw, 1.1rem);
+  gap: clamp(0.8rem, 2.6vw, 1.15rem);
 }
 .splash-pulse {
   position: relative;
   display: block;
-}
-.splash-pulse::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 28%;
-  border: 2px solid var(--splash-tile);
-  opacity: 0;
 }
 .splash-mark {
   display: block;
@@ -466,69 +461,79 @@ html:has(dialog.side[open]) {
 .splash-beat {
   stroke: var(--splash-beat);
 }
+/* The heartbeat heard through the chest piece: two rings, lub-dub, centred on it. Amber, the colour for "now". */
+.splash-ring {
+  position: absolute;
+  left: 70%;
+  top: 72.5%;
+  width: 24%;
+  aspect-ratio: 1;
+  margin: -12% 0 0 -12%;
+  border: 2px solid var(--color-accent);
+  border-radius: 50%;
+  opacity: 0;
+}
 .splash-name {
+  display: flex;
+  align-items: baseline;
+  gap: 0.28em;
   font-size: clamp(2.4rem, 9vw, 3.6rem);
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1;
 }
+.splash-dr {
+  font-weight: 500;
+}
+/* The word slides out from behind the tile. This box only hides it, so the movement itself stays cheap. Room is left for the tail of the q. */
+.splash-clip {
+  display: block;
+  overflow: hidden;
+  padding: 0 0.1em 0.18em 0;
+  margin-bottom: -0.18em;
+}
+.splash-word {
+  display: block;
+}
 .splash-tag {
   font-size: clamp(0.95rem, 3.2vw, 1.1rem);
-  opacity: 0.8;
-}
-.splash-bar {
-  position: relative;
-  overflow: hidden;
-  width: 7rem;
-  height: 3px;
-  margin-top: 0.4rem;
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--splash-ink) 18%, transparent);
-}
-.splash-bar::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: #ffc145;
-  transform-origin: left;
+  opacity: 0.82;
 }
 
-/* In: the tile lands, the heartbeat draws and pulses once, the name slides out beside it. */
+/* In. */
 [data-splash] .splash-mark {
   animation: splash-land 0.55s cubic-bezier(0.3, 1.45, 0.6, 1) both;
 }
 [data-splash] .splash-beat {
   stroke-dasharray: 1;
-  animation: splash-draw 0.7s 0.3s cubic-bezier(0.6, 0, 0.3, 1) both;
+  animation: splash-draw 0.7s 0.25s cubic-bezier(0.6, 0, 0.3, 1) both;
 }
-[data-splash] .splash-pulse::after {
-  animation: splash-ring 0.8s 0.95s ease-out both;
+[data-splash] .splash-ring {
+  animation: splash-ring 0.8s 0.95s cubic-bezier(0.2, 0.6, 0.3, 1) both;
 }
-[data-splash] .splash-name {
-  animation: splash-name 0.6s 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+[data-splash] .splash-ring + .splash-ring {
+  animation-delay: 1.15s;
+}
+[data-splash] .splash-dr {
+  animation: splash-rise 0.45s 0.55s ease-out both;
+}
+[data-splash] .splash-word {
+  animation: splash-slide 0.6s 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 [data-splash] .splash-tag {
-  animation: splash-rise 0.5s 0.9s ease-out both;
-}
-[data-splash] .splash-bar {
-  animation: splash-rise 0.4s 0.2s ease-out both;
-}
-[data-splash] .splash-bar::after {
-  animation: splash-fill 1.6s 0.25s cubic-bezier(0.5, 0, 0.3, 1) both;
+  animation: splash-rise 0.5s 1s ease-out both;
 }
 
-/* Out: the panel fades as the lockup lifts away, and the page underneath rises into place. */
+/* Out: the name steps back, the panel lifts away like a sheet with a soft curved edge, and the page rises after it. */
 [data-splash="out"] .splash {
-  animation: splash-fade 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: splash-lift 0.75s 0.1s cubic-bezier(0.76, 0, 0.24, 1) forwards;
 }
 [data-splash="out"] .splash-lockup,
-[data-splash="out"] .splash-tag,
-[data-splash="out"] .splash-bar {
-  animation: splash-lift 0.5s cubic-bezier(0.4, 0, 1, 1) forwards;
+[data-splash="out"] .splash-tag {
+  animation: splash-back 0.35s cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 [data-splash="out"] .splash ~ * {
-  animation: splash-page 0.7s 0.08s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: splash-page 0.8s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 @keyframes splash-land {
@@ -547,24 +552,12 @@ html:has(dialog.side[open]) {
 }
 @keyframes splash-ring {
   from {
-    opacity: 0.55;
+    opacity: 0.9;
     transform: scale(1);
   }
   to {
     opacity: 0;
-    transform: scale(1.7);
-  }
-}
-@keyframes splash-name {
-  from {
-    opacity: 0;
-    clip-path: inset(0 100% 0 0);
-    transform: translateX(-0.6rem);
-  }
-  to {
-    opacity: 1;
-    clip-path: inset(0 -0.2em 0 0);
-    transform: none;
+    transform: scale(4.2);
   }
 }
 @keyframes splash-rise {
@@ -573,27 +566,26 @@ html:has(dialog.side[open]) {
     transform: translateY(0.5rem);
   }
 }
-@keyframes splash-fill {
+@keyframes splash-slide {
   from {
-    transform: scaleX(0);
+    transform: translateX(-105%);
   }
 }
-@keyframes splash-fade {
+@keyframes splash-back {
   to {
     opacity: 0;
-    visibility: hidden;
+    transform: translateY(-1.25rem) scale(0.96);
   }
 }
 @keyframes splash-lift {
   to {
-    opacity: 0;
-    transform: translateY(-0.75rem) scale(0.97);
+    transform: translateY(-100%);
   }
 }
 @keyframes splash-page {
   from {
-    opacity: 0;
-    transform: translateY(1.25rem);
+    opacity: 0.3;
+    transform: translateY(3rem);
   }
 }
 

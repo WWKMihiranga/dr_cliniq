@@ -1,15 +1,15 @@
 # QA guide
 
-Nirostiq runs clinics and dispensaries: bookings, live queue, consultation, prescriptions, billing and reports.
+Dr Cliniq runs clinics and dispensaries: bookings, live queue, consultation, prescriptions, billing and reports.
 It is one Next.js program. The same code serves the screens (frontend) and does the work behind them (backend), so it is started once.
 
 ## What you received
 
 | File                    | What it is                                                         |
 | ----------------------- | ------------------------------------------------------------------ |
-| `nirostiq-full.zip`     | Everything. **This is the one to run.**                            |
-| `nirostiq-frontend.zip` | Screens only: pages, components, styles, images. For reading.      |
-| `nirostiq-backend.zip`  | Server only: rules, database, worker, scripts, tests. For reading. |
+| `drcliniq-full.zip`     | Everything. **This is the one to run.**                            |
+| `drcliniq-frontend.zip` | Screens only: pages, components, styles, images. For reading.      |
+| `drcliniq-backend.zip`  | Server only: rules, database, worker, scripts, tests. For reading. |
 
 ## Start it
 
@@ -25,7 +25,7 @@ Needs Node 24 and Docker Desktop (running). Ports 3000 and 5440 must be free.
 Clinic sign in: `/sign-in`. Platform sign in: `/admin/sign-in` (you set up two-step sign in with an authenticator app).
 Run `npm run seed -- --fresh` to start the sample again (`npm run demo` makes a small, empty clinic). To wipe everything: `docker compose down -v`, then start from `db:up`.
 
-Use a computer that does not already run Nirostiq: a second copy would share its database.
+Use a computer that does not already run Dr Cliniq: a second copy would share its database.
 
 Use made-up people only. SMS is off; in Admin, SMS, Set up, choose **Practice** to see messages being made without sending any.
 

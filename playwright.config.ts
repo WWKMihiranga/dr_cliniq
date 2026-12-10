@@ -9,7 +9,7 @@ const env = {
   SECRET_KEY: process.env.SECRET_KEY ?? '',
   APP_URL: 'http://localhost:3100',
   BACKUP_KEY: process.env.BACKUP_KEY ?? '',
-  BACKUP_DIR: join(tmpdir(), 'nirostiq-e2e-backups'),
+  BACKUP_DIR: join(tmpdir(), 'drcliniq-e2e-backups'),
   SMTP_URL: '',
   MAIL_FROM: '',
 };

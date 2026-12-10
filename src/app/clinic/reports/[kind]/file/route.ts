@@ -26,7 +26,7 @@ export async function GET(request: NextRequest, { params }: RouteContext<'/clini
     },
     as,
   );
-  const name = `${brand.name.toLowerCase()}-${REPORTS[kind].toLowerCase().replaceAll(' ', '-')}-${r.from}-to-${r.to}.${as}`;
+  const name = `${brand.name.toLowerCase().replaceAll(' ', '-')}-${REPORTS[kind].toLowerCase().replaceAll(' ', '-')}-${r.from}-to-${r.to}.${as}`;
   const body = as === 'csv' ? csvOf(r) : new Uint8Array(await excelOf(r, user.clinicName));
   return new Response(body, {
     headers: {

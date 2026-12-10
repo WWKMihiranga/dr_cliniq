@@ -40,8 +40,8 @@ const make = (name: string, keep: (f: string) => boolean) => {
   writeFileSync(`release/${name}.zip`, zip);
   console.log(`release/${name}.zip  ${list.length} files, ${(zip.length / 1_048_576).toFixed(1)} MB`);
 };
-make('nirostiq-full', () => true);
-make('nirostiq-frontend', frontend);
-make('nirostiq-backend', backend);
+make('drcliniq-full', () => true);
+make('drcliniq-frontend', frontend);
+make('drcliniq-backend', backend);
 const missed = files.filter((f) => !frontend(f) && !backend(f));
 if (missed.length) throw new Error(`Not in the frontend or the backend:\n${missed.join('\n')}`);

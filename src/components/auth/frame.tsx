@@ -1,8 +1,25 @@
-import Image from 'next/image';
+import { getImageProps } from 'next/image';
 import Link from 'next/link';
 import { LegalLinks } from '@/components/legal';
 import { Logo } from '@/components/logo';
 import { ThemeToggle } from '@/components/theme';
+
+/** A 1px blank, taken instead of the picture wherever its panel is hidden. */
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
+/**
+ * The picture is the largest thing on these pages, so it loads first rather than lazily. Its panel shows only on some screens,
+ * so the real file is offered only where that panel is visible: a phone downloads nothing it does not show.
+ */
+function Picture({ media, sizes, className }: { media: string; sizes: string; className: string }) {
+  const { props } = getImageProps({ src: '/img/clinic.webp', alt: '', fill: true, sizes });
+  return (
+    <picture>
+      <source media={media} srcSet={props.srcSet} sizes={props.sizes} />
+      <img alt="" src={BLANK} loading="eager" fetchPriority="high" decoding="async" style={props.style} className={className} />
+    </picture>
+  );
+}
 
 export function AuthFrame({
   title,
@@ -54,7 +71,7 @@ export function AuthFrame({
         {photo ? (
           // A tablet held upright: the picture panel sits above the form instead of beside it, and takes the room the form does not need.
           <div className={`${tall} relative hidden min-h-56 flex-1 border-y border-base-300 bg-base-200 lg:hidden!`}>
-            <Image src="/img/clinic.webp" alt="" fill sizes="100vw" className="object-contain p-8" />
+            <Picture media="(min-width: 40rem) and (max-width: 63.99rem) and (min-height: 56rem)" sizes="100vw" className="object-contain p-8" />
           </div>
         ) : null}
         {/* Centred beside the picture on larger screens; on a phone it starts at the top, near the keyboard. */}
@@ -73,7 +90,7 @@ export function AuthFrame({
         <div className="sticky top-0 hidden h-dvh border-s border-base-300 bg-base-200 lg:block">
           {/* The picture fills a positioned box; a sticky parent alone is not one. */}
           <div className="relative size-full">
-            <Image src="/img/clinic.webp" alt="" fill sizes="40vw" className="object-contain p-10" />
+            <Picture media="(min-width: 64rem)" sizes="40vw" className="object-contain p-10" />
           </div>
         </div>
       ) : null}

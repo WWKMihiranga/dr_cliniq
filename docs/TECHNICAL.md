@@ -1,4 +1,4 @@
-# Nirostiq: technical guide
+# Dr Cliniq: technical guide
 
 A multi-clinic platform for bookings, live queue, consultation, prescriptions, billing and reports.
 One Next.js program serves the screens and the server work. A small worker handles background jobs.

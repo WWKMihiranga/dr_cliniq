@@ -28,7 +28,8 @@ const OWNER = process.env.OWNER_DATABASE_URL ?? '';
 // SEED_TAG makes a second, separate sample beside the first, for trying the script out.
 const TAG = process.env.SEED_TAG ? `-${process.env.SEED_TAG}` : '';
 const at$ = (name: string) => `${name}${TAG}.example`;
-const DOMAINS = ['riverside', 'lotus', 'nirostiq', 'hillside', 'sunrise'].map(at$);
+// 'nirostiq' stays in the list so --fresh still clears samples made before the name changed.
+const DOMAINS = ['riverside', 'lotus', 'drcliniq', 'nirostiq', 'hillside', 'sunrise'].map(at$);
 
 // ---------- a repeatable dice ----------
 let state = 20261203;
@@ -572,7 +573,7 @@ async function main() {
       ])
     ).rows[0].id as string;
 
-  const admin = await account('Dilshan Wijeratne', `admin@${at$('nirostiq')}`);
+  const admin = await account('Dilshan Wijeratne', `admin@${at$('drcliniq')}`);
   await c.query('INSERT INTO platform.admins (user_id) VALUES ($1)', [admin]);
   await c.query(`UPDATE platform.sms_gateway SET mode = 'PRACTICE', unit_cost = 0.60`);
 
@@ -1509,7 +1510,7 @@ main()
     console.log(`
 Sample data is ready. Every account below uses the password:  ${password}
 
-Platform admin      admin@nirostiq.example            (sets up two-step sign in the first time)
+Platform admin      admin@drcliniq.example            (sets up two-step sign in the first time)
 
 Riverside Family Clinic, Kandy
   Manager           ishara@riverside.example
