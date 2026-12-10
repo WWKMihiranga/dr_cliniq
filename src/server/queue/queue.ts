@@ -274,7 +274,6 @@ export async function board(schema: string, sessionId: string) {
     total: entries.length,
   };
 }
-export type Board = Awaited<ReturnType<typeof board>>;
 
 /** What a patient sees: numbers and times only, never a name. */
 export async function track(token: string) {

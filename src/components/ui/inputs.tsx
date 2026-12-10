@@ -1,5 +1,4 @@
 'use client';
-import { useFormStatus } from 'react-dom';
 import type { ActionState } from '@/lib/action-state';
 
 type Option = { value: string; label: string };
@@ -113,9 +112,4 @@ export function Tick({ name, label, state }: Base) {
       ) : null}
     </div>
   );
-}
-
-export function Busy({ children }: { children: React.ReactNode }) {
-  const { pending } = useFormStatus();
-  return <div className={pending ? 'opacity-60' : ''}>{children}</div>;
 }

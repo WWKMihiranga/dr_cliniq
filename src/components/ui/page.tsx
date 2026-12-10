@@ -76,7 +76,6 @@ export function Notice({ children, warn }: { children: React.ReactNode; warn?: b
 /** Doctors only: shown until the manager marks their papers checked, so signing is never a surprise. */
 export const PAPERS = 'Your manager has not checked your papers yet. You can write notes, but you cannot sign them until they do.';
 
-export type Query = Record<string, string | string[] | undefined>;
 export const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || undefined;
 export function link(path: string, query: Record<string, string | number | undefined>) {
   const q = new URLSearchParams(Object.entries(query).flatMap(([k, v]) => (v === undefined || v === '' ? [] : [[k, String(v)]])));

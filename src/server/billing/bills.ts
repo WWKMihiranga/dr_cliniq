@@ -310,7 +310,6 @@ export async function readBill(user: ClinicUser, id: string) {
       : b.clinic_snapshot;
   return { ...b, items, payments, refunds, credits, settings, clinic: snap, who: (x: string | null) => who.get(x ?? '') ?? 'Someone' };
 }
-export type FullBill = NonNullable<Awaited<ReturnType<typeof readBill>>>;
 
 export async function readReceipt(user: ClinicUser, paymentId: string) {
   const p = await clinicDb(user.schema).selectFrom('payments').selectAll().where('id', '=', paymentId).executeTakeFirst();
