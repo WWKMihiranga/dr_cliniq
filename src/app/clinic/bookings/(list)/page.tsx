@@ -48,7 +48,7 @@ export default async function Page({ searchParams }: PageProps<'/clinic/bookings
       page: Number(one(query.page)) || 1,
     }),
     listDoctors(user),
-    when === 'day' ? listSessions(user, { from: day, to: day, doctorId }) : [],
+    when === 'day' ? listSessions(user, day === today() ? { today: true, doctorId } : { from: day, to: day, doctorId }) : [],
   ]);
   const keep = { q, doctor: doctorId, status: s, source, when: when === 'all' ? 'all' : undefined, from, to };
   return (

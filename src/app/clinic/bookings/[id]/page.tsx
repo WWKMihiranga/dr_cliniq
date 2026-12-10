@@ -10,7 +10,7 @@ import { CopyLink } from '@/components/ui/copy-link';
 import { Facts, Notice, one, PageHead } from '@/components/ui/page';
 import { Status } from '@/components/ui/status';
 import { bookingStatus, SOURCE } from '@/lib/labels';
-import { showDay, showRange, showStamp, today } from '@/lib/time';
+import { sessionToday, showDay, showRange, showStamp } from '@/lib/time';
 import { uuid } from '@/lib/validation';
 import { requireClinic } from '@/server/auth/session';
 import { getBooking, queueLabel } from '@/server/clinic/bookings';
@@ -28,7 +28,7 @@ export default async function Page({ params, searchParams }: PageProps<'/clinic/
   const fresh = live && one((await searchParams).new) === '1';
   const [tone, text] = bookingStatus(b);
   const { items: messages } = await listMessages(user.schema, { appointmentId: b.id });
-  const canArrive = changeable && b.local_date === today() && b.session_status !== 'CLOSED';
+  const canArrive = changeable && sessionToday(b) && b.session_status !== 'CLOSED';
   return (
     <>
       <PageHead title={b.full_name} sub={b.booking_reference} back={{ href: `/clinic/bookings?d=${b.local_date}`, label: 'Bookings' }}>

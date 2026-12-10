@@ -34,3 +34,25 @@ it('finds medicines that may clash with an allergy, by name or family, and nothi
   expect(names([], ['Amoxicillin'])).toEqual([]);
   expect(names(['Penicillin'], ['', '  '])).toEqual([]);
 });
+
+it('knows brand names, and warns more softly about related families', async () => {
+  const { allergyClashes, clashText } = await import('@/lib/allergy-check');
+  expect(allergyClashes(['Penicillin'], ['Amoxil 250 mg', 'Floxapen'])).toEqual([
+    { medicine: 'Amoxil 250 mg', allergy: 'Penicillin' },
+    { medicine: 'Floxapen', allergy: 'Penicillin' },
+  ]);
+  expect(allergyClashes(['Ibuprofen'], ['Voltaren gel'])).toEqual([{ medicine: 'Voltaren gel', allergy: 'Ibuprofen' }]);
+  const related = allergyClashes(['Penicillin'], ['Cefalexin 500 mg', 'Meropenem', 'Paracetamol']);
+  expect(related).toEqual([
+    { medicine: 'Cefalexin 500 mg', allergy: 'Penicillin', related: true },
+    { medicine: 'Meropenem', allergy: 'Penicillin', related: true },
+  ]);
+  expect(allergyClashes(['Cephalexin'], ['Amoxicillin'])[0]?.related).toBe(true);
+  expect(allergyClashes(['Sulfa drugs'], ['Celecoxib'])[0]?.related).toBe(true);
+  // A real match outranks a related family.
+  expect(allergyClashes(['Penicillin', 'Cefalexin'], ['Cefalexin'])).toEqual([{ medicine: 'Cefalexin', allergy: 'Cefalexin' }]);
+  expect(clashText(related)).toBe(
+    'Possible cross-reaction, check before prescribing: Cefalexin 500 mg (related to Penicillin allergy), Meropenem (related to Penicillin allergy).',
+  );
+  expect(clashText([{ medicine: 'Amoxil', allergy: 'Penicillin' }])).toBe('Possible allergy: Amoxil (allergic to Penicillin).');
+});

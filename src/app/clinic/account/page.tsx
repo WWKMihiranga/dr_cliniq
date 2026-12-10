@@ -34,7 +34,13 @@ export default async function Page({ searchParams }: PageProps<'/clinic/account'
         </section>
         <section className="panel p-pad" data-tour="two-step">
           <h2>Two-step sign in</h2>
-          {on ? <TwoStepOff action={turnOffTwoStep} /> : <TwoStepOn action={enrolClinic} setup={setup} />}
+          {on && user.role === 'MANAGER' ? (
+            <p className="mt-1 text-mute">On. Managers keep it on. If you lose your phone, use a recovery code, or contact support.</p>
+          ) : on ? (
+            <TwoStepOff action={turnOffTwoStep} />
+          ) : (
+            <TwoStepOn action={enrolClinic} setup={setup} />
+          )}
         </section>
       </div>
     </>

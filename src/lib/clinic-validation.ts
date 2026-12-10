@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isDate, minutesBetween, today } from './time';
+import { isDate, OVERNIGHT_MAX_MINUTES, sessionMinutes, today } from './time';
 import { email, mobile, text, toE164 } from './validation';
 
 const optional = (max: number) =>
@@ -41,7 +41,8 @@ export const doctorInvite = z.object({ id: z.uuid(), email });
 
 /** Every booked patient must fit inside the session. */
 export function fitProblem(minutes: number, patients: number, each: number): { field: string; message: string } | null {
-  if (minutes <= 0) return { field: 'endTime', message: 'The end must be after the start' };
+  if (minutes <= 0)
+    return { field: 'endTime', message: `The end must be after the start. A session past midnight can be up to ${OVERNIGHT_MAX_MINUTES / 60} hours.` };
   if (each > minutes) return { field: 'minutesEach', message: `The session is only ${minutes} minutes long` };
   if (patients * each > minutes) {
     return {
@@ -52,7 +53,7 @@ export function fitProblem(minutes: number, patients: number, each: number): { f
   return null;
 }
 const mustFit = (v: { startTime: string; endTime: string; capacity: number; minutesEach: number }, ctx: z.RefinementCtx) => {
-  const p = fitProblem(minutesBetween(v.startTime, v.endTime), v.capacity, v.minutesEach);
+  const p = fitProblem(sessionMinutes(v.startTime, v.endTime), v.capacity, v.minutesEach);
   if (p) ctx.addIssue({ code: 'custom', path: [p.field], message: p.message });
 };
 

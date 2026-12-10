@@ -9,7 +9,7 @@ import { Empty, Facts, PageHead } from '@/components/ui/page';
 import { Status } from '@/components/ui/status';
 import { CREDENTIAL } from '@/lib/labels';
 import { showPhone } from '@/lib/phone';
-import { showClock, showDay, WEEKDAYS } from '@/lib/time';
+import { overnight, showClock, showDay, WEEKDAYS } from '@/lib/time';
 import { uuid } from '@/lib/validation';
 import { requireClinic } from '@/server/auth/session';
 import { doctorAccount, futureSessions, getDoctor } from '@/server/clinic/doctors';
@@ -80,6 +80,7 @@ export default async function Page({ params, searchParams }: PageProps<'/clinic/
                   <div>
                     <p className="font-semibold">
                       {WEEKDAYS[s.weekday]}, {showClock(s.local_start_time)} to {showClock(s.local_end_time)}
+                      {overnight(s.local_start_time, s.local_end_time) ? ' next day' : ''}
                     </p>
                     <p className="text-sm text-mute">
                       {s.default_capacity} patients, {s.expected_duration_minutes} minutes each

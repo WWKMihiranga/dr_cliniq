@@ -103,6 +103,16 @@ test('a clinic registers, is approved, and builds its team', async ({ browser, p
   await page.getByLabel('Email').fill(`mgr_${id}@example.com`);
   await page.getByLabel('Password', { exact: true }).fill(PASS);
   await page.getByRole('button', { name: 'Sign in' }).click();
+  // A manager must set up two-step sign in before going further.
+  await expect(page.getByRole('heading', { name: 'Set up two-step sign in' })).toBeVisible();
+  await page.goto('/clinic/patients');
+  await expect(page).toHaveURL(/\/verify$/);
+  await check(page, 'manager-two-step');
+  await page.getByText('Cannot scan it?').click();
+  const managerKey = ((await page.getByTestId('totp-secret').textContent()) ?? '').trim();
+  await page.getByLabel('6-digit code').fill(totp(managerKey, Math.floor(Date.now() / 30_000)));
+  await page.getByRole('button', { name: 'Turn on' }).click();
+  await page.getByRole('link', { name: 'I have saved them' }).click();
   await expect(page.getByRole('heading', { name: 'Hello, Ishara' })).toBeVisible();
   await check(page, 'clinic-home');
   const home = await page.request.get('/clinic');

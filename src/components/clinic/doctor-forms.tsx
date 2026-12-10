@@ -121,7 +121,7 @@ export function ScheduleForm({ doctorId, today }: { doctorId: string; today: str
       <Choices name="days" label="Which days?" options={DAYS} multiple columns="grid-cols-2 sm:grid-cols-4" state={state} />
       <div className="grid grid-cols-2 gap-5">
         <Field name="startTime" label="Start" type="time" state={state} />
-        <Field name="endTime" label="End" type="time" state={state} />
+        <Field name="endTime" label="End" type="time" hint="Earlier than the start means the next day." state={state} />
         <Field name="capacity" label="Most patients" type="number" inputMode="numeric" min={1} state={state} />
         <Field name="minutesEach" label="Minutes each" type="number" inputMode="numeric" min={1} state={state} />
         <Field name="from" label="First day" type="date" state={state} />

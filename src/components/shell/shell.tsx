@@ -1,8 +1,10 @@
+import { Suspense } from 'react';
 import { Guide, GuideButton, type ListItem, type Portal } from '@/components/guide/guide';
 import { Mark, Wordmark } from '@/components/logo';
 import { ThemeToggle } from '@/components/theme';
 import type { GuideScope } from '@/lib/guide/types';
 import { BottomBar, type NavItem, Rail } from './nav';
+import { NavProgress } from './nav-progress';
 import { SignOut } from './sign-out';
 
 type Props = {
@@ -54,6 +56,9 @@ export function Shell({ items, place, person, job, signOut, guide, children }: P
               </div>
             </div>
           </div>
+          <Suspense fallback={null}>
+            <NavProgress />
+          </Suspense>
         </header>
         <main id="content" className="mx-auto max-w-6xl px-gutter pt-6 pb-28 md:pt-8 md:pb-12">
           {children}

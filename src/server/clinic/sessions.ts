@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { type Kysely, sql } from 'kysely';
 import type { z } from 'zod';
 import type { session, sessionEdit } from '@/lib/clinic-validation';
-import { TZ } from '@/lib/time';
+import { addDays, overnight, TZ, today } from '@/lib/time';
 import { audit } from '../audit';
 import type { ClinicUser } from '../auth/session';
 import { clinicDb, type Database } from '../db';
@@ -14,7 +14,15 @@ import { closeBooking } from './bookings';
 
 const MIN_MINUTES = 15;
 
-export type SessionFilter = { from?: string; to?: string; doctorId?: string; statuses?: SessionStatus[]; limit?: number };
+export type SessionFilter = {
+  from?: string;
+  to?: string;
+  /** Today's sessions, with last night's still running past midnight. */
+  today?: boolean;
+  doctorId?: string;
+  statuses?: SessionStatus[];
+  limit?: number;
+};
 
 export async function listSessions(user: ClinicUser, f: SessionFilter) {
   let q = clinicDb(user.schema)
@@ -48,6 +56,8 @@ export async function listSessions(user: ClinicUser, f: SessionFilter) {
     .limit(f.limit ?? 500);
   if (f.from) q = q.where('s.local_date', '>=', f.from);
   if (f.to) q = q.where('s.local_date', '<=', f.to);
+  if (f.today)
+    q = q.where((eb) => eb.or([eb('s.local_date', '=', today()), eb.and([eb('s.local_date', '=', addDays(today(), -1)), eb('s.end_at', '>', new Date())])]));
   if (f.doctorId) q = q.where('s.doctor_id', '=', f.doctorId);
   if (f.statuses) q = q.where('s.status', 'in', f.statuses);
   return q.execute();
@@ -90,11 +100,13 @@ export async function getSession(user: ClinicUser, id: string) {
     .executeTakeFirst();
 }
 
+/** An end time at or before the start is on the next day, as 8 pm to 1 am. */
 async function bounds(tx: Kysely<Database>, date: string, start: string, end: string) {
+  const endDate = overnight(start, end) ? addDays(date, 1) : date;
   const { rows } = await sql<{
     start_at: Date;
     end_at: Date;
-  }>`SELECT (${date}::date + ${start}::time) AT TIME ZONE ${TZ} AS start_at, (${date}::date + ${end}::time) AT TIME ZONE ${TZ} AS end_at`.execute(tx);
+  }>`SELECT (${date}::date + ${start}::time) AT TIME ZONE ${TZ} AS start_at, (${endDate}::date + ${end}::time) AT TIME ZONE ${TZ} AS end_at`.execute(tx);
   const b = rows[0]!;
   if (b.end_at <= new Date()) throw new UserError('This time has already passed', 'date');
   if (b.end_at.getTime() - b.start_at.getTime() < MIN_MINUTES * 60_000) throw new UserError(`Make it at least ${MIN_MINUTES} minutes long`, 'endTime');

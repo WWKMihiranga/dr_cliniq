@@ -172,6 +172,19 @@ describe('weekly schedules', () => {
       }).success,
     ).toBe(false);
   });
+  it('runs past midnight, and clashes with the next morning', async () => {
+    const id = await doc(a);
+    const day = addDays(today(), 1);
+    await createSchedule(a, plan(id, { days: [weekday(day)], startTime: '20:00', endTime: '01:00', capacity: 20, horizon: 7 }));
+    const [first] = await listSessions(a, { doctorId: id, from: day, to: day });
+    expect(first!.start_at.toISOString()).toBe(`${day}T14:30:00.000Z`);
+    expect(first!.end_at.toISOString()).toBe(`${day}T19:30:00.000Z`);
+    await expect(createSchedule(a, plan(id, { days: [weekday(addDays(day, 1))], startTime: '00:30', endTime: '02:00', capacity: 5 }))).rejects.toThrow(
+      'clashes',
+    );
+    await createSchedule(a, plan(id, { days: [weekday(addDays(day, 1))], startTime: '01:00', endTime: '02:00', capacity: 5, horizon: 7 }));
+    expect(scheduleRule.safeParse({ ...plan(id), startTime: '20:00', endTime: '09:00' }).success).toBe(false);
+  });
   it('stops, keeps booked sessions, starts again, extends and resizes', async () => {
     const id = await doc(a);
     await createSchedule(a, plan(id));
@@ -197,6 +210,25 @@ describe('sessions', () => {
     await ses(a, d1, { date: addDays(today(), 4), startTime: '09:00', endTime: '10:00', capacity: 5 });
     await ses(a, d1, { date: addDays(today(), 4), startTime: '10:00', endTime: '11:00', capacity: 5 });
     await expect(ses(a, d2, { date: addDays(today(), -1) })).rejects.toThrow('passed');
+  });
+  it('can run past midnight, and stays on today’s list until it ends', async () => {
+    const d = await doc(a);
+    const day = addDays(today(), 3);
+    const id = await ses(a, d, { date: day, startTime: '20:00', endTime: '01:00', capacity: 10 });
+    const s = (await getSession(a, id))!;
+    expect(s.local_date).toBe(day);
+    expect(s.end_at.toISOString()).toBe(`${day}T19:30:00.000Z`);
+    expect(sessionRule.safeParse({ doctorId: d, date: day, startTime: '20:00', endTime: '09:00', capacity: 5, minutesEach: 10 }).success).toBe(false);
+    // Last night's session, still running now.
+    const late = await ses(a, d, { date: addDays(today(), 5) });
+    await clinicDb(a.schema)
+      .updateTable('consultation_sessions')
+      .set({ local_date: addDays(today(), -1), start_at: new Date(Date.now() - 3 * 3_600_000), end_at: new Date(Date.now() + 2 * 3_600_000) })
+      .where('id', '=', late)
+      .execute();
+    expect((await listSessions(a, { today: true, doctorId: d })).map((r) => r.id)).toEqual([late]);
+    const booking = await bk(a, await pat(a), late);
+    await checkIn(a, booking);
   });
   it('protects booked patients when it changes', async () => {
     const s = await ses(a, await doc(a));

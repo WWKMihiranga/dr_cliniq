@@ -38,7 +38,9 @@ export const showRangeOfDays = (from: string, to: string) => (from === to ? show
 export const showMonth = (iso: string) => month.format(utc(iso));
 export const showTime = (d: Date) => clock.format(d);
 export const showStamp = (d: Date) => stamp.format(d);
-export const showRange = (from: Date, to: Date) => `${showTime(from)} to ${showTime(to)}`;
+/** "8:00 pm to 1:00 am next day" when a session runs past midnight. */
+export const showRange = (from: Date, to: Date) =>
+  `${showTime(from)} to ${showTime(to)}${dayOf(from) === dayOf(new Date(to.getTime() - 1)) ? '' : ' next day'}`;
 /** 24-hour HH:MM for time inputs. */
 export const timeInput = (d: Date) => new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }).format(d);
 /** "09:30" or "09:30:00" to "9:30 am" */
@@ -46,9 +48,24 @@ export const showClock = (hhmm: string) => {
   const [h = 0, m = 0] = hhmm.split(':').map(Number);
   return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`;
 };
+/** A session belongs to today if it is dated today, or started yesterday and is still running past midnight. */
+export const sessionToday = (s: { local_date: string; end_at: Date }) =>
+  s.local_date === today() || (s.local_date === addDays(today(), -1) && s.end_at > new Date());
+/** The clinic day a session finishes on: its own date, or the next day when it runs past midnight. */
+export const lastDayOf = (s: { end_at: Date }) => dayOf(new Date(s.end_at.getTime() - 1));
 export const minutesBetween = (start: string, end: string) => {
   const of = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
   return of(end) - of(start);
+};
+/** Longest session that may run past midnight. */
+export const OVERNIGHT_MAX_MINUTES = 12 * 60;
+/** An end time at or before the start means the next day, as 8 pm to 1 am. */
+export const overnight = (start: string, end: string) => minutesBetween(start, end) <= 0;
+/** How long a session lasts, past midnight included; 0 when the times make no sense. */
+export const sessionMinutes = (start: string, end: string) => {
+  const m = minutesBetween(start, end);
+  if (m > 0) return m;
+  return m + 1440 <= OVERNIGHT_MAX_MINUTES ? m + 1440 : 0;
 };
 
 export function ageText(p: { date_of_birth: string | null; approximate_age_years: number | null; age_recorded_on: string | null }): string | null {

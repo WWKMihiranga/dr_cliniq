@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { type Kysely, sql } from 'kysely';
 import type { z } from 'zod';
 import { fitProblem, type schedule, type scheduleResize } from '@/lib/clinic-validation';
-import { addDays, minutesBetween, showClock, TZ, today, WEEKDAYS } from '@/lib/time';
+import { addDays, overnight, sessionMinutes, showClock, TZ, today, WEEKDAYS } from '@/lib/time';
 import { audit } from '../audit';
 import type { ClinicUser } from '../auth/session';
 import { clinicDb, type Database, tables } from '../db';
@@ -55,7 +55,7 @@ async function makeSessions(tx: Kysely<Database>, user: ClinicUser, templateId: 
     INSERT INTO ${t('consultation_sessions')} (id, doctor_id, local_date, start_at, end_at, timezone, capacity, expected_duration_minutes, status, schedule_template_id, occurrence_key, created_by, updated_by)
     SELECT gen_random_uuid(), ${tpl.doctor_id}::uuid, d::date,
            (d::date + ${tpl.local_start_time}::time) AT TIME ZONE ${tpl.timezone},
-           (d::date + ${tpl.local_end_time}::time) AT TIME ZONE ${tpl.timezone},
+           (d::date + ${overnight(tpl.local_start_time, tpl.local_end_time) ? 1 : 0}::int + ${tpl.local_end_time}::time) AT TIME ZONE ${tpl.timezone},
            ${tpl.timezone}, ${tpl.default_capacity}::int, ${tpl.expected_duration_minutes}::int, 'SCHEDULED',
            ${templateId}::uuid, ${templateId}::text || ':' || d, ${user.userId}::uuid, ${user.userId}::uuid
     FROM unnest(${dates}::text[]) AS d
@@ -63,6 +63,16 @@ async function makeSessions(tx: Kysely<Database>, user: ClinicUser, templateId: 
     RETURNING to_char(local_date, 'YYYY-MM-DD') AS d`.execute(tx);
   const got = new Set(made.rows.map((r) => r.d));
   return { created: got.size, clashes: dates.filter((d) => !got.has(d)), through };
+}
+
+const WEEK = 7 * 1440;
+/** A weekly schedule as minutes from Sunday midnight; one past Saturday midnight runs on into Sunday. */
+function weekSpan(day: number, start: string, end: string): [number, number] {
+  const from = day * 1440 + Number(start.slice(0, 2)) * 60 + Number(start.slice(3, 5));
+  return [from, from + sessionMinutes(start, end)];
+}
+function clash(a: [number, number], b: [number, number]) {
+  return [-WEEK, 0, WEEK].some((shift) => a[0] < b[1] + shift && b[0] + shift < a[1]);
 }
 
 async function assertFree(
@@ -75,16 +85,19 @@ async function assertFree(
 ) {
   let query = tx
     .selectFrom('schedule_templates')
-    .select(['id', 'is_active', 'local_start_time', 'local_end_time'])
-    .where('doctor_id', '=', doctorId)
-    .where('weekday', '=', day);
+    .select(['id', 'weekday', 'is_active', 'local_start_time', 'local_end_time'])
+    .where('doctor_id', '=', doctorId);
   if (opts.except) query = query.where('id', '<>', opts.except);
+  const wanted = weekSpan(day, start, end);
   for (const row of await query.execute()) {
     const [s, e] = [row.local_start_time.slice(0, 5), row.local_end_time.slice(0, 5)];
-    const same = s === start && e === end;
+    const same = row.weekday === day && s === start && e === end;
     if (same && !row.is_active && !opts.activeOnly)
       throw new UserError(`${WEEKDAYS[day]} ${showClock(s)} to ${showClock(e)} is already here but stopped. Start it again instead.`);
-    if (row.is_active && s < end && e > start) throw new UserError(`${WEEKDAYS[day]} clashes with ${showClock(s)} to ${showClock(e)}, which is already here.`);
+    if (row.is_active && clash(wanted, weekSpan(row.weekday, s, e)))
+      throw new UserError(
+        `${WEEKDAYS[day]} clashes with ${row.weekday === day ? '' : `${WEEKDAYS[row.weekday]} `}${showClock(s)} to ${showClock(e)}, which is already here.`,
+      );
   }
 }
 
@@ -268,7 +281,7 @@ export async function resizeSchedule(user: ClinicUser, input: z.infer<typeof sch
     .execute(async (tx) => {
       const tpl = await tx.selectFrom('schedule_templates').selectAll().where('id', '=', input.id).forUpdate().executeTakeFirst();
       if (!tpl) throw new UserError('This schedule could not be found.');
-      const problem = fitProblem(minutesBetween(tpl.local_start_time, tpl.local_end_time), input.capacity, input.minutesEach);
+      const problem = fitProblem(sessionMinutes(tpl.local_start_time, tpl.local_end_time), input.capacity, input.minutesEach);
       if (problem) throw new UserError(problem.message, problem.field);
       await tx
         .updateTable('schedule_templates')

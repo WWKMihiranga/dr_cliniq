@@ -12,7 +12,7 @@ import { Empty, Facts, PageHead } from '@/components/ui/page';
 import { Status } from '@/components/ui/status';
 import { SESSION } from '@/lib/labels';
 import { showPhone } from '@/lib/phone';
-import { showDay, showRange, today } from '@/lib/time';
+import { sessionToday, showDay, showRange } from '@/lib/time';
 import { uuid } from '@/lib/validation';
 import { requireClinic } from '@/server/auth/session';
 import { listBookings } from '@/server/clinic/bookings';
@@ -28,7 +28,7 @@ export default async function Page({ params }: PageProps<'/clinic/sessions/[id]'
   const [{ items }, untold] = await Promise.all([listBookings(user, { sessionId: s.id, all: true }), s.status === 'CANCELLED' ? stillToTell(user, s.id) : []]);
   const now = new Date();
   const changeable = user.role === 'MANAGER' && s.status === 'SCHEDULED' && s.start_at > now;
-  const todays = s.local_date === today();
+  const todays = sessionToday(s);
   const running = ['OPEN', 'PAUSED', 'DELAYED', 'CLOSED'].includes(s.status);
   const taking = !['CLOSED', 'CANCELLED'].includes(s.status) && s.end_at > now && s.booked < s.capacity;
   return (

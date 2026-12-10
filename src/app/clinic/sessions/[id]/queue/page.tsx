@@ -12,7 +12,7 @@ import { Confirm } from '@/components/ui/confirm';
 import { Empty, PageHead } from '@/components/ui/page';
 import { Status } from '@/components/ui/status';
 import { QUEUE, SESSION } from '@/lib/labels';
-import { showRange, showTime, today } from '@/lib/time';
+import { sessionToday, showRange, showTime } from '@/lib/time';
 import { uuid } from '@/lib/validation';
 import { requireClinic } from '@/server/auth/session';
 import { ownDoctor } from '@/server/clinic/access';
@@ -29,7 +29,7 @@ export default async function Page({ params }: PageProps<'/clinic/sessions/[id]/
   if (!s) notFound();
   const isDoctor = user.role === 'DOCTOR';
   if (isDoctor && (await ownDoctor(user))?.id !== s.doctor_id) redirect('/clinic');
-  if (s.status === 'CANCELLED' || (s.status === 'SCHEDULED' && s.local_date !== today())) redirect(isDoctor ? '/clinic/calendar' : `/clinic/sessions/${s.id}`);
+  if (s.status === 'CANCELLED' || (s.status === 'SCHEDULED' && !sessionToday(s))) redirect(isDoctor ? '/clinic/calendar' : `/clinic/sessions/${s.id}`);
   const q = await board(user.schema, s.id);
   const over = s.status === 'CLOSED';
   const open = s.status === 'OPEN';

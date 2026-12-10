@@ -63,6 +63,7 @@ export async function withdrawInvite(_: ActionState, form: FormData) {
 
 export async function turnOffTwoStep(_: ActionState, form: FormData): Promise<ActionState> {
   const user = await requireClinic();
+  if (user.role === 'MANAGER') return { message: 'Managers must keep two-step sign in on.' };
   if (!(await allow('two-step-off', user.userId, 5, 900))) return { message: 'Too many tries. Please wait 15 minutes.' };
   const row = await db().selectFrom('users').select('password_hash').where('id', '=', user.userId).executeTakeFirstOrThrow();
   if (!(await verifyPassword(row.password_hash, String(form.get('password') ?? '')))) return { errors: { password: 'That password is not right' } };

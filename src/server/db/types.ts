@@ -68,6 +68,7 @@ export interface Platform {
     expires_at: Date;
     revoked_at: NullableStamp;
     created_at: Created;
+    last_seen_at: ColumnType<Date, never, Date>;
   };
   user_mfa: {
     user_id: string;

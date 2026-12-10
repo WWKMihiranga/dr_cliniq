@@ -1,6 +1,6 @@
 import 'server-only';
 import { sql } from 'kysely';
-import { today } from '@/lib/time';
+import { lastDayOf, today } from '@/lib/time';
 import { clinicDb, db } from '../db';
 import type { SessionStatus } from '../db/clinic-types';
 import { endSession } from '../queue/queue';
@@ -38,7 +38,7 @@ export async function closeForgotten(): Promise<number> {
           .execute(async (tx) => {
             const s = await tx
               .selectFrom('consultation_sessions')
-              .select(['status', 'local_date'])
+              .select(['status', 'local_date', 'end_at'])
               .where('id', '=', id)
               .forUpdate()
               .skipLocked()
@@ -50,7 +50,7 @@ export async function closeForgotten(): Promise<number> {
               .where('session_id', '=', id)
               .where('state', 'in', ['WAITING', 'CALLED', 'IN_SERVICE', 'HELD'])
               .execute();
-            if (left.length && s.local_date >= today()) return 0;
+            if (left.length && lastDayOf(s) >= today()) return 0;
             // After midnight, someone who was with the doctor was seen; someone only called was not.
             await tx
               .updateTable('queue_entries')

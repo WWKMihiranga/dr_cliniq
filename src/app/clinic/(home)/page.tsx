@@ -60,7 +60,7 @@ export default async function Page() {
   if (user.role === 'DOCTOR') {
     const doctor = await ownDoctor(user);
     if (!doctor) return <PageHead title={hello} sub="Your doctor profile is not active. Please speak to your manager." />;
-    const [rows, open] = await Promise.all([listSessions(user, { from: day, to: day, doctorId: doctor.id }), unsigned(user, doctor)]);
+    const [rows, open] = await Promise.all([listSessions(user, { today: true, doctorId: doctor.id }), unsigned(user, doctor)]);
     return (
       <>
         {doctor.credential_review_status === 'VERIFIED' ? null : <Notice warn>{PAPERS}</Notice>}
@@ -97,7 +97,7 @@ export default async function Page() {
   }
 
   const [sessions, doctors] = await Promise.all([
-    listSessions(user, { from: day, to: day, statuses: ['SCHEDULED', 'OPEN', 'PAUSED', 'DELAYED', 'CLOSED'] }),
+    listSessions(user, { today: true, statuses: ['SCHEDULED', 'OPEN', 'PAUSED', 'DELAYED', 'CLOSED'] }),
     listDoctors(user, { active: true }),
   ]);
   const boss = user.role === 'MANAGER';

@@ -238,7 +238,7 @@ describe('forgotten sessions', () => {
       .execute();
     await c
       .updateTable('consultation_sessions')
-      .set({ local_date: addDays(today(), -1) })
+      .set({ local_date: addDays(today(), -1), start_at: sql`now() - interval '27 hours'` as never, end_at: sql`now() - interval '25 hours'` as never })
       .where('id', '=', old)
       .execute();
     await Promise.all([closeForgotten(), closeForgotten()]);
@@ -249,6 +249,20 @@ describe('forgotten sessions', () => {
 });
 
 describe('sessions nobody opened', () => {
+  it('past midnight, wait until the day it ended is over', async () => {
+    const night = await ses(a);
+    const [p] = await people(a, night, 1);
+    await moveSession(a, night, 'open');
+    await checkIn(a, p!);
+    // Began last night, just ended today: someone is still waiting, so it stays open today.
+    await clinicDb(a.schema)
+      .updateTable('consultation_sessions')
+      .set({ local_date: addDays(today(), -1), start_at: sql`now() - interval '6 hours'` as never, end_at: sql`now() - interval '1 minute'` as never })
+      .where('id', '=', night)
+      .execute();
+    await closeForgotten();
+    expect((await getSession(a, night))!.status).toBe('OPEN');
+  });
   it('end like forgotten ones, but only those that ended after the rule was installed', async () => {
     const c = clinicDb(a.schema);
     await db()

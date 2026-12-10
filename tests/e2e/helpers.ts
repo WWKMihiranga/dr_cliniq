@@ -55,11 +55,45 @@ export function watch(page: Page, errors: string[]) {
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 }
 
+/** Each manager's authenticator, and the last time step used, since a code works only once. */
+const apps = new Map<string, { secret: string; step: number }>();
+const nextCode = (app: { secret: string; step: number }) => {
+  app.step = Math.max(Math.floor(Date.now() / 30_000), app.step + 1);
+  return totp(app.secret, app.step);
+};
+
+/** Signs in; a manager sets up two-step sign in the first time, and types a code after that. */
 export async function signIn(page: Page, email: string, path = '/sign-in') {
   await page.goto(path);
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(PASS);
   await page.getByRole('button', { name: 'Sign in' }).click();
+  if (path !== '/sign-in') return;
+  const setUp = page.getByRole('heading', { name: 'Set up two-step sign in' });
+  const enter = page.getByRole('heading', { name: 'Enter your code' });
+  // One wait for whichever comes first. Waits left running would each try to answer Pip.
+  // The clinic's main area means signed in; not "any alert", since the page announcer is one too.
+  await setUp
+    .or(enter)
+    .or(page.locator('main#content'))
+    .or(page.getByText(/not right|waiting for approval|Too many|not active/))
+    .first()
+    .waitFor()
+    .catch(() => undefined);
+  const done = (await setUp.isVisible()) ? 'set-up' : (await enter.isVisible()) ? 'enter' : 'other';
+  if (done === 'set-up') {
+    await page.getByText('Cannot scan it?').click();
+    const app = { secret: ((await page.getByTestId('totp-secret').textContent()) ?? '').trim(), step: 0 };
+    apps.set(email, app);
+    await page.getByLabel('6-digit code').fill(nextCode(app));
+    await page.getByRole('button', { name: 'Turn on' }).click();
+    await page.getByRole('link', { name: 'I have saved them' }).click();
+  } else if (done === 'enter') {
+    const app = apps.get(email);
+    if (!app) throw new Error(`No authenticator kept for ${email}`);
+    await page.getByLabel('Code', { exact: true }).fill(nextCode(app));
+    await page.getByRole('button', { name: 'Continue' }).click();
+  }
 }
 
 export const newPage = async (browser: Browser) => (await newContext(browser)).newPage();

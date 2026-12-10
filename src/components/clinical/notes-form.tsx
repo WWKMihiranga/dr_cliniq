@@ -20,7 +20,8 @@ const FIELDS = [
 /** Shown when a medicine may clash with a recorded allergy. The doctor must say they checked. */
 export function AllergyCheck({ text, checked, onChange }: { text: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <div role="alert" className="grid gap-3 rounded-lg border-2 border-error p-4">
+    // Only a related family (no direct match) is a softer amber warning.
+    <div role="alert" className={`grid gap-3 rounded-lg border-2 p-4 ${text.startsWith('Possible cross-reaction') ? 'border-warning' : 'border-error'}`}>
       <p className="flex items-start gap-2 font-semibold">
         <TriangleAlert className="mt-0.5 size-5 flex-none" aria-hidden />
         {text}

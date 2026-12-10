@@ -255,6 +255,46 @@ html:has(dialog.side[open]) {
   }
 }
 
+/* Under the header while the next page loads (nav-progress.tsx). Hidden for the first moment, so a quick page never flashes it. */
+.nav-busy {
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 3px;
+  overflow: hidden;
+  opacity: 0;
+  animation: busy-in 0s 0.2s forwards;
+}
+.nav-busy::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: 40%;
+  border-radius: 9999px;
+  background: var(--color-primary);
+  animation: busy 1.2s ease-in-out infinite;
+}
+@keyframes busy-in {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes busy {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-busy::before {
+    width: 100%;
+    opacity: 0.5;
+    animation: none;
+  }
+}
+
 /* The list a select opens on a computer (select-menu.tsx). It drops from the field, or rises when opening upwards. */
 .pick {
   right: auto;

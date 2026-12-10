@@ -1,7 +1,7 @@
 import 'server-only';
 import { type Kysely, sql } from 'kysely';
 import { canGo, SESSION_MOVES, waitRange } from '@/lib/queue';
-import { showDay, today } from '@/lib/time';
+import { sessionToday, showDay } from '@/lib/time';
 import { audit } from '../audit';
 import type { ClinicContext } from '../context';
 import { clinicDb, type Database } from '../db';
@@ -85,7 +85,7 @@ export async function checkIn(ctx: ClinicContext, appointmentId: string) {
       const { entry, session } = await lockEntry(tx, { appointmentId });
       if (entry.state === 'WAITING') return;
       if (session.status === 'CLOSED' || session.status === 'CANCELLED') throw new UserError('This session has ended.');
-      if (session.local_date !== today()) throw new UserError(`This booking is for ${showDay(session.local_date)}.`);
+      if (!sessionToday(session)) throw new UserError(`This booking is for ${showDay(session.local_date)}.`);
       if (entry.state !== 'RESERVED') throw new UserError('This patient is already in the queue.');
       const p = await tx
         .selectFrom('appointments as a')
@@ -172,7 +172,7 @@ export async function moveSession(ctx: ClinicContext, id: string, move: 'open' |
       const s = await lockSession(tx, id);
       const rule = SESSION_MOVES[move];
       if (!rule.from.includes(s.status)) throw new UserError(s.status === 'CLOSED' ? 'This session has ended and cannot be opened again.' : STALE);
-      if (s.local_date !== today()) throw new UserError(`This session is on ${showDay(s.local_date)}.`);
+      if (!sessionToday(s)) throw new UserError(`This session is on ${showDay(s.local_date)}.`);
       await tx
         .updateTable('consultation_sessions')
         .set({ status: rule.to, updated_by: ctx.userId, updated_at: new Date(), version: sql`version + 1` })

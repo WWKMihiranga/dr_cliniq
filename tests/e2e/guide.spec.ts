@@ -63,8 +63,14 @@ test('Pip welcomes once, the guide opens any time, and the manual and tour work 
   await expect(tour.getByRole('heading', { name: 'Every bill' })).toBeVisible();
   await expect(page).toHaveURL(/\/clinic\/bills$/);
   await page.keyboard.press('Escape');
-  await page.goto('/clinic/guide/no-such-page');
+  // A missing page is a real 404, which the browser also logs.
+  expect((await page.goto('/clinic/guide/no-such-page'))?.status()).toBe(404);
   await expect(page.getByRole('heading', { name: 'We could not find that page' })).toBeVisible();
+  await expect.poll(() => errors.findIndex((e) => e.includes('status of 404'))).toBeGreaterThanOrEqual(0);
+  errors.splice(
+    errors.findIndex((e) => e.includes('status of 404')),
+    1,
+  );
   await page.goto('/print/guide');
   await expect(page.getByRole('heading', { name: 'Dr Cliniq guide' })).toBeVisible();
   await check(page, 'guide-booklet');

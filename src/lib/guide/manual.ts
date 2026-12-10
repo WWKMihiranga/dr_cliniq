@@ -35,7 +35,7 @@ export const ARTICLES: Article[] = [
       ['Use a strong password:', 'at least 10 characters, with a capital letter, a small letter, a number and a symbol.'],
       [
         'Turn on two-step sign in.',
-        'Each time you sign in you also type a 6-digit code from an authenticator app on your phone, so a stolen password is not enough.',
+        'Each time you sign in you also type a 6-digit code from an authenticator app on your phone, so a stolen password is not enough. Managers must have it on: the first sign in asks them to set it up.',
       ],
       ['Keep your recovery codes', 'somewhere safe. Each one works once, in place of the code from your phone.'],
     ],
@@ -370,7 +370,10 @@ export const ARTICLES: Article[] = [
         'I lost the phone with my code app.',
         'Use a recovery code, or ask your manager to turn off your two-step sign in. Doctors and managers: please contact support.',
       ],
-      ['I was signed out.', 'Everyone is signed out after 12 hours. Sign in again: nothing you saved is lost.'],
+      [
+        'I was signed out.',
+        'Everyone is signed out after 30 minutes with nothing done, and after 12 hours in any case. An open queue screen keeps you signed in. Sign in again: nothing you saved is lost.',
+      ],
       ['The screen looks out of date.', 'Queues and lists update by themselves. If the connection dropped, it catches up when it comes back.'],
       ['I cannot see a page someone mentioned.', 'You see only what your job needs. Ask your manager.'],
     ],

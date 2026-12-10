@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { clinicSignOut, verifyClinic } from '@/app/auth-actions';
-import { CodeForm } from '@/components/auth/forms';
+import { clinicSignOut, enrolClinic, verifyClinic } from '@/app/auth-actions';
+import { CodeForm, EnrolForm } from '@/components/auth/forms';
 import { AuthFrame } from '@/components/auth/frame';
+import { enrolment, mfaEnabled } from '@/server/auth/mfa';
 import { pendingClinicUser } from '@/server/auth/session';
 
 export const metadata: Metadata = { title: 'Enter your code' };
@@ -11,9 +12,13 @@ export default async function Page() {
   const user = await pendingClinicUser();
   if (!user) redirect('/sign-in');
   if (user.mfaState === 'DONE') redirect('/clinic');
+  const setup = user.mfaState === 'ENROLL' && !(await mfaEnabled(user.userId)) ? await enrolment(user.userId, user.email) : null;
   return (
-    <AuthFrame title="Enter your code">
-      <CodeForm action={verifyClinic} />
+    <AuthFrame
+      title={setup ? 'Set up two-step sign in' : 'Enter your code'}
+      lead={setup ? 'Managers can see everything in the clinic, so their accounts need a second step on every sign in.' : undefined}
+    >
+      {setup ? <EnrolForm action={enrolClinic} qr={setup.qr} secret={setup.secret} next="/clinic" /> : <CodeForm action={verifyClinic} />}
       <form action={clinicSignOut} className="mt-6">
         <button type="submit" className="textlink cursor-pointer">
           Use a different account

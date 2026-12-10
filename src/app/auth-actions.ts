@@ -55,16 +55,19 @@ export async function clinicSignIn(_: ActionState, form: FormData): Promise<Acti
   const m = await db()
     .selectFrom('memberships as m')
     .innerJoin('tenants as t', 't.id', 'm.tenant_id')
-    .select(['m.tenant_id', 't.status'])
+    .select(['m.tenant_id', 'm.role', 't.status'])
     .where('m.user_id', '=', result.user.id)
     .where('m.active', '=', true)
     .executeTakeFirst();
   if (!m) return { message: WRONG, values: typed(form) };
   if (m.status !== 'ACTIVE') return { message: 'This clinic is not active at the moment. Please contact support.', values: typed(form) };
   const needsCode = await mfaEnabled(result.user.id);
-  await startSession({ userId: result.user.id, context: 'clinic', tenantId: m.tenant_id, mfaState: needsCode ? 'VERIFY' : 'DONE' });
-  if (!needsCode) await audit({ actorId: result.user.id, tenantId: m.tenant_id, action: 'clinic.sign_in' });
-  redirect(needsCode ? '/verify' : '/clinic');
+  // Managers can see and download everything, so they must set up two-step sign in before going further.
+  const mustEnrol = !needsCode && m.role === 'MANAGER';
+  const mfaState = needsCode ? 'VERIFY' : mustEnrol ? 'ENROLL' : 'DONE';
+  await startSession({ userId: result.user.id, context: 'clinic', tenantId: m.tenant_id, mfaState });
+  if (mfaState === 'DONE') await audit({ actorId: result.user.id, tenantId: m.tenant_id, action: 'clinic.sign_in' });
+  redirect(mfaState === 'DONE' ? '/clinic' : '/verify');
 }
 
 export async function adminSignIn(_: ActionState, form: FormData): Promise<ActionState> {
@@ -128,6 +131,7 @@ async function enrol(context: Context, form: FormData): Promise<ActionState> {
   // Updated in place: changing the cookie here would refresh the page and hide the codes.
   await db().updateTable('sessions').set({ mfa_state: 'DONE' }).where('id', '=', who.sessionId).execute();
   await audit({ actorId: who.userId, tenantId: who.tenantId, action: 'two_step.enabled' });
+  if (who.mfaState === 'ENROLL') await audit({ actorId: who.userId, tenantId: who.tenantId, action: `${context}.sign_in`, metadata: { twoStep: true } });
   return { ok: true, codes };
 }
 

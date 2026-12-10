@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { addDays, overnight, sessionMinutes, sessionToday, showRange, today } from '@/lib/time';
 import { email, mobile, password } from '@/lib/validation';
 import { base32, fromBase32, matchTotp, open, seal, totp } from '@/server/auth/crypto';
 import { hashPassword, verifyPassword } from '@/server/auth/password';
@@ -66,5 +67,23 @@ describe('clinic schema names', () => {
   });
   it('reject anything else', () => {
     for (const n of ['platform', 'public', 'clinic_a_1; drop', 'clinic_A_123456']) expect(() => quoteClinicSchema(n)).toThrow();
+  });
+});
+
+describe('sessions past midnight', () => {
+  it('reads an end before the start as the next day, up to 12 hours', () => {
+    expect(sessionMinutes('09:00', '13:00')).toBe(240);
+    expect(sessionMinutes('20:00', '01:00')).toBe(300);
+    expect(overnight('20:00', '01:00')).toBe(true);
+    expect(sessionMinutes('20:00', '09:00')).toBe(0);
+    expect(sessionMinutes('10:00', '10:00')).toBe(0);
+  });
+  it('says next day, and still counts as today while it runs', () => {
+    expect(showRange(new Date('2026-12-09T14:30:00Z'), new Date('2026-12-09T19:30:00Z'))).toBe('8:00 pm to 1:00 am next day');
+    expect(showRange(new Date('2026-12-09T03:30:00Z'), new Date('2026-12-09T18:30:00Z'))).toBe('9:00 am to 12:00 am');
+    const soon = new Date(Date.now() + 3_600_000);
+    expect(sessionToday({ local_date: addDays(today(), -1), end_at: soon })).toBe(true);
+    expect(sessionToday({ local_date: addDays(today(), -1), end_at: new Date(Date.now() - 1000) })).toBe(false);
+    expect(sessionToday({ local_date: addDays(today(), 1), end_at: soon })).toBe(false);
   });
 });
