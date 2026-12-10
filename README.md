@@ -54,6 +54,15 @@ It works in a web browser on a phone, tablet or computer. There is nothing to in
   <sub>Less paperwork. More time for people. Photo from Unsplash.</sub>
 </p>
 
+## What's new in 1.0
+
+- **A new name and look.** Nirostiq is now **Dr Cliniq**, with a new logo and a short opening animation.
+- **Pip, your guide.** New staff get a short tour of their own screens on the first day. Anyone can replay any part of it, or open the manual for their job, from **Ask Pip** at the top of every page.
+- **Help beside every form.** Adding a doctor, a patient or a price shows the key steps next to the form.
+- **Clearer sign-in.** Sign-in, joining by invitation, a new password and two-step sign in all share one tidy layout. Recovery codes can be copied or printed in one tap.
+- **No dead ends.** A wrong link inside the clinic keeps you in the clinic, with a way back home.
+- **Tidier admin pages.** Long lists are split into pages, and clinic SMS settings sit at the top.
+
 ## Where it is now
 
 Live and in use at clinics. English now; Sinhala and Tamil are planned.

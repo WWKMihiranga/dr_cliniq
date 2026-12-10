@@ -1,5 +1,5 @@
 'use client';
-import { Check, ChevronDown, Copy, KeyRound, Lock, Mail, Printer } from 'lucide-react';
+import { Check, ChevronDown, CircleCheck, Copy, KeyRound, Lock, Mail, Printer } from 'lucide-react';
 import Link from 'next/link';
 import { useActionState, useState } from 'react';
 import { Field, FormMessage, Submit } from '@/components/ui/form';
@@ -83,11 +83,17 @@ export function EnrolForm({ action, qr, secret, next }: { action: Action; qr: st
     const codes = state.codes;
     return (
       <div className="grid gap-5">
-        <h2>Save your recovery codes</h2>
+        <div>
+          <p role="status" className="flex items-center gap-2 font-semibold text-success">
+            <CircleCheck className="size-5 flex-none" aria-hidden />
+            Two-step sign in is on
+          </p>
+          <h2 className="mt-3">Save your recovery codes</h2>
+        </div>
         <p className="border-s-4 border-warning ps-3">If you lose your phone, each code lets you in once. Write them down now. They are not shown again.</p>
         <div className="codes-sheet panel grid gap-4 p-4 sm:p-5">
           <p className="hidden font-semibold print:block">Dr Cliniq recovery codes</p>
-          <ul className="codes-list num grid grid-cols-1 gap-x-6 min-[25rem]:grid-cols-2 print:grid-cols-2 gap-y-2.5 font-mono text-[0.95rem]">
+          <ul className="codes-list num grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-x-6 gap-y-2.5 whitespace-nowrap font-mono text-[0.95rem] print:grid-cols-2">
             {codes.map((c) => (
               <li key={c} className="code-no">
                 {c}

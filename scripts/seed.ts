@@ -3,6 +3,7 @@
 //   npm run seed            add the sample clinics
 //   npm run seed -- --fresh remove an earlier sample first
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import pg from 'pg';
 import { charge, service as serviceRule } from '../src/lib/billing-validation';
 import { doctor as doctorRule, schedule as scheduleRule } from '../src/lib/clinic-validation';
@@ -1505,12 +1506,64 @@ async function setUp(boss: Ctx, password: string, hash: string, account: (n: str
   console.log(`  ${boss.clinicName}: ${ahead} bookings in the next two weeks`);
 }
 
+/** SAMPLE-LOGINS.md, at the top of the project. Kept out of Git, because it holds the password. */
+const LOGINS = new URL('../SAMPLE-LOGINS.md', import.meta.url);
+const PASSWORD_LINE = /(\*\*Password for every account below:\*\* `)[^`]*(`)/;
+
+const STARTER = (password: string) => `# Sample logins
+
+For the made-up sample on this computer only. This file is not saved in Git, because it holds a password.
+
+**Password for every account below:** \`${password}\`
+
+\`npm run seed -- --fresh\` makes the sample again with a new password and writes it here by itself.
+
+Open http://localhost:3000 after \`npm run dev\`.
+
+| Role | Email | Notes |
+| --- | --- | --- |
+| Platform admin | \`admin@drcliniq.example\` | Sign in at \`/admin/sign-in\`. Sets up two-step sign in the first time |
+| Manager | \`ishara@riverside.example\` | Riverside Family Clinic, Kandy. Sets up two-step sign in the first time |
+| Receptionist | \`reception@riverside.example\` | |
+| Receptionist | \`reception2@riverside.example\` | |
+| Cashier | \`cashier@riverside.example\` | |
+| Doctor | \`doctor@riverside.example\` | Dr Ruwan Silva. His queue was running when the sample was made |
+| Doctor | \`doctor2@riverside.example\` | Dr Amali Dias, children |
+| Doctor | \`doctor3@riverside.example\` | Dr Mohamed Faiz, internal medicine |
+| Doctor | \`doctor.pending@riverside.example\` | Dr Priya Nadarajah. Papers not checked yet, so she cannot sign |
+| Manager | \`ruwini@lotus.example\` | Lotus Dispensary, Galle. Sets up two-step sign in the first time |
+| Receptionist | \`reception@lotus.example\` | |
+| Cashier | \`cashier@lotus.example\` | |
+| Doctor | \`doctor@lotus.example\` | Dr Saman Kulathunga |
+`;
+
+/** Puts the new password in SAMPLE-LOGINS.md, so the file never goes out of date. The rest of the file is left as it is. */
+function saveLogins(password: string): string {
+  if (!existsSync(LOGINS)) {
+    writeFileSync(LOGINS, STARTER(password));
+    return 'Wrote SAMPLE-LOGINS.md with the accounts and the new password.';
+  }
+  const text = readFileSync(LOGINS, 'utf8');
+  if (!PASSWORD_LINE.test(text)) return 'SAMPLE-LOGINS.md has no password line, so it was left as it is. Put the password above in it by hand.';
+  writeFileSync(
+    LOGINS,
+    text.replace(PASSWORD_LINE, (_all, before: string, after: string) => `${before}${password}${after}`),
+  );
+  return 'Saved the new password in SAMPLE-LOGINS.md.';
+}
+
 main()
   .then((password) => {
+    let saved: string;
+    try {
+      saved = saveLogins(password);
+    } catch (error) {
+      saved = `Could not update SAMPLE-LOGINS.md (${error instanceof Error ? error.message : error}). Put the password above in it by hand.`;
+    }
     console.log(`
 Sample data is ready. Every account below uses the password:  ${password}
 
-Platform admin      admin@drcliniq.example            (sets up two-step sign in the first time)
+Platform admin      admin@drcliniq.example            (sets up two-step sign in the first time; so do the managers)
 
 Riverside Family Clinic, Kandy
   Manager           ishara@riverside.example
@@ -1526,7 +1579,9 @@ Lotus Dispensary, Galle (a second, smaller clinic)
   Doctor            doctor@lotus.example
   Cashier           cashier@lotus.example
 
-Everyone is made up. SMS is in practice mode, so nothing is sent.`);
+Everyone is made up. SMS is in practice mode, so nothing is sent.
+
+${saved}`);
     process.exit(0);
   })
   .catch(async (error) => {

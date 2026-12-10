@@ -14,6 +14,8 @@ export default async function Page({ searchParams }: PageProps<'/admin/sign-in'>
     <AuthFrame
       title="Platform sign in"
       lead={idle ? `You were signed out after ${IDLE_MINUTES.admin} minutes with nothing done. Sign in again to carry on.` : 'For platform staff only.'}
+      photo
+      wide
     >
       <SignInForm action={adminSignIn} />
     </AuthFrame>

@@ -99,10 +99,12 @@ export function Choices({
 
 export function Tick({ name, label, state }: Base) {
   const error = state?.errors?.[name];
+  // Kept ticked after a refused send (React empties the form), as the other answers are.
+  const on = state?.values?.[name] === 'on';
   return (
     <div>
       <label className="flex items-start gap-3">
-        <input type="checkbox" name={name} className="checkbox mt-0.5" aria-invalid={Boolean(error)} />
+        <input key={String(on)} type="checkbox" name={name} defaultChecked={on} className="checkbox mt-0.5" aria-invalid={Boolean(error)} />
         <span>{label}</span>
       </label>
       {error ? (

@@ -29,6 +29,7 @@ export function RegisterForm({ action, emailed }: { action: (prev: ActionState, 
     );
   }
   const termsError = state.errors?.acceptTerms;
+  const agreed = state.values?.acceptTerms === 'on';
   return (
     <form action={run} className="grid gap-5 sm:grid-cols-2 sm:gap-x-4" noValidate>
       <Field name="clinicName" label="Clinic name" autoComplete="organization" state={state} />
@@ -46,7 +47,15 @@ export function RegisterForm({ action, emailed }: { action: (prev: ActionState, 
       />
       <div className="sm:col-span-2">
         <label className="flex items-start gap-3">
-          <input type="checkbox" name="acceptTerms" className="checkbox mt-0.5" aria-invalid={Boolean(termsError)} />
+          {/* Kept ticked after a refused send (React empties the form), as the other answers are. */}
+          <input
+            key={String(agreed)}
+            type="checkbox"
+            name="acceptTerms"
+            defaultChecked={agreed}
+            className="checkbox mt-0.5"
+            aria-invalid={Boolean(termsError)}
+          />
           <span className="text-pretty">
             I am allowed to register this clinic, the details are correct, and I agree to the{' '}
             <Link href="/terms" target="_blank" className="textlink">

@@ -4,6 +4,8 @@ One Next.js program serves the screens and the server work. A small worker sends
 
 [About the product](README.md)
 
+Version **1.0.0**, the first release as Dr Cliniq.
+
 ## Stack
 
 | Part     | Choice                                                           |
@@ -62,6 +64,10 @@ Each clinic has its own database schema. `clinic_owner` migrates and backs up; `
 9. Product and company names live only in `src/config/brand.ts`.
 10. Database changes are new numbered files in `db/`. Never edit one that has run.
 11. Pip's tour points at screens through `data-tour="name"` marks. Renaming or removing one breaks a step, and `tests/unit/guide.test.ts` fails.
+12. Form pages wrap their form in `FormLayout` (`src/components/ui/page.tsx`), which adds the help card beside it.
+13. A wrong address inside a portal is caught by `[...missing]/page.tsx`, which checks sign-in first and then calls `notFound()`, so the portal's own `not-found.tsx` shows with the menu.
+14. Scripts that must run before the first paint (the opening animation, the saved theme) render as `type="text/plain"` when React draws them in the browser, so React does not warn. They still run from the server's HTML.
+15. The browser tests find screens by their words. Keep "Cannot scan it?", "Turn on", "Enter your code", "I have saved them" and the recovery-code list (`ul.num`) as they are, or update the tests in the same change.
 
 ## Commands
 
@@ -75,6 +81,16 @@ Each clinic has its own database schema. `clinic_owner` migrates and backs up; `
 | `npm run admin:reset`                           | Lets a locked-out admin back in              |
 | `npm run seed`                                  | Sample clinics; `-- --fresh` replaces them   |
 
+## What changed in 1.0.0
+
+- **Name:** Nirostiq became Dr Cliniq, with a new logo (`src/app/icon.svg`, `apple-icon.tsx`). Server, database and backup names keep `nirostiq`, so nothing on the live server moves.
+- **Opening animation:** rebuilt in CSS only. The early script is in `src/components/landing/splash-script.tsx`.
+- **Pip and the manual:** `src/components/guide`, `src/lib/guide`, `src/server/guide.ts` and `src/app/guide-actions.ts`. Progress is kept per person and job in `platform.guide_progress` (`db/platform/007_guide.sql`).
+- **Form pages:** the new `FormLayout`, with a help card taken from the manual.
+- **Sign-in pages:** invitation, new password, two-step and admin sign-in now use the picture layout in `src/components/auth/frame.tsx`. Recovery codes can be copied or printed.
+- **Not found:** in-portal pages in `src/app/clinic` and `src/app/admin/(portal)`, using `src/components/ui/lost.tsx`.
+- **Admin:** page-by-page lists for clinic messages, SMS use and backups (`pageOf` and `Pager`).
+
 ## Updating the live site
 
 Make a backup first (Admin, Backups, Back up now), then on the server:
@@ -84,7 +100,7 @@ git pull
 docker compose --env-file .env.production -f deploy/compose.yml up -d --build
 ```
 
-Database changes run before the new version starts.
+Database changes in `db/` run on their own before the new version starts. There is no separate migrate step.
 
 ## More
 
